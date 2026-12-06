@@ -98,8 +98,8 @@ export function deterministicAnswer(question: string): AssistantAnswer | null {
   if (/project|proyek|repository|repo/.test(q))
     return {
       answer: id
-        ? "Source portfolio ini menjadi evidence untuk React, TypeScript, Vite, Node.js, Express, SQLite, dan Zod. Case study project lain masih disiapkan dan tidak diklaim sebagai project nyata."
-        : "This portfolio source is evidence for React, TypeScript, Vite, Node.js, Express, SQLite, and Zod. Other project case studies are still being prepared and are not presented as completed work.",
+        ? "Proyek yang sudah live: Kedatangan, undangan digital di kedatangan.my.id; 10 demo landing page UMKM Sukabumi berlabel contoh; demo chatbot toko dengan workflow n8n; dan SundaLang, bahasa pemrograman Sunda loma dengan repo publik. Detailnya ada di bagian Projects."
+        : "Live projects: Kedatangan, a digital wedding invitation product at kedatangan.my.id; 10 clearly labelled demo landing pages for local small businesses; a shop chatbot demo with an n8n workflow; and SundaLang, a Sundanese programming language with a public repository. See the Projects section.",
       source: "fallback",
       relatedSection: "projects",
     };

@@ -1,4 +1,3 @@
-// TODO: USER_DATA_REQUIRED — verify and replace this learning-oriented list with actual proficiency evidence.
 export const skillGroups = [
   {
     title: "Fondasi",
@@ -10,13 +9,13 @@ export const skillGroups = [
     ],
   },
   {
-    title: "Area yang sedang dikembangkan",
+    title: "Yang sudah dipakai di proyek live",
     items: [
-      "Software development",
-      "Web development",
-      "Quality assurance",
-      "DevOps & infrastructure",
-      "Game development",
+      "React dan TypeScript",
+      "Landing page dan website UMKM",
+      "Automation n8n dan chatbot FAQ",
+      "Deploy Cloudflare dan GitHub Pages",
+      "Video vertikal dengan caption dan voiceover AI",
     ],
   },
 ];

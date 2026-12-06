@@ -3,9 +3,9 @@ export const portfolioKnowledge = {
     name: "Dikriana",
     role: "Informatics Engineering Student",
     summary:
-      "Mahasiswa Teknik Informatika dengan latar belakang Teknik Komputer dan Jaringan, pengalaman magang sebagai IT Support, serta aktif membangun dan mempelajari software, web, infrastructure, dan game development.",
-    institution: "Muhammadiyah Kota Sukabumi",
-    availability: "Terbuka untuk kesempatan internship",
+      "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, latar belakang Teknik Komputer dan Jaringan, pengalaman magang IT Support, dan membangun produk web yang sudah live seperti undangan digital Kedatangan.",
+    institution: "Universitas Muhammadiyah Sukabumi",
+    availability: "Terbuka untuk internship dan proyek freelance",
     email: "dikriana3@gmail.com",
     github: "https://github.com/Dikri-Shadow",
   },
@@ -48,7 +48,11 @@ export const portfolioKnowledge = {
     game: ["Game development — learning; public case study not yet available"],
   },
   projects: [
-    "Personal Portfolio — public source evidence for React, TypeScript, Vite, Node.js, Express, SQLite, and Zod. Other project case studies are being prepared.",
+    "Kedatangan, undangan digital pernikahan berbasis website yang live di kedatangan.my.id dengan 6 tema, RSVP, ucapan, dan Google Maps.",
+    "Demo Landing Page UMKM Sukabumi, 10 demo landing page usaha lokal berlabel contoh di demo-umkm-sukabumi.ikerunt.workers.dev.",
+    "Demo Chatbot Toko, simulasi chatbot katalog dan order untuk UMKM dengan workflow n8n.",
+    "SundaLang, bahasa pemrograman Sunda loma Sukabumi dengan interpreter Node.js, repo publik di GitHub.",
+    "Personal Portfolio, bukti publik React, TypeScript, Vite, Node.js, Express, SQLite, dan Zod.",
   ],
   currentlyLearning: [
     "React & TypeScript patterns",

@@ -6,9 +6,9 @@ Production-oriented personal portfolio for Dikriana, an Informatics Engineering 
 
 ## Purpose and current status
 
-The site presents a credible professional profile, evidence-based capabilities, education, certification, and verified experience. Public project case studies are intentionally empty until real project data is supplied; demo records remain internal placeholders and are never shown as completed work.
+The site presents a credible professional profile, evidence-based capabilities, education, certification, and verified experience. Project case studies list real work with live links verified on 7 December 2026: Kedatangan, demo landing pages and a chatbot demo for local small businesses (clearly labelled as demos), and SundaLang.
 
-GitHub and email are active. LinkedIn, CV, profile photo, and real project case studies retain clear unavailable states rather than fabricated content. The frontend is published with GitHub Pages at `https://dikri-shadow.github.io/Portfolio/`.
+GitHub, email, and the CV download are active. LinkedIn and a profile photo retain clear unavailable states rather than fabricated content. The frontend is published with GitHub Pages at `https://dikri-shadow.github.io/Portfolio/`.
 
 ## Highlights
 
@@ -128,7 +128,6 @@ Quick Tunnel URLs are temporary and normally change whenever `cloudflared` resta
 
 ## Remaining portfolio content
 
-- Add verified project case studies and screenshots
-- Add the final CV when available
+- Add project screenshots
 - Add LinkedIn and a profile photo only when supplied
-- Choose a production domain and deployment method in a separate phase
+- Choose a production domain in a separate phase; the inactive custom domain was removed on 7 December 2026 so the site serves from GitHub Pages

@@ -1,27 +1,27 @@
-// TODO: USER_DATA_REQUIRED — photo, phone, LinkedIn, production domain, and CV remain intentionally empty.
+// Foto profil, nomor telepon, dan LinkedIn masih kosong sampai datanya tersedia.
 export const profile = {
   name: "Dikriana",
   eyebrow: "Informatics Engineering Student",
   headline:
     "Membangun produk digital yang berguna, andal, dan mudah digunakan.",
   summary:
-    "Mahasiswa Teknik Informatika dengan latar belakang Teknik Komputer dan Jaringan, pengalaman magang sebagai IT Support, serta aktif membangun dan mempelajari software, web, infrastructure, dan game development.",
+    "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, dengan latar belakang Teknik Komputer dan Jaringan serta pengalaman magang IT Support. Saat ini membangun dan menjual produk web seperti undangan digital Kedatangan, demo landing page dan chatbot untuk UMKM, serta konten video vertikal.",
   location: "Sukabumi, Indonesia",
   email: "dikriana3@gmail.com",
   phone: null as string | null,
-  campus: "Muhammadiyah Kota Sukabumi",
+  campus: "Universitas Muhammadiyah Sukabumi",
   photoUrl: null as string | null,
-  cvUrl: null as string | null,
-  availability: "Terbuka untuk kesempatan internship",
-  focus: ["Software Development", "IT Support", "Game Development"],
+  cvUrl: "cv/dikriana-cv.pdf" as string | null,
+  availability: "Terbuka untuk internship dan proyek freelance",
+  focus: ["Web Development", "Automation n8n", "Konten Video AI"],
 };
 export const socials = {
   github: "https://github.com/Dikri-Shadow",
   linkedin: null as string | null,
 };
 export const site = {
-  url: "http://localhost:3000",
-  title: "Dikriana — Informatics Engineering Student",
+  url: "https://dikri-shadow.github.io/Portfolio/",
+  title: "Dikriana, Informatics Engineering Student",
   description:
-    "Portfolio Dikriana, mahasiswa Teknik Informatika dengan pengalaman IT Support dan fokus pada software, infrastructure, serta game development.",
+    "Portfolio Dikriana, mahasiswa Teknik Informatika semester 7 dengan pengalaman IT Support, produk web yang sudah live, automation n8n, dan konten video vertikal.",
 };

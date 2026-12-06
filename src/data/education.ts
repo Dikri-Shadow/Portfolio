@@ -1,13 +1,12 @@
-// TODO: USER_DATA_REQUIRED — add verified institution names and study dates.
 export const education = [
   {
     program: "Teknik Informatika",
-    institution: "Muhammadiyah Kota Sukabumi",
-    period: "Mahasiswa aktif",
+    institution: "Universitas Muhammadiyah Sukabumi",
+    period: "Mahasiswa aktif, semester 7",
   },
   {
     program: "Teknik Komputer dan Jaringan",
-    institution: "SMK — nama sekolah belum tersedia",
+    institution: "SMK, nama sekolah belum tersedia",
     period: "Lulus",
   },
 ];

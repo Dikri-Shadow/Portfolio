@@ -326,7 +326,7 @@ function DevTerminal() {
     const responses: Record<string, string> = {
       help: "Commands: about, projects, skills, capabilities, ai, experience, education, contact, whoami, status, stack, clear",
       about: profile.summary,
-      projects: `${projects.length} demo entries loaded. See the Projects section.`,
+      projects: `${projects.length} proyek nyata dengan tautan live. Lihat bagian Projects.`,
       skills: capabilities.map((x) => x.name).join(" · "),
       capabilities: [...new Set(capabilities.map((x) => x.category))].join(
         " · ",
@@ -559,7 +559,7 @@ export default function App() {
               </button>
               <LinkButton
                 href={profile.cvUrl}
-                label="CV coming soon"
+                label={profile.cvUrl ? "Download CV" : "CV coming soon"}
                 icon={<Download size={16} />}
               />
             </div>
@@ -622,8 +622,8 @@ export default function App() {
               <h2>Featured & project archive</h2>
             </div>
             <p>
-              Project system siap diisi dengan pekerjaan nyata. Entri saat ini
-              sengaja ditandai sebagai demo.
+              Proyek yang sudah live dan bisa dibuka langsung. Demo untuk UMKM
+              diberi label contoh dengan jelas, bukan diklaim sebagai klien.
             </p>
           </div>
           <div className="filters">
@@ -656,8 +656,8 @@ export default function App() {
           ) : (
             <div className="empty-state">
               <Search />
-              <h3>Project case studies are being prepared.</h3>
-              <p>No demo entry is presented as Dikriana’s real work.</p>
+              <h3>Tidak ada proyek yang cocok.</h3>
+              <p>Coba kata kunci atau kategori lain.</p>
               {publicProjects.length > 0 && (
                 <button
                   onClick={() => {
