@@ -167,16 +167,52 @@ export const capabilities: Capability[] = [
     status: "verified",
   },
   {
-    id: "game-development",
-    name: "Game development",
-    category: "Game Development",
-    level: "Learning",
+    id: "n8n-automation",
+    name: "Automation n8n",
+    category: "Tools & Workflow",
+    level: "Project Experience",
     summary:
-      "An active learning focus; public project evidence is still being prepared.",
-    evidence: ["Listed as a current learning focus"],
+      "Workflow chatbot FAQ dan pencatatan order untuk usaha kecil.",
+    evidence: [
+      "Demo chatbot toko yang live",
+      "Workflow n8n yang bisa diimpor tanpa kredensial",
+      "Ringkasan order diteruskan ke admin",
+    ],
+    relatedExperience: [],
+    relatedProjects: ["Demo Chatbot Toko"],
+    status: "verified",
+  },
+  {
+    id: "cloudflare-deploy",
+    name: "Deploy Cloudflare dan GitHub Pages",
+    category: "Infrastructure",
+    level: "Project Experience",
+    summary:
+      "Publikasi website statis dan produk web dengan domain sendiri.",
+    evidence: [
+      "Kedatangan live di kedatangan.my.id",
+      "Demo UMKM live di Cloudflare Workers",
+      "Portofolio ini live di GitHub Pages",
+    ],
+    relatedExperience: [],
+    relatedProjects: ["Kedatangan", "Demo Landing Page UMKM Sukabumi"],
+    status: "verified",
+  },
+  {
+    id: "video-vertikal",
+    name: "Video vertikal dan konten AI",
+    category: "Tools & Workflow",
+    level: "Project Experience",
+    summary:
+      "Video produk dan konten pendek vertikal dengan caption dan voiceover AI.",
+    evidence: [
+      "Video affiliate Shopee 720x1280 dengan label AI",
+      "Produksi Shorts rutin dengan caption kinetik",
+      "Foto produk dibantu generate AI",
+    ],
     relatedExperience: [],
     relatedProjects: [],
-    status: "learning",
+    status: "verified",
   },
 ];
 export const capabilityCategories = [

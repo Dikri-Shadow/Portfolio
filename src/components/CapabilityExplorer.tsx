@@ -26,12 +26,12 @@ export function CapabilityExplorer() {
     <section id="capabilities" className="section capability-section">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">04 / Capabilities</p>
-          <h2>Evidence, not percentages.</h2>
+          <p className="eyebrow">05 / Kemampuan</p>
+          <h2>Bukti kerja, bukan persentase.</h2>
         </div>
         <p>
-          Not just technologies I know — things I have actually worked with,
-          connected to visible evidence.
+          Bukan sekadar daftar teknologi. Setiap kemampuan di bawah terhubung
+          ke proyek atau pengalaman yang bisa diperiksa.
         </p>
       </div>
       <CapabilityMap />
@@ -41,8 +41,8 @@ export function CapabilityExplorer() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search capabilities"
-            aria-label="Search capabilities"
+            placeholder="Cari kemampuan"
+            aria-label="Cari kemampuan"
           />
         </label>
         <div className="filter-tabs" aria-label="Filter capabilities">

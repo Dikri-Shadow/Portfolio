@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   Check,
-  Code2,
   Copy,
   Download,
   ExternalLink,
@@ -12,7 +11,6 @@ import {
   Menu,
   Search,
   Send,
-  Server,
   Terminal as TerminalIcon,
   X,
 } from "lucide-react";
@@ -27,14 +25,51 @@ import { PortfolioAssistant } from "./components/PortfolioAssistant";
 import { useActiveSection } from "./hooks/useActiveSection";
 import type { Project } from "./types/content";
 const nav = [
-  ["home", "Home"],
-  ["about", "About"],
-  ["projects", "Projects"],
-  ["experience", "Experience"],
-  ["capabilities", "Capabilities"],
-  ["education", "Education"],
-  ["contact", "Contact"],
+  ["home", "Beranda"],
+  ["layanan", "Layanan"],
+  ["projects", "Proyek"],
+  ["experience", "Pengalaman"],
+  ["capabilities", "Kemampuan"],
+  ["contact", "Kontak"],
 ] as const;
+const services = [
+  {
+    title: "Landing page dan website UMKM",
+    description:
+      "Halaman usaha yang rapi di HP: katalog, harga, jam buka, lokasi Google Maps, dan tombol WhatsApp. Demo jadi dibuat dulu, jadi kamu bisa lihat hasilnya sebelum memutuskan.",
+    items: ["Demo dulu sebelum bayar", "Katalog dan tombol WhatsApp", "Google Maps dan jam buka"],
+  },
+  {
+    title: "Chatbot FAQ dan pencatatan order",
+    description:
+      "Pertanyaan berulang soal harga, stok, dan jam buka dijawab otomatis. Order pelanggan diringkas rapi lalu diteruskan ke admin, bukan hilang di chat.",
+    items: ["Jawaban katalog dan harga", "Ringkasan order untuk admin", "Workflow n8n"],
+  },
+  {
+    title: "Undangan digital",
+    description:
+      "Undangan pernikahan, khitanan, dan aqiqah berbasis website dengan nama tamu personal, RSVP, ucapan, galeri, musik, dan amplop digital. Produknya sudah live di Kedatangan.",
+    items: ["6 tema pilihan", "RSVP dan nama tamu personal", "Galeri, musik, amplop digital"],
+  },
+  {
+    title: "Video produk vertikal",
+    description:
+      "Video pendek vertikal untuk promosi dan affiliate, dengan caption yang mudah dibaca, voiceover AI berlabel jelas, dan hook di detik pertama.",
+    items: ["Format vertikal 720x1280", "Caption dan voiceover AI", "Label konten AI yang jujur"],
+  },
+];
+const processSteps = [
+  ["Cerita kebutuhan", "Kamu cerita usaha dan tujuannya lewat email. Tidak perlu paham teknis."],
+  ["Demo atau draf dulu", "Untuk UMKM, contoh jadi dibuat duluan. Kamu lihat, baru putuskan lanjut atau tidak."],
+  ["Revisi sampai pas", "Isi, foto, dan tampilan disesuaikan. Batas revisi disepakati di awal, tidak ada biaya diam-diam."],
+  ["Serah terima", "Link final diserahkan setelah pembayaran terkonfirmasi, lengkap dengan panduan singkat cara pakainya."],
+];
+const faqs = [
+  ["Berapa lama pengerjaannya?", "Landing page UMKM umumnya 1 sampai 2 hari kerja setelah data lengkap. Undangan digital juga 1 sampai 2 hari kerja. Chatbot dan video menyesuaikan isi katalog dan jumlah video."],
+  ["Bayarnya bagaimana?", "Transfer bank atau QRIS setelah demo atau draf kamu setujui. Harga final dibahas di awal berdasarkan kebutuhan, bukan berubah di tengah jalan."],
+  ["Domain dan hosting termasuk?", "Belum termasuk, kecuali disepakati lain. Saya bantu arahkan pilihan domain dan hosting yang masuk akal untuk usaha kecil, akunnya tetap milik kamu."],
+  ["Bisa revisi?", "Bisa. Batas dan masa revisi ditulis di awal supaya jelas untuk dua pihak. Perubahan besar di luar kesepakatan dibahas dulu sebelum dikerjakan."],
+];
 const publicProjects = projects.filter((project) => !project.placeholder);
 const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
 function scrollToId(id: string) {
@@ -76,25 +111,36 @@ function LinkButton({
   );
 }
 function ProjectVisual({ project }: { project: Project }) {
-  return (
-    <div
-      className={`project-visual tone-${project.category.split(" ")[0].toLowerCase()}`}
-      aria-hidden="true"
-    >
-      <span>
-        {project.placeholder ? "DEMO / PLACEHOLDER" : project.category}
-      </span>
-      <div className="window">
-        <i />
-        <i />
-        <i />
-        <div className="lines">
-          <b />
-          <b />
-          <b />
-          <b />
+  const shot = project.screenshots?.[0];
+  if (shot) {
+    return (
+      <div className="project-visual has-image">
+        <img src={shot.src} alt={shot.alt} loading="lazy" width={900} height={620} />
+        <span className="visual-tag">{project.category}</span>
+      </div>
+    );
+  }
+  if (project.id === "demo-chatbot-toko") {
+    return (
+      <div className="project-visual chat-visual" aria-hidden="true">
+        <span className="visual-tag">{project.category}</span>
+        <div className="chat-bubbles">
+          <p className="bubble customer">Kak, harga kopinya berapa?</p>
+          <p className="bubble bot">Kopi susu 15 ribu, kak. Mau sekalian pesan?</p>
+          <p className="bubble customer">Mau 2, atas nama Rina</p>
+          <p className="bubble bot summary">Order diteruskan ke admin: 2 kopi susu, total 30 ribu.</p>
         </div>
       </div>
+    );
+  }
+  return (
+    <div className="project-visual code-visual" aria-hidden="true">
+      <span className="visual-tag">{project.category}</span>
+      <pre>{`aya nilai = 85
+
+mun nilai >= 75 mimiti
+  tempo "Alus, euy!"
+beres`}</pre>
     </div>
   );
 }
@@ -126,7 +172,7 @@ function ProjectCard({
             ))}
           </div>
           <span className="text-link">
-            View case study <ArrowRight size={16} />
+            Lihat detail <ArrowRight size={16} />
           </span>
         </div>
       </button>
@@ -193,20 +239,20 @@ function ProjectModal({
           {(project.challenges?.length || project.solutions?.length) && (
             <div className="case-grid">
             {project.challenges?.length ? <div>
-              <h3>Challenges</h3>
+              <h3>Tantangan</h3>
               {project.challenges.map((x) => (
                 <p key={x}>{x}</p>
               ))}
             </div> : null}
             {project.solutions?.length ? <div>
-              <h3>Solution</h3>
+              <h3>Solusi</h3>
               {project.solutions.map((x) => (
                 <p key={x}>{x}</p>
               ))}
             </div> : null}
             </div>
           )}
-          {project.highlights?.length ? <><h3>Key Features</h3><ul>
+          {project.highlights?.length ? <><h3>Fitur Utama</h3><ul>
             {project.highlights.map((x) => (
               <li key={x}>{x}</li>
             ))}
@@ -227,12 +273,12 @@ function ProjectModal({
           <div className="actions">
             <LinkButton
               href={project.liveUrl ?? null}
-              label="Live project"
+              label="Buka situs live"
               icon={<ExternalLink size={16} />}
             />
             <LinkButton
               href={project.repositoryVisibility === "public" ? project.repositoryUrl ?? null : null}
-              label={project.repositoryVisibility === "private" ? "Private Repository" : "Repository"}
+              label={project.repositoryVisibility === "private" ? "Repo privat" : "Repo GitHub"}
               icon={<FolderGit2 size={16} />}
             />
           </div>
@@ -398,9 +444,6 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [progress, setProgress] = useState(0);
-  const [health, setHealth] = useState<"checking" | "online" | "offline" | "static">(
-    isStaticDeployment ? "static" : "checking",
-  );
   const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState<
     "idle" | "sending" | "success" | "error" | "static"
@@ -426,11 +469,6 @@ export default function App() {
       );
     addEventListener("scroll", update, { passive: true });
     update();
-    if (!isStaticDeployment) {
-      fetch("/api/health")
-        .then((r) => (r.ok ? setHealth("online") : setHealth("offline")))
-        .catch(() => setHealth("offline"));
-    }
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -456,23 +494,26 @@ export default function App() {
       run: () => profile.cvUrl && location.assign(profile.cvUrl),
       enabled: !!profile.cvUrl,
     },
-    { label: "Copy Email", run: copyEmail, enabled: !!profile.email },
-    { label: "Ask Dikriana", run: () => setAssistantOpen(true) },
+    { label: "Salin Email", run: copyEmail, enabled: !!profile.email },
+    { label: "Tanya Dikriana", run: () => setAssistantOpen(true) },
     {
-      label: "Open GitHub",
+      label: "Buka GitHub",
       run: () => socials.github && open(socials.github, "_blank", "noopener"),
       enabled: !!socials.github,
-    },
-    {
-      label: "Open LinkedIn",
-      run: () =>
-        socials.linkedin && open(socials.linkedin, "_blank", "noopener"),
-      enabled: !!socials.linkedin,
     },
   ];
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isStaticDeployment) {
+      const form = new FormData(e.currentTarget);
+      const name = String(form.get("name") ?? "");
+      const email = String(form.get("email") ?? "");
+      const subject = String(form.get("subject") ?? "") || `Pesan dari ${name}`;
+      const message = String(form.get("message") ?? "");
+      const body = `${message}\n\nDari: ${name} (${email})`;
+      location.assign(
+        `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      );
       setFormState("static");
       return;
     }
@@ -500,10 +541,10 @@ export default function App() {
       <div className="progress" style={{ width: `${progress}%` }} />
       <header className="nav-shell">
         <a className="brand" href="#home" onClick={() => setMenu(false)}>
-          <span>NI</span>
+          <span>D</span>
           <b>{profile.name}</b>
         </a>
-        <nav className={menu ? "open" : ""} aria-label="Primary navigation">
+        <nav className={menu ? "open" : ""} aria-label="Navigasi utama">
           {nav.map(([id, label]) => (
             <a
               key={id}
@@ -534,9 +575,10 @@ export default function App() {
               <i />
               {profile.availability}
             </div>
-            <p className="eyebrow">{profile.eyebrow}</p>
+            <p className="eyebrow">Dikriana, Sukabumi</p>
             <h1>
-              Engineering ideas into <span>useful digital products.</span>
+              Website dan automation yang membantu usaha kecil{" "}
+              <span>tampil serius.</span>
             </h1>
             <p className="hero-lead">{profile.summary}</p>
             <div className="focus-row">
@@ -549,13 +591,13 @@ export default function App() {
                 className="button primary"
                 onClick={() => scrollToId("projects")}
               >
-                View projects <ArrowRight size={17} />
+                Lihat proyek <ArrowRight size={17} />
               </button>
               <button
                 className="button secondary"
                 onClick={() => scrollToId("contact")}
               >
-                Contact
+                Mulai proyek
               </button>
               <LinkButton
                 href={profile.cvUrl}
@@ -566,60 +608,91 @@ export default function App() {
             <div className="social-row">
               <LinkButton href={socials.github} label="GitHub" />
               <LinkButton href={`mailto:${profile.email}`} label="Email" />
-              <LinkButton href={socials.linkedin} label="LinkedIn" />
             </div>
-          </div>
-          <aside className="hero-panel">
-            <div className="panel-grid">
+            <dl className="proof-strip">
               <div>
-                <small>Current focus</small>
-                <strong>Building reliable foundations</strong>
+                <dt>1</dt>
+                <dd>produk live yang dijual, Kedatangan</dd>
               </div>
-              <Code2 />
-              <div className="panel-line">
-                <span>01</span>
-                <p>Software that solves a clear problem.</p>
+              <div>
+                <dt>10</dt>
+                <dd>demo landing page UMKM Sukabumi</dd>
               </div>
-              <div className="panel-line">
-                <span>02</span>
-                <p>Infrastructure that stays understandable.</p>
+              <div>
+                <dt>6</dt>
+                <dd>tema undangan digital</dd>
               </div>
-              <div className="panel-line">
-                <span>03</span>
-                <p>Interactive systems with thoughtful feedback.</p>
-              </div>
-              <div className={`server-status ${health}`}>
-                <Server size={16} />
-                <span>{health === "static" ? "Static portfolio" : "Portfolio server"}</span>
-                <b>{health.toUpperCase()}</b>
-              </div>
-            </div>
-          </aside>
+            </dl>
+          </div>
+          <figure className="hero-figure">
+            <img
+              src="projects/kedatangan.jpg"
+              alt="Enam tema undangan digital Kedatangan"
+              width={900}
+              height={900}
+              fetchPriority="high"
+            />
+            <figcaption>
+              Kedatangan, undangan digital yang sudah live di{" "}
+              <a href="https://kedatangan.my.id/" target="_blank" rel="noopener noreferrer">
+                kedatangan.my.id
+              </a>
+            </figcaption>
+          </figure>
         </section>
         <section id="about" className="section split">
           <div>
-            <p className="eyebrow">01 / About</p>
-            <h2>Technical curiosity, grounded in practical support.</h2>
+            <p className="eyebrow">01 / Tentang</p>
+            <h2>Dari IT Support, sekarang membangun produk yang dipakai orang.</h2>
           </div>
           <div>
             <p className="lead">
-              Saya mempelajari Teknik Informatika dengan fondasi praktis dari
-              Teknik Komputer dan Jaringan. Pengalaman IT Support membentuk cara
-              kerja yang sistematis: pahami masalah, isolasi penyebabnya, lalu
-              komunikasikan solusi dengan jelas.
+              Saya mahasiswa Teknik Informatika semester 7 di Universitas
+              Muhammadiyah Sukabumi, dengan fondasi Teknik Komputer dan
+              Jaringan serta pengalaman magang IT Support di Diskominfo Kota
+              Sukabumi. Cara kerja itu kebawa sampai sekarang: pahami masalah,
+              isolasi penyebabnya, lalu komunikasikan solusi dengan jelas.
             </p>
             <div className="principles">
-              <span>Credible over exaggerated</span>
-              <span>Useful over decorative</span>
-              <span>Evidence over buzzwords</span>
+              <span>Bukti, bukan klaim</span>
+              <span>Demo dulu, baru bayar</span>
+              <span>Harga jelas di awal</span>
             </div>
+          </div>
+        </section>
+        <section id="layanan" className="section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">02 / Layanan</p>
+              <h2>Yang bisa saya kerjakan untuk usaha kamu.</h2>
+            </div>
+            <p>
+              Harga final dibahas setelah kebutuhan jelas. Untuk UMKM, demo
+              atau draf dibuat dulu supaya kamu tidak membeli janji.
+            </p>
+          </div>
+          <div className="service-list">
+            {services.map((service, index) => (
+              <article className="service-row" key={service.title}>
+                <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </div>
+                <ul>
+                  {service.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </section>
         <section id="projects" className="section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">02 / Work</p>
-              <h2>Featured & project archive</h2>
+              <p className="eyebrow">03 / Proyek</p>
+              <h2>Karya yang sudah live, silakan dibuka.</h2>
             </div>
             <p>
               Proyek yang sudah live dan bisa dibuka langsung. Demo untuk UMKM
@@ -632,7 +705,7 @@ export default function App() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects"
+                placeholder="Cari proyek"
               />
             </label>
             <div className="filter-tabs" aria-label="Filter category">
@@ -672,8 +745,8 @@ export default function App() {
           )}
         </section>
         <section id="experience" className="section">
-          <p className="eyebrow">03 / Experience</p>
-          <h2>Where practical foundations were built.</h2>
+          <p className="eyebrow">04 / Pengalaman</p>
+          <h2>Fondasi praktisnya dibangun di sini.</h2>
           <div className="timeline">
             {experience.map((x) => (
               <article key={x.role}>
@@ -696,8 +769,8 @@ export default function App() {
         </section>
         <CapabilityExplorer />
         <section id="education" className="section">
-          <p className="eyebrow">05 / Education & Certification</p>
-          <h2>Formal learning, technical roots.</h2>
+          <p className="eyebrow">06 / Pendidikan dan Sertifikasi</p>
+          <h2>Belajar formal, akar teknisnya jelas.</h2>
           <div className="education-grid">
             {education.map((x) => (
               <article key={x.program}>
@@ -717,26 +790,53 @@ export default function App() {
             ))}
           </div>
         </section>
+        <section id="proses" className="section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">07 / Alur Kerja</p>
+              <h2>Demo dulu, keputusan tetap di tangan kamu.</h2>
+            </div>
+            <p>
+              Alur yang sama dipakai untuk landing page, chatbot, undangan,
+              dan video. Tidak ada biaya yang muncul diam-diam.
+            </p>
+          </div>
+          <ol className="process-list">
+            {processSteps.map(([title, description], index) => (
+              <li key={title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="faq-list">
+            {faqs.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
         <section className="section terminal-section">
           <div>
-            <p className="eyebrow">06 / Easter egg</p>
-            <h2>
-              A small terminal, because interfaces should reward curiosity.
-            </h2>
+            <p className="eyebrow">Easter egg</p>
+            <h2>Terminal kecil untuk yang penasaran.</h2>
             <p>
-              Try <code>help</code>, then explore. It is secondary by design;
-              every important path remains available above.
+              Ketik <code>help</code> untuk mulai. Bagian ini pelengkap saja,
+              semua hal penting ada di atas.
             </p>
           </div>
           <DevTerminal />
         </section>
         <section id="contact" className="section contact">
           <div>
-            <p className="eyebrow">07 / Contact</p>
-            <h2>Let’s discuss an internship opportunity.</h2>
+            <p className="eyebrow">08 / Kontak</p>
+            <h2>Ceritakan kebutuhan usaha atau tim kamu.</h2>
             <p className="lead">
-              Have a role where curiosity, careful execution, and a strong
-              technical foundation matter? Send a message.
+              Untuk proyek freelance, internship, atau sekadar tanya dulu.
+              Balasan datang dari saya sendiri, bukan bot.
             </p>
             <button
               className="copy-email"
@@ -744,13 +844,13 @@ export default function App() {
               onClick={copyEmail}
             >
               <Copy size={17} />
-              {copied ? "Copied" : (profile.email ?? "Email belum diisi")}
+              {copied ? "Tersalin" : (profile.email ?? "Email belum diisi")}
             </button>
           </div>
           <form onSubmit={submit}>
             <div className="field-row">
               <label>
-                Name
+                Nama
                 <input
                   name="name"
                   required
@@ -770,11 +870,11 @@ export default function App() {
               </label>
             </div>
             <label>
-              Subject <span>(optional)</span>
+              Subjek <span>(boleh kosong)</span>
               <input name="subject" maxLength={120} />
             </label>
             <label>
-              Message
+              Pesan
               <textarea
                 name="message"
                 required
@@ -788,7 +888,7 @@ export default function App() {
               <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
             <label className="human-check">
-              Human check: berapa 3 + 4?
+              Cek manusia: berapa 3 + 4?
               <input
                 name="answer"
                 inputMode="numeric"
@@ -802,23 +902,24 @@ export default function App() {
               className="button primary"
               disabled={formState === "sending"}
             >
-              {formState === "sending" ? "Sending…" : "Send message"}{" "}
+              {formState === "sending" ? "Mengirim…" : "Kirim pesan"}{" "}
               <Send size={16} />
             </button>
             {formState === "success" && (
               <p className="form-message success" role="status">
-                Message saved. Thank you.
+                Pesan tersimpan. Terima kasih.
               </p>
             )}
             {formState === "error" && (
               <p className="form-message error" role="alert">
-                Message could not be sent. Please check the fields and try
-                again.
+                Pesan gagal terkirim. Periksa isian lalu coba lagi, atau email
+                langsung ke {profile.email}.
               </p>
             )}
             {formState === "static" && (
               <p className="form-message" role="status">
-                Message storage needs the private backend. Please email {profile.email} directly.
+                Aplikasi email kamu dibuka dengan pesan yang sudah terisi.
+                Tinggal tekan kirim di sana.
               </p>
             )}
           </form>
@@ -826,11 +927,11 @@ export default function App() {
       </main>
       <footer>
         <a className="brand" href="#home">
-          <span>NI</span>
+          <span>D</span>
           <b>{profile.name}</b>
         </a>
-        <p>Built with restraint, clarity, and room to grow.</p>
-        <span>© {new Date().getFullYear()}</span>
+        <p>Sukabumi, Indonesia. Website, automation, dan konten untuk usaha kecil.</p>
+        <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
       {palette && (
         <CommandPalette close={() => setPalette(false)} actions={commands} />

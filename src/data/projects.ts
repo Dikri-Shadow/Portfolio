@@ -28,7 +28,12 @@ export const projects: Project[] = [
       "Nama tamu personal",
       "Google Maps, galeri, musik, amplop digital",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "projects/kedatangan.jpg",
+        alt: "Enam tema undangan digital Kedatangan",
+      },
+    ],
     liveUrl: "https://kedatangan.my.id/",
     repositoryUrl: null,
     repositoryVisibility: "private",
@@ -60,7 +65,12 @@ export const projects: Project[] = [
       "Tombol kontak WhatsApp",
       "Label contoh demo yang jelas",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "projects/demo-umkm.jpg",
+        alt: "Halaman kumpulan 10 demo landing page UMKM Sukabumi",
+      },
+    ],
     liveUrl: "https://demo-umkm-sukabumi.ikerunt.workers.dev/",
     repositoryUrl: null,
     repositoryVisibility: "none",

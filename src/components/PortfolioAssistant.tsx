@@ -94,10 +94,10 @@ export function PortfolioAssistant({
       <button
         className="ask-launcher"
         onClick={() => setOpen(true)}
-        aria-label="Open Ask Dikriana"
+        aria-label="Buka Tanya Dikriana"
       >
         <Sparkles size={18} />
-        <span>Ask Dikriana</span>
+        <span>Tanya Dikriana</span>
       </button>
       {open && (
         <div
@@ -112,8 +112,8 @@ export function PortfolioAssistant({
                 <Bot size={17} />
               </span>
               <div>
-                <b id="assistant-title">Ask Dikriana</b>
-                <small>Answers from verified portfolio data</small>
+                <b id="assistant-title">Tanya Dikriana</b>
+                <small>Jawaban dari data portofolio yang terverifikasi</small>
               </div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close assistant">
