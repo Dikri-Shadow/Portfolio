@@ -9,7 +9,7 @@ export const projects: Project[] = [
     status: "LIVE",
     year: 2026,
     summary:
-      "Undangan digital pernikahan berbasis website yang sudah live dan dijual, dengan 6 tema, RSVP, ucapan, dan Google Maps.",
+      "Undangan digital pernikahan berbasis website yang sudah live, dengan 6 tema, RSVP, ucapan, dan Google Maps.",
     description:
       "Produk undangan digital untuk pernikahan, khitanan, dan aqiqah. Tamu membuka undangan dari satu tautan, melihat countdown, galeri, dan lokasi acara, lalu mengonfirmasi kehadiran lewat RSVP. Nama tamu bisa dipersonalisasi per tautan, dan ada amplop digital untuk titip hadiah.",
     role: "Builder dan pengelola produk",

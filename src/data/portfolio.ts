@@ -5,14 +5,14 @@ export const profile = {
   headline:
     "Membangun produk digital yang berguna, andal, dan mudah digunakan.",
   summary:
-    "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, dengan latar belakang Teknik Komputer dan Jaringan serta pengalaman magang IT Support. Saat ini membangun dan menjual produk web seperti undangan digital Kedatangan, demo landing page dan chatbot untuk UMKM, serta konten video vertikal.",
+    "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, dengan latar belakang Teknik Komputer dan Jaringan serta pengalaman magang IT Support. Halaman ini mendokumentasikan proyek yang saya bangun: undangan digital Kedatangan, demo landing page dan chatbot, serta eksperimen automation dan video vertikal.",
   location: "Sukabumi, Indonesia",
   email: "dikriana3@gmail.com",
   phone: null as string | null,
   campus: "Universitas Muhammadiyah Sukabumi",
   photoUrl: null as string | null,
   cvUrl: "cv/dikriana-cv.pdf" as string | null,
-  availability: "Terbuka untuk internship dan proyek freelance",
+  availability: "Terbuka untuk kesempatan internship",
   focus: ["Web Development", "Automation n8n", "Konten Video AI"],
 };
 export const socials = {

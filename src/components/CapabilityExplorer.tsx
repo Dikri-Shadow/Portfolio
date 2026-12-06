@@ -26,7 +26,7 @@ export function CapabilityExplorer() {
     <section id="capabilities" className="section capability-section">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">05 / Kemampuan</p>
+          <p className="eyebrow">04 / Kemampuan</p>
           <h2>Bukti kerja, bukan persentase.</h2>
         </div>
         <p>

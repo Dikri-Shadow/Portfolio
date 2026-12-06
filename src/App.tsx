@@ -26,50 +26,11 @@ import { useActiveSection } from "./hooks/useActiveSection";
 import type { Project } from "./types/content";
 const nav = [
   ["home", "Beranda"],
-  ["layanan", "Layanan"],
   ["projects", "Proyek"],
   ["experience", "Pengalaman"],
   ["capabilities", "Kemampuan"],
   ["contact", "Kontak"],
 ] as const;
-const services = [
-  {
-    title: "Landing page dan website UMKM",
-    description:
-      "Halaman usaha yang rapi di HP: katalog, harga, jam buka, lokasi Google Maps, dan tombol WhatsApp. Demo jadi dibuat dulu, jadi kamu bisa lihat hasilnya sebelum memutuskan.",
-    items: ["Demo dulu sebelum bayar", "Katalog dan tombol WhatsApp", "Google Maps dan jam buka"],
-  },
-  {
-    title: "Chatbot FAQ dan pencatatan order",
-    description:
-      "Pertanyaan berulang soal harga, stok, dan jam buka dijawab otomatis. Order pelanggan diringkas rapi lalu diteruskan ke admin, bukan hilang di chat.",
-    items: ["Jawaban katalog dan harga", "Ringkasan order untuk admin", "Workflow n8n"],
-  },
-  {
-    title: "Undangan digital",
-    description:
-      "Undangan pernikahan, khitanan, dan aqiqah berbasis website dengan nama tamu personal, RSVP, ucapan, galeri, musik, dan amplop digital. Produknya sudah live di Kedatangan.",
-    items: ["6 tema pilihan", "RSVP dan nama tamu personal", "Galeri, musik, amplop digital"],
-  },
-  {
-    title: "Video produk vertikal",
-    description:
-      "Video pendek vertikal untuk promosi dan affiliate, dengan caption yang mudah dibaca, voiceover AI berlabel jelas, dan hook di detik pertama.",
-    items: ["Format vertikal 720x1280", "Caption dan voiceover AI", "Label konten AI yang jujur"],
-  },
-];
-const processSteps = [
-  ["Cerita kebutuhan", "Kamu cerita usaha dan tujuannya lewat email. Tidak perlu paham teknis."],
-  ["Demo atau draf dulu", "Untuk UMKM, contoh jadi dibuat duluan. Kamu lihat, baru putuskan lanjut atau tidak."],
-  ["Revisi sampai pas", "Isi, foto, dan tampilan disesuaikan. Batas revisi disepakati di awal, tidak ada biaya diam-diam."],
-  ["Serah terima", "Link final diserahkan setelah pembayaran terkonfirmasi, lengkap dengan panduan singkat cara pakainya."],
-];
-const faqs = [
-  ["Berapa lama pengerjaannya?", "Landing page UMKM umumnya 1 sampai 2 hari kerja setelah data lengkap. Undangan digital juga 1 sampai 2 hari kerja. Chatbot dan video menyesuaikan isi katalog dan jumlah video."],
-  ["Bayarnya bagaimana?", "Transfer bank atau QRIS setelah demo atau draf kamu setujui. Harga final dibahas di awal berdasarkan kebutuhan, bukan berubah di tengah jalan."],
-  ["Domain dan hosting termasuk?", "Belum termasuk, kecuali disepakati lain. Saya bantu arahkan pilihan domain dan hosting yang masuk akal untuk usaha kecil, akunnya tetap milik kamu."],
-  ["Bisa revisi?", "Bisa. Batas dan masa revisi ditulis di awal supaya jelas untuk dua pihak. Perubahan besar di luar kesepakatan dibahas dulu sebelum dikerjakan."],
-];
 const publicProjects = projects.filter((project) => !project.placeholder);
 const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
 function scrollToId(id: string) {
@@ -577,8 +538,8 @@ export default function App() {
             </div>
             <p className="eyebrow">Dikriana, Sukabumi</p>
             <h1>
-              Website dan automation yang membantu usaha kecil{" "}
-              <span>tampil serius.</span>
+              Membangun website dan automation, lalu{" "}
+              <span>mendokumentasikan prosesnya.</span>
             </h1>
             <p className="hero-lead">{profile.summary}</p>
             <div className="focus-row">
@@ -597,7 +558,7 @@ export default function App() {
                 className="button secondary"
                 onClick={() => scrollToId("contact")}
               >
-                Mulai proyek
+                Hubungi saya
               </button>
               <LinkButton
                 href={profile.cvUrl}
@@ -612,7 +573,7 @@ export default function App() {
             <dl className="proof-strip">
               <div>
                 <dt>1</dt>
-                <dd>produk live yang dijual, Kedatangan</dd>
+                <dd>produk web yang sudah live, Kedatangan</dd>
               </div>
               <div>
                 <dt>10</dt>
@@ -655,43 +616,15 @@ export default function App() {
             </p>
             <div className="principles">
               <span>Bukti, bukan klaim</span>
-              <span>Demo dulu, baru bayar</span>
-              <span>Harga jelas di awal</span>
+              <span>Label contoh yang jujur</span>
+              <span>Proses terdokumentasi</span>
             </div>
-          </div>
-        </section>
-        <section id="layanan" className="section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">02 / Layanan</p>
-              <h2>Yang bisa saya kerjakan untuk usaha kamu.</h2>
-            </div>
-            <p>
-              Harga final dibahas setelah kebutuhan jelas. Untuk UMKM, demo
-              atau draf dibuat dulu supaya kamu tidak membeli janji.
-            </p>
-          </div>
-          <div className="service-list">
-            {services.map((service, index) => (
-              <article className="service-row" key={service.title}>
-                <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                </div>
-                <ul>
-                  {service.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
           </div>
         </section>
         <section id="projects" className="section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">03 / Proyek</p>
+              <p className="eyebrow">02 / Proyek</p>
               <h2>Karya yang sudah live, silakan dibuka.</h2>
             </div>
             <p>
@@ -745,7 +678,7 @@ export default function App() {
           )}
         </section>
         <section id="experience" className="section">
-          <p className="eyebrow">04 / Pengalaman</p>
+          <p className="eyebrow">03 / Pengalaman</p>
           <h2>Fondasi praktisnya dibangun di sini.</h2>
           <div className="timeline">
             {experience.map((x) => (
@@ -769,7 +702,7 @@ export default function App() {
         </section>
         <CapabilityExplorer />
         <section id="education" className="section">
-          <p className="eyebrow">06 / Pendidikan dan Sertifikasi</p>
+          <p className="eyebrow">05 / Pendidikan dan Sertifikasi</p>
           <h2>Belajar formal, akar teknisnya jelas.</h2>
           <div className="education-grid">
             {education.map((x) => (
@@ -790,35 +723,6 @@ export default function App() {
             ))}
           </div>
         </section>
-        <section id="proses" className="section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">07 / Alur Kerja</p>
-              <h2>Demo dulu, keputusan tetap di tangan kamu.</h2>
-            </div>
-            <p>
-              Alur yang sama dipakai untuk landing page, chatbot, undangan,
-              dan video. Tidak ada biaya yang muncul diam-diam.
-            </p>
-          </div>
-          <ol className="process-list">
-            {processSteps.map(([title, description], index) => (
-              <li key={title}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="faq-list">
-            {faqs.map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
         <section className="section terminal-section">
           <div>
             <p className="eyebrow">Easter egg</p>
@@ -832,11 +736,12 @@ export default function App() {
         </section>
         <section id="contact" className="section contact">
           <div>
-            <p className="eyebrow">08 / Kontak</p>
-            <h2>Ceritakan kebutuhan usaha atau tim kamu.</h2>
+            <p className="eyebrow">06 / Kontak</p>
+            <h2>Mau diskusi soal teknologi atau proyek?</h2>
             <p className="lead">
-              Untuk proyek freelance, internship, atau sekadar tanya dulu.
-              Balasan datang dari saya sendiri, bukan bot.
+              Untuk kesempatan internship, kolaborasi belajar, atau sekadar
+              tanya soal proyek di halaman ini. Balasan datang dari saya
+              sendiri, bukan bot.
             </p>
             <button
               className="copy-email"

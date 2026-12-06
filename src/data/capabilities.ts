@@ -204,9 +204,9 @@ export const capabilities: Capability[] = [
     category: "Tools & Workflow",
     level: "Project Experience",
     summary:
-      "Video produk dan konten pendek vertikal dengan caption dan voiceover AI.",
+      "Video pendek vertikal dan konten AI dengan caption dan voiceover.",
     evidence: [
-      "Video affiliate Shopee 720x1280 dengan label AI",
+      "Video vertikal 720x1280 dengan label AI",
       "Produksi Shorts rutin dengan caption kinetik",
       "Foto produk dibantu generate AI",
     ],
