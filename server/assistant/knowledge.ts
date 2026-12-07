@@ -1,19 +1,30 @@
 export const portfolioKnowledge = {
   profile: {
     name: "Dikriana",
-    role: "Informatics Engineering Student",
+    role: "Mahasiswa Teknik Informatika",
     summary:
       "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, latar belakang Teknik Komputer dan Jaringan, pengalaman magang IT Support, dan membangun produk web yang sudah live seperti undangan digital Kedatangan.",
     institution: "Universitas Muhammadiyah Sukabumi",
-    availability: "Terbuka untuk internship dan proyek freelance",
+    availability: "Terbuka untuk kesempatan internship",
     email: "dikriana3@gmail.com",
     github: "https://github.com/Dikri-Shadow",
   },
   experience: [
     {
-      role: "IT Support Intern",
+      role: "Membangun produk dan demo web",
+      organization: "Proyek pribadi, Kedatangan dan demo UMKM Sukabumi",
+      period: "2026",
+      activities: [
+        "Kedatangan live di kedatangan.my.id dengan 6 tema, RSVP, dan Google Maps",
+        "10 demo landing page usaha lokal Sukabumi berlabel contoh",
+        "Demo chatbot toko dengan alur order sampai ringkasan admin",
+        "SundaLang, bahasa pemrograman Sunda dengan interpreter sendiri",
+      ],
+    },
+    {
+      role: "Magang IT Support",
       organization: "Diskominfo Kota Sukabumi",
-      period: "Maret 2022 – Mei 2022",
+      period: "Maret 2022 sampai Mei 2022",
       activities: [
         "troubleshooting komputer",
         "troubleshooting jaringan",
@@ -24,41 +35,35 @@ export const portfolioKnowledge = {
     },
   ],
   education: [
-    "Mahasiswa Teknik Informatika — Muhammadiyah Kota Sukabumi",
-    "SMK — Teknik Komputer dan Jaringan",
+    "Mahasiswa Teknik Informatika semester 7, Universitas Muhammadiyah Sukabumi",
+    "SMK Teknik Komputer dan Jaringan, lulus",
   ],
   certifications: [
-    "KKNI Level II Teknik Komputer dan Jaringan — BNSP — issued in 2023; validity ended in 2026; status: Previously certified",
+    "KKNI Level II Teknik Komputer dan Jaringan dari BNSP, terbit 2023, berlaku sampai 2026, pernah tersertifikasi",
   ],
   capabilities: {
-    development: ["React", "TypeScript", "Vite"],
-    backend: ["Node.js", "Express", "SQLite", "Zod"],
-    infrastructure: [
-      "Server fundamentals",
-      "loopback-only origin",
-      "health monitoring",
-    ],
+    pengembanganWeb: ["React", "TypeScript", "Node.js"],
+    otomasiDanKonten: ["Otomasi n8n", "Video vertikal dan konten AI"],
+    infrastruktur: ["Deploy Cloudflare dan GitHub Pages"],
     itSupport: [
-      "Computer troubleshooting",
-      "Network troubleshooting",
-      "Software installation and configuration",
-      "User technical support",
-      "Hardware checking",
+      "Troubleshooting komputer",
+      "Troubleshooting jaringan",
+      "Instalasi dan konfigurasi software",
+      "Membantu kebutuhan teknis pengguna",
+      "Pengecekan perangkat",
     ],
-    game: ["Game development — learning; public case study not yet available"],
   },
   projects: [
     "Kedatangan, undangan digital pernikahan berbasis website yang live di kedatangan.my.id dengan 6 tema, RSVP, ucapan, dan Google Maps.",
     "Demo Landing Page UMKM Sukabumi, 10 demo landing page usaha lokal berlabel contoh di demo-umkm-sukabumi.ikerunt.workers.dev.",
     "Demo Chatbot Toko, simulasi chatbot katalog dan order untuk UMKM dengan workflow n8n.",
     "SundaLang, bahasa pemrograman Sunda loma Sukabumi dengan interpreter Node.js, repo publik di GitHub.",
-    "Personal Portfolio, bukti publik React, TypeScript, Vite, Node.js, Express, SQLite, dan Zod.",
   ],
   currentlyLearning: [
-    "React & TypeScript patterns",
-    "Backend API fundamentals",
-    "Automated software testing",
-    "Infrastructure and deployment basics",
+    "pola React dan TypeScript",
+    "dasar API backend",
+    "pengujian otomatis",
+    "dasar infrastruktur dan deployment",
   ],
 };
 export const allowedSections = [

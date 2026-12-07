@@ -1,38 +1,42 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
-  BriefcaseBusiness,
   Check,
   Copy,
   Download,
   ExternalLink,
   FolderGit2,
-  GraduationCap,
   Menu,
-  Search,
   Send,
-  Terminal as TerminalIcon,
   X,
+  Zap,
+  ZapOff,
 } from "lucide-react";
 import { profile, socials } from "./data/portfolio";
 import { projects } from "./data/projects";
-import { experience } from "./data/experience";
-import { education } from "./data/education";
-import { certifications } from "./data/certifications";
-import { capabilities } from "./data/capabilities";
 import { CapabilityExplorer } from "./components/CapabilityExplorer";
 import { PortfolioAssistant } from "./components/PortfolioAssistant";
+import { ArticleSection } from "./components/ArticleSection";
 import { useActiveSection } from "./hooks/useActiveSection";
+import { useDialog } from "./hooks/useDialog";
+import { initialEffectsOn } from "./lib/redesignLogic";
 import type { Project } from "./types/content";
+
+gsap.registerPlugin(ScrollTrigger);
+
 const nav = [
   ["home", "Beranda"],
   ["projects", "Proyek"],
-  ["experience", "Pengalaman"],
+  ["artikel", "Artikel"],
   ["capabilities", "Kemampuan"],
   ["contact", "Kontak"],
 ] as const;
 const publicProjects = projects.filter((project) => !project.placeholder);
 const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
+const panelAccents = ["panel-red", "panel-cyan", "panel-green", "panel-yellow"];
+
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -41,6 +45,7 @@ function scrollToId(id: string) {
   });
   history.replaceState(null, "", `#${id}`);
 }
+
 function LinkButton({
   href,
   label,
@@ -50,7 +55,8 @@ function LinkButton({
   label: string;
   icon?: React.ReactNode;
 }) {
-  return href ? (
+  if (!href) return null;
+  return (
     <a
       className="button secondary"
       href={href}
@@ -60,17 +66,9 @@ function LinkButton({
       {icon}
       {label}
     </a>
-  ) : (
-    <span
-      className="button secondary disabled"
-      aria-disabled="true"
-      title="TODO: USER_DATA_REQUIRED"
-    >
-      {icon}
-      {label}
-    </span>
   );
 }
+
 function ProjectVisual({ project }: { project: Project }) {
   const shot = project.screenshots?.[0];
   if (shot) {
@@ -105,41 +103,65 @@ beres`}</pre>
     </div>
   );
 }
-function ProjectCard({
+
+function ProjectPanel({
   project,
+  index,
   onOpen,
 }: {
   project: Project;
+  index: number;
   onOpen: (p: Project) => void;
 }) {
   return (
-    <article className="project-card">
-      <button
-        className="project-open"
-        onClick={() => onOpen(project)}
-        aria-label={`Buka detail ${project.name}`}
-      >
+    <article className={`project-panel ${panelAccents[index % panelAccents.length]}`}>
+      <div className="project-panel-inner">
+        <p className="panel-label">
+          Panel {String(index + 1).padStart(2, "0")} / {project.category} / {project.year}
+        </p>
         <ProjectVisual project={project} />
-        <div className="project-body">
-          <div className="meta">
-            <span className="status">{project.status}</span>
-            <span>{project.year}</span>
-          </div>
+        <div className="project-panel-copy">
+          <p className="project-status">
+            {project.status} · {project.year}
+          </p>
           <h3>{project.name}</h3>
-          <p>{project.summary}</p>
+          <p className="project-summary">{project.summary}</p>
           <div className="chips">
             {(project.stack ?? []).map((x) => (
               <span key={x}>{x}</span>
             ))}
           </div>
-          <span className="text-link">
-            Lihat detail <ArrowRight size={16} />
-          </span>
+          <div className="actions">
+            <button className="button panel-button" onClick={() => onOpen(project)}>
+              Lihat detail <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            {project.liveUrl && (
+              <a
+                className="button panel-link"
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Buka situs live <ExternalLink size={16} aria-hidden="true" />
+              </a>
+            )}
+            {!project.liveUrl && project.repositoryUrl && (
+              <a
+                className="button panel-link"
+                href={project.repositoryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Repo GitHub <FolderGit2 size={16} aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
-      </button>
+      </div>
     </article>
   );
 }
+
 function ProjectModal({
   project,
   onClose,
@@ -147,21 +169,7 @@ function ProjectModal({
   project: Project;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const old = document.activeElement as HTMLElement;
-    dialog.current?.focus();
-    const fn = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    addEventListener("keydown", fn);
-    document.body.classList.add("locked");
-    return () => {
-      removeEventListener("keydown", fn);
-      document.body.classList.remove("locked");
-      old?.focus();
-    };
-  }, [onClose]);
+  const dialog = useDialog(onClose);
   return (
     <div
       className="modal-backdrop"
@@ -178,9 +186,9 @@ function ProjectModal({
         <button
           className="icon-button close"
           onClick={onClose}
-          aria-label="Tutup detail"
+          aria-label="Tutup detail proyek"
         >
-          <X />
+          <X aria-hidden="true" />
         </button>
         <ProjectVisual project={project} />
         <div className="modal-content">
@@ -189,58 +197,96 @@ function ProjectModal({
           </p>
           <h2 id="project-title">{project.name}</h2>
           {project.description && <p className="lead">{project.description}</p>}
-          {project.role && <><h3>Role</h3><p>{project.role}</p></>}
-          {project.architecture && <><h3>Architecture</h3><p>{project.architecture}</p></>}
-          {project.placeholder && (
-            <div className="notice">
-              Demo placeholder — ganti dengan bukti proyek nyata sebelum
-              dipublikasikan.
-            </div>
+          {project.role && (
+            <>
+              <h3>Peran</h3>
+              <p>{project.role}</p>
+            </>
+          )}
+          {project.architecture && (
+            <>
+              <h3>Arsitektur</h3>
+              <p>{project.architecture}</p>
+            </>
           )}
           {(project.challenges?.length || project.solutions?.length) && (
             <div className="case-grid">
-            {project.challenges?.length ? <div>
-              <h3>Tantangan</h3>
-              {project.challenges.map((x) => (
-                <p key={x}>{x}</p>
-              ))}
-            </div> : null}
-            {project.solutions?.length ? <div>
-              <h3>Solusi</h3>
-              {project.solutions.map((x) => (
-                <p key={x}>{x}</p>
-              ))}
-            </div> : null}
+              {project.challenges?.length ? (
+                <div>
+                  <h3>Tantangan</h3>
+                  {project.challenges.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
+                </div>
+              ) : null}
+              {project.solutions?.length ? (
+                <div>
+                  <h3>Solusi</h3>
+                  {project.solutions.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
+                </div>
+              ) : null}
             </div>
           )}
-          {project.highlights?.length ? <><h3>Fitur Utama</h3><ul>
-            {project.highlights.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul></> : null}
-          {project.learnings?.length ? <><h3>What I Learned</h3><ul>
-            {project.learnings.map((x) => <li key={x}>{x}</li>)}
-          </ul></> : null}
-          {(project.gallery ?? project.screenshots)?.length ? <><h3>Gallery</h3><div className="project-gallery">
-            {(project.gallery ?? project.screenshots ?? []).map((image) => (
-              <img key={image.src} src={image.src} alt={image.alt} loading="lazy" />
-            ))}
-          </div></> : null}
-          {project.stack?.length ? <div className="chips">
-            {project.stack.map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </div> : null}
+          {project.highlights?.length ? (
+            <>
+              <h3>Fitur utama</h3>
+              <ul>
+                {project.highlights.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {project.learnings?.length ? (
+            <>
+              <h3>Yang dipelajari</h3>
+              <ul>
+                {project.learnings.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {(project.gallery ?? project.screenshots)?.length ? (
+            <>
+              <h3>Galeri</h3>
+              <div className="project-gallery">
+                {(project.gallery ?? project.screenshots ?? []).map((image) => (
+                  <img
+                    key={image.src}
+                    src={image.src}
+                    alt={image.alt}
+                    loading="lazy"
+                    width={900}
+                    height={620}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
+          {project.stack?.length ? (
+            <div className="chips">
+              {project.stack.map((x) => (
+                <span key={x}>{x}</span>
+              ))}
+            </div>
+          ) : null}
           <div className="actions">
             <LinkButton
               href={project.liveUrl ?? null}
               label="Buka situs live"
-              icon={<ExternalLink size={16} />}
+              icon={<ExternalLink size={16} aria-hidden="true" />}
             />
             <LinkButton
-              href={project.repositoryVisibility === "public" ? project.repositoryUrl ?? null : null}
-              label={project.repositoryVisibility === "private" ? "Repo privat" : "Repo GitHub"}
-              icon={<FolderGit2 size={16} />}
+              href={
+                project.repositoryVisibility === "public"
+                  ? (project.repositoryUrl ?? null)
+                  : null
+              }
+              label="Repo GitHub"
+              icon={<FolderGit2 size={16} aria-hidden="true" />}
             />
           </div>
         </div>
@@ -248,225 +294,190 @@ function ProjectModal({
     </div>
   );
 }
-function CommandPalette({
-  close,
-  actions,
-}: {
-  close: () => void;
-  actions: { label: string; run: () => void; enabled?: boolean }[];
-}) {
-  const [q, setQ] = useState("");
-  const [index, setIndex] = useState(0);
-  const items = actions.filter((x) =>
-    x.label.toLowerCase().includes(q.toLowerCase()),
-  );
-  useEffect(() => setIndex(0), [q]);
+
+function HeroArt() {
   return (
-    <div
-      className="modal-backdrop command-backdrop"
-      onMouseDown={(e) => e.target === e.currentTarget && close()}
+    <svg
+      className="hero-art"
+      viewBox="0 0 800 1000"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
     >
-      <div
-        className="command"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command palette"
-      >
-        <div className="command-search">
-          <Search size={18} />
-          <input
-            autoFocus
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search commands…"
-            aria-label="Search commands"
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setIndex((i) => (i + 1) % Math.max(items.length, 1));
-              }
-              if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setIndex(
-                  (i) => (i - 1 + items.length) % Math.max(items.length, 1),
-                );
-              }
-              if (e.key === "Enter" && items[index]?.enabled !== false) {
-                items[index].run();
-                close();
-              }
-              if (e.key === "Escape") close();
-            }}
-          />
-          <kbd>ESC</kbd>
-        </div>
-        <div className="command-list">
-          {items.length ? (
-            items.map((x, i) => (
-              <button
-                key={x.label}
-                className={i === index ? "active" : ""}
-                disabled={x.enabled === false}
-                onMouseEnter={() => setIndex(i)}
-                onClick={() => {
-                  x.run();
-                  close();
-                }}
-              >
-                {x.label}
-                <span>{x.enabled === false ? "Needs profile data" : "↵"}</span>
-              </button>
-            ))
-          ) : (
-            <div className="empty">No command found.</div>
-          )}
-        </div>
-      </div>
-    </div>
+      <defs>
+        <pattern id="hero-lines" width="14" height="1000" patternUnits="userSpaceOnUse">
+          <rect width="5" height="1000" fill="#0a0a0a" opacity="0.55" />
+        </pattern>
+        <pattern id="hero-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="6" cy="6" r="4" fill="#0a0a0a" opacity="0.8" />
+        </pattern>
+      </defs>
+      <rect width="800" height="1000" fill="#d92c1f" />
+      <rect width="800" height="1000" fill="url(#hero-lines)" />
+      <circle cx="690" cy="205" r="165" fill="#f4efe6" />
+      <circle cx="690" cy="205" r="165" fill="url(#hero-dots)" opacity="0.35" />
+      <circle cx="690" cy="205" r="102" fill="#0a0a0a" />
+      <circle cx="690" cy="205" r="40" fill="#f4efe6" />
+      <path d="M0 1000 L250 560 L430 1000 Z" fill="#0a0a0a" />
+      <path d="M300 1000 L560 640 L800 1000 Z" fill="#0a0a0a" opacity="0.88" />
+      <rect x="52" y="120" width="150" height="46" fill="#f4efe6" />
+      <rect x="52" y="178" width="96" height="20" fill="#22d3ee" />
+    </svg>
   );
 }
-function DevTerminal() {
-  const [input, setInput] = useState("");
-  const [lines, setLines] = useState(["Portfolio terminal v1.0 — type “help”"]);
-  const run = (raw: string) => {
-    const cmd = raw.trim().toLowerCase();
-    const responses: Record<string, string> = {
-      help: "Commands: about, projects, skills, capabilities, ai, experience, education, contact, whoami, status, stack, clear",
-      about: profile.summary,
-      projects: `${projects.length} proyek nyata dengan tautan live. Lihat bagian Projects.`,
-      skills: capabilities.map((x) => x.name).join(" · "),
-      capabilities: [...new Set(capabilities.map((x) => x.category))].join(
-        " · ",
-      ),
-      ai: "Ask Dikriana assistant is available with a verified offline fallback.",
-      experience: "IT Support Intern — Diskominfo Kota Sukabumi (Mar–May 2022)",
-      education:
-        "Active Informatics Engineering student; vocational background in Computer & Network Engineering.",
-      contact:
-        profile.email ??
-        "Email has not been configured. TODO: USER_DATA_REQUIRED",
-      whoami:
-        profile.name === "Nama Anda"
-          ? "Name pending — TODO: USER_DATA_REQUIRED"
-          : profile.name,
-      status: "Available for internship opportunities.",
-      stack: "React · TypeScript · Vite · Node.js · Express · SQLite",
-    };
-    if (cmd === "clear") {
-      setLines([]);
-    } else
-      setLines((v) => [
-        ...v,
-        `$ ${raw}`,
-        responses[cmd] ?? `Command not found: ${cmd || "(empty)"}`,
-      ]);
-    setInput("");
-  };
-  return (
-    <div className="terminal">
-      <div className="terminal-top">
-        <span />
-        <span />
-        <span />
-        <b>
-          <TerminalIcon size={14} /> developer terminal
-        </b>
-      </div>
-      <div className="terminal-body" aria-live="polite">
-        {lines.map((x, i) => (
-          <div key={i}>{x}</div>
-        ))}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(input);
-          }}
-        >
-          <label htmlFor="terminal-input">$</label>
-          <input
-            id="terminal-input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            autoComplete="off"
-            spellCheck={false}
-            aria-label="Terminal command"
-          />
-        </form>
-      </div>
-    </div>
-  );
-}
+
 export default function App() {
   const active = useActiveSection(nav.map((x) => x[0]));
   const [menu, setMenu] = useState(false);
-  const [palette, setPalette] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [effectsOn, setEffectsOn] = useState<boolean>(() => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem("portfolio-effects");
+    } catch {
+      stored = null;
+    }
+    return initialEffectsOn(
+      stored,
+      matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  });
+  const [heroPanelB, setHeroPanelB] = useState(false);
   const [formState, setFormState] = useState<
     "idle" | "sending" | "success" | "error" | "static"
   >("idle");
   const [captcha, setCaptcha] = useState("");
-  const categories = ["All", ...new Set(publicProjects.map((p) => p.category))];
-  const visible = useMemo(
-    () =>
-      publicProjects.filter(
-        (p) =>
-          (category === "All" || p.category === category) &&
-          `${p.name} ${p.summary} ${(p.stack ?? []).join(" ")}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-      ),
-    [category, query],
-  );
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const update = () =>
-      setProgress(
-        (scrollY / (document.documentElement.scrollHeight - innerHeight)) *
-          100 || 0,
-      );
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const value =
+          Math.round(
+            ((scrollY / (document.documentElement.scrollHeight - innerHeight)) *
+              100 || 0) * 2,
+          ) / 2;
+        setProgress((prev) => (prev === value ? prev : value));
+      });
+    };
     addEventListener("scroll", update, { passive: true });
     update();
-    const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPalette((v) => !v);
-      }
-    };
-    addEventListener("keydown", key);
     return () => {
+      cancelAnimationFrame(raf);
       removeEventListener("scroll", update);
-      removeEventListener("keydown", key);
     };
   }, []);
+
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => {
+      setReducedMotion(query.matches);
+      if (query.matches) setEffectsOn(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!effectsOn) {
+      setHeroPanelB(false);
+      return;
+    }
+    const ctx = gsap.context(() => {
+      const stage = ".hero-stage";
+      gsap.set(".hero-panel-b", { clipPath: "inset(0% 0% 100% 0%)" });
+      const hero = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".hero-driver",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.6,
+          onUpdate: (self) => {
+            const el = document.querySelector(stage);
+            if (!el) return;
+            el.classList.toggle(
+              "glitching",
+              self.progress > 0.42 && self.progress < 0.58,
+            );
+            setHeroPanelB((prev) => {
+              const next = self.progress > 0.62;
+              return prev === next ? prev : next;
+            });
+          },
+        },
+      });
+      hero
+        .to(".hero-art", { scale: 1.38, xPercent: -6, ease: "none" }, 0)
+        .to(".hero-copy", { yPercent: -14, opacity: 0, ease: "none", duration: 0.45 }, 0)
+        .to(
+          ".hero-panel-b",
+          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.55 },
+          0.45,
+        )
+        .fromTo(
+          ".hero-panel-b img",
+          { scale: 1.25 },
+          { scale: 1.02, ease: "none", duration: 0.55 },
+          0.45,
+        );
+
+      gsap.utils.toArray<HTMLElement>(".project-panel").forEach((panel, i, all) => {
+        if (i === all.length - 1) return;
+        gsap.to(panel.querySelector(".project-panel-inner"), {
+          scale: 0.92,
+          opacity: 0.55,
+          filter: "saturate(0.65)",
+          ease: "none",
+          scrollTrigger: {
+            trigger: all[i + 1],
+            start: "top bottom",
+            end: "top top+=56",
+            scrub: true,
+          },
+        });
+      });
+    }, rootRef);
+    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+    return () => {
+      window.clearTimeout(refresh);
+      document.querySelector(".hero-stage")?.classList.remove("glitching");
+      ctx.revert();
+    };
+  }, [effectsOn]);
+
   const copyEmail = async () => {
-    if (!profile.email) return;
-    await navigator.clipboard.writeText(profile.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      location.assign(`mailto:${profile.email}`);
+    }
   };
-  const commands = [
-    ...nav.map((x) => ({ label: x[1], run: () => scrollToId(x[0]) })),
-    {
-      label: "Download CV",
-      run: () => profile.cvUrl && location.assign(profile.cvUrl),
-      enabled: !!profile.cvUrl,
-    },
-    { label: "Salin Email", run: copyEmail, enabled: !!profile.email },
-    { label: "Tanya Dikriana", run: () => setAssistantOpen(true) },
-    {
-      label: "Buka GitHub",
-      run: () => socials.github && open(socials.github, "_blank", "noopener"),
-      enabled: !!socials.github,
-    },
-  ];
+
+  const toggleEffects = () => {
+    setEffectsOn((v) => {
+      try {
+        localStorage.setItem("portfolio-effects", v ? "off" : "on");
+      } catch {
+        /* storage diblokir, pilihan berlaku sesi ini saja */
+      }
+      return !v;
+    });
+  };
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formElement = e.currentTarget;
     if (isStaticDeployment) {
-      const form = new FormData(e.currentTarget);
+      const form = new FormData(formElement);
       const name = String(form.get("name") ?? "");
       const email = String(form.get("email") ?? "");
       const subject = String(form.get("subject") ?? "") || `Pesan dari ${name}`;
@@ -479,8 +490,7 @@ export default function App() {
       return;
     }
     setFormState("sending");
-    const form = new FormData(e.currentTarget);
-    const body = Object.fromEntries(form);
+    const body = Object.fromEntries(new FormData(formElement));
     try {
       const r = await fetch("/api/contact", {
         method: "POST",
@@ -489,279 +499,189 @@ export default function App() {
       });
       if (!r.ok) throw new Error();
       setFormState("success");
-      e.currentTarget.reset();
+      formElement.reset();
     } catch {
       setFormState("error");
     }
   }
+
   return (
-    <>
+    <div ref={rootRef} data-effects={effectsOn ? "on" : "off"}>
       <a className="skip" href="#main">
-        Skip to content
+        Lewati ke isi
       </a>
-      <div className="progress" style={{ width: `${progress}%` }} />
+      <div className="progress" style={{ width: `${progress}%` }} aria-hidden="true" />
       <header className="nav-shell">
         <a className="brand" href="#home" onClick={() => setMenu(false)}>
-          <span>D</span>
-          <b>{profile.name}</b>
+          <b>DIKRIOPEDIA</b>
+          <span>Portofolio</span>
         </a>
-        <nav className={menu ? "open" : ""} aria-label="Navigasi utama">
+        <nav id="nav-utama" className={menu ? "open" : ""} aria-label="Navigasi utama">
           {nav.map(([id, label]) => (
             <a
               key={id}
               href={`#${id}`}
               className={active === id ? "active" : ""}
+              aria-current={active === id ? "true" : undefined}
               onClick={() => setMenu(false)}
             >
               {label}
             </a>
           ))}
-          <button className="command-trigger" onClick={() => setPalette(true)}>
-            <Search size={15} /> Quick find <kbd>Ctrl K</kbd>
-          </button>
         </nav>
+        <button
+          className="effects-toggle"
+          onClick={toggleEffects}
+          disabled={reducedMotion}
+          aria-pressed={effectsOn}
+          aria-label={
+            reducedMotion
+              ? "Efek gerak mati mengikuti preferensi gerak berkurang"
+              : effectsOn
+                ? "Matikan efek gerak"
+                : "Nyalakan efek gerak"
+          }
+        >
+          {effectsOn ? <Zap size={16} aria-hidden="true" /> : <ZapOff size={16} aria-hidden="true" />}
+          <span>Efek {effectsOn ? "nyala" : "mati"}</span>
+        </button>
         <button
           className="menu-button"
           onClick={() => setMenu((v) => !v)}
+          onKeyDown={(e) => e.key === "Escape" && setMenu(false)}
           aria-expanded={menu}
-          aria-label="Toggle menu"
+          aria-controls="nav-utama"
+          aria-label={menu ? "Tutup menu" : "Buka menu"}
         >
-          {menu ? <X /> : <Menu />}
+          {menu ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          <span>Menu</span>
         </button>
       </header>
       <main id="main">
-        <section id="home" className="hero section">
-          <div className="hero-copy">
-            <div className="availability">
-              <i />
-              {profile.availability}
+        <section id="home" className="hero-driver" aria-label="Beranda">
+          <div className="hero-stage">
+            <div className="hero-panel hero-panel-a">
+              <HeroArt />
+              <p className="panel-label hero-label">Portofolio / Sukabumi</p>
+              <div className="hero-copy" inert={effectsOn && heroPanelB}>
+                <p className="availability">{profile.availability}</p>
+                <h1
+                  className="glitch-title"
+                  data-text="Membangun website dan otomasi, lalu mencatat prosesnya."
+                >
+                  Membangun website dan otomasi, lalu{" "}
+                  <span>mencatat prosesnya.</span>
+                </h1>
+                <p className="hero-lead">{profile.summary}</p>
+                <p className="focus-row">{profile.focus.join(" · ")}</p>
+                <div className="actions">
+                  <button
+                    className="button primary"
+                    onClick={() => scrollToId("projects")}
+                  >
+                    Lihat proyek <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                  <button
+                    className="button secondary"
+                    onClick={() => scrollToId("contact")}
+                  >
+                    Hubungi saya
+                  </button>
+                  <LinkButton
+                    href={profile.cvUrl}
+                    label="Unduh CV"
+                    icon={<Download size={16} aria-hidden="true" />}
+                  />
+                </div>
+              </div>
+              <p className="scroll-hint" aria-hidden="true">
+                Gulir, kameranya bergerak
+              </p>
             </div>
-            <p className="eyebrow">Dikriana, Sukabumi</p>
-            <h1>
-              Membangun website dan automation, lalu{" "}
-              <span>mendokumentasikan prosesnya.</span>
-            </h1>
-            <p className="hero-lead">{profile.summary}</p>
-            <div className="focus-row">
-              {profile.focus.map((x) => (
-                <span key={x}>{x}</span>
-              ))}
-            </div>
-            <div className="actions">
-              <button
-                className="button primary"
-                onClick={() => scrollToId("projects")}
-              >
-                Lihat proyek <ArrowRight size={17} />
-              </button>
-              <button
-                className="button secondary"
-                onClick={() => scrollToId("contact")}
-              >
-                Hubungi saya
-              </button>
-              <LinkButton
-                href={profile.cvUrl}
-                label={profile.cvUrl ? "Download CV" : "CV coming soon"}
-                icon={<Download size={16} />}
+            <figure className="hero-panel hero-panel-b" inert={effectsOn && !heroPanelB}>
+              <img
+                src="projects/kedatangan-tema.jpg"
+                alt="Enam tema undangan digital Kedatangan"
+                width={900}
+                height={300}
+                fetchPriority="high"
               />
-            </div>
-            <div className="social-row">
-              <LinkButton href={socials.github} label="GitHub" />
-              <LinkButton href={`mailto:${profile.email}`} label="Email" />
-            </div>
-            <dl className="proof-strip">
-              <div>
-                <dt>1</dt>
-                <dd>produk web yang sudah live, Kedatangan</dd>
-              </div>
-              <div>
-                <dt>10</dt>
-                <dd>demo landing page UMKM Sukabumi</dd>
-              </div>
-              <div>
-                <dt>6</dt>
-                <dd>tema undangan digital</dd>
-              </div>
-            </dl>
-          </div>
-          <figure className="hero-figure">
-            <img
-              src="projects/kedatangan.jpg"
-              alt="Enam tema undangan digital Kedatangan"
-              width={900}
-              height={900}
-              fetchPriority="high"
-            />
-            <figcaption>
-              Kedatangan, undangan digital yang sudah live di{" "}
-              <a href="https://kedatangan.my.id/" target="_blank" rel="noopener noreferrer">
-                kedatangan.my.id
-              </a>
-            </figcaption>
-          </figure>
-        </section>
-        <section id="about" className="section split">
-          <div>
-            <p className="eyebrow">01 / Tentang</p>
-            <h2>Dari IT Support, sekarang membangun produk yang dipakai orang.</h2>
-          </div>
-          <div>
-            <p className="lead">
-              Saya mahasiswa Teknik Informatika semester 7 di Universitas
-              Muhammadiyah Sukabumi, dengan fondasi Teknik Komputer dan
-              Jaringan serta pengalaman magang IT Support di Diskominfo Kota
-              Sukabumi. Cara kerja itu kebawa sampai sekarang: pahami masalah,
-              isolasi penyebabnya, lalu komunikasikan solusi dengan jelas.
-            </p>
-            <div className="principles">
-              <span>Bukti, bukan klaim</span>
-              <span>Label contoh yang jujur</span>
-              <span>Proses terdokumentasi</span>
-            </div>
+              <figcaption>
+                <p className="panel-label">Panel bukti / Kedatangan</p>
+                <h2>Enam tema, satu produk yang sudah live.</h2>
+                <p>
+                  Kedatangan, undangan digital yang sudah live di{" "}
+                  <a
+                    href="https://kedatangan.my.id/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    kedatangan.my.id
+                  </a>
+                  . Di bawahnya ada panel tiap proyek, lalu artikelnya.
+                </p>
+                <dl className="proof-strip">
+                  <div>
+                    <dt>1</dt>
+                    <dd>produk web yang sudah live, Kedatangan</dd>
+                  </div>
+                  <div>
+                    <dt>10</dt>
+                    <dd>demo landing page UMKM Sukabumi</dd>
+                  </div>
+                  <div>
+                    <dt>6</dt>
+                    <dd>tema undangan digital</dd>
+                  </div>
+                </dl>
+              </figcaption>
+            </figure>
+            <div className="scanlines" aria-hidden="true" />
           </div>
         </section>
-        <section id="projects" className="section">
+
+        <section id="projects" className="projects-section">
           <div className="section-heading">
-            <div>
-              <p className="eyebrow">02 / Proyek</p>
-              <h2>Karya yang sudah live, silakan dibuka.</h2>
-            </div>
+            <p className="eyebrow">01 / Proyek</p>
+            <h2>Karya yang sudah live, silakan dibuka.</h2>
             <p>
-              Proyek yang sudah live dan bisa dibuka langsung. Demo untuk UMKM
-              diberi label contoh dengan jelas, bukan diklaim sebagai klien.
+              Tiap proyek satu panel. Gulir untuk pindah panel, demo UMKM
+              berlabel contoh dengan jelas, bukan diklaim sebagai klien.
             </p>
           </div>
-          <div className="filters">
-            <label className="search">
-              <Search size={17} />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari proyek"
-              />
-            </label>
-            <div className="filter-tabs" aria-label="Filter category">
-              {categories.map((x) => (
-                <button
-                  key={x}
-                  className={category === x ? "active" : ""}
-                  onClick={() => setCategory(x)}
-                >
-                  {x}
-                </button>
-              ))}
-            </div>
-          </div>
-          {visible.length ? (
-            <div className="project-grid">
-              {visible.map((p) => (
-                <ProjectCard key={p.id} project={p} onOpen={setSelected} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <Search />
-              <h3>Tidak ada proyek yang cocok.</h3>
-              <p>Coba kata kunci atau kategori lain.</p>
-              {publicProjects.length > 0 && (
-                <button
-                  onClick={() => {
-                    setQuery("");
-                    setCategory("All");
-                  }}
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-        <section id="experience" className="section">
-          <p className="eyebrow">03 / Pengalaman</p>
-          <h2>Fondasi praktisnya dibangun di sini.</h2>
-          <div className="timeline">
-            {experience.map((x) => (
-              <article key={x.role}>
-                <div className="timeline-marker">
-                  <BriefcaseBusiness />
-                </div>
-                <div>
-                  <span>{x.period}</span>
-                  <h3>{x.role}</h3>
-                  <h4>{x.organization}</h4>
-                  <ul>
-                    {x.items.map((i) => (
-                      <li key={i}>{i}</li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
+          <div className="project-panels">
+            {publicProjects.map((p, i) => (
+              <ProjectPanel key={p.id} project={p} index={i} onOpen={setSelected} />
             ))}
           </div>
         </section>
+
+        <ArticleSection effectsOn={effectsOn} />
         <CapabilityExplorer />
-        <section id="education" className="section">
-          <p className="eyebrow">05 / Pendidikan dan Sertifikasi</p>
-          <h2>Belajar formal, akar teknisnya jelas.</h2>
-          <div className="education-grid">
-            {education.map((x) => (
-              <article key={x.program}>
-                <GraduationCap />
-                <small>{x.period}</small>
-                <h3>{x.program}</h3>
-                <p>{x.institution}</p>
-              </article>
-            ))}
-            {certifications.map((x) => (
-              <article className="cert" key={x.name}>
-                <Check />
-                <small>{x.period}</small>
-                <h3>{x.name}</h3>
-                <p>{x.issuer} · {x.status}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section className="section terminal-section">
-          <div>
-            <p className="eyebrow">Easter egg</p>
-            <h2>Terminal kecil untuk yang penasaran.</h2>
-            <p>
-              Ketik <code>help</code> untuk mulai. Bagian ini pelengkap saja,
-              semua hal penting ada di atas.
-            </p>
-          </div>
-          <DevTerminal />
-        </section>
+
         <section id="contact" className="section contact">
           <div>
-            <p className="eyebrow">06 / Kontak</p>
+            <p className="eyebrow">04 / Kontak</p>
             <h2>Mau diskusi soal teknologi atau proyek?</h2>
             <p className="lead">
               Untuk kesempatan internship, kolaborasi belajar, atau sekadar
               tanya soal proyek di halaman ini. Balasan datang dari saya
               sendiri, bukan bot.
             </p>
-            <button
-              className="copy-email"
-              disabled={!profile.email}
-              onClick={copyEmail}
-            >
-              <Copy size={17} />
-              {copied ? "Tersalin" : (profile.email ?? "Email belum diisi")}
+            <button className="copy-email" onClick={copyEmail}>
+              {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+              {copied ? "Tersalin" : profile.email}
             </button>
+            <div className="social-row">
+              <LinkButton href={socials.github} label="GitHub" />
+              <LinkButton href={`mailto:${profile.email}`} label="Email" />
+            </div>
           </div>
           <form onSubmit={submit}>
             <div className="field-row">
               <label>
                 Nama
-                <input
-                  name="name"
-                  required
-                  maxLength={80}
-                  autoComplete="name"
-                />
+                <input name="name" required maxLength={80} autoComplete="name" />
               </label>
               <label>
                 Email
@@ -789,7 +709,7 @@ export default function App() {
               />
             </label>
             <label className="bot-field" aria-hidden="true">
-              Company website
+              Situs perusahaan
               <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
             <label className="human-check">
@@ -808,7 +728,7 @@ export default function App() {
               disabled={formState === "sending"}
             >
               {formState === "sending" ? "Mengirim…" : "Kirim pesan"}{" "}
-              <Send size={16} />
+              <Send size={16} aria-hidden="true" />
             </button>
             {formState === "success" && (
               <p className="form-message success" role="status">
@@ -832,19 +752,16 @@ export default function App() {
       </main>
       <footer>
         <a className="brand" href="#home">
-          <span>D</span>
-          <b>{profile.name}</b>
+          <b>DIKRIOPEDIA</b>
+          <span>Portofolio</span>
         </a>
-        <p>Sukabumi, Indonesia. Website, automation, dan konten untuk usaha kecil.</p>
+        <p>Sukabumi, Indonesia. Website, otomasi, dan dokumentasi proyek pribadi.</p>
         <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
-      {palette && (
-        <CommandPalette close={() => setPalette(false)} actions={commands} />
-      )}{" "}
       {selected && (
         <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}
       <PortfolioAssistant open={assistantOpen} setOpen={setAssistantOpen} />
-    </>
+    </div>
   );
 }

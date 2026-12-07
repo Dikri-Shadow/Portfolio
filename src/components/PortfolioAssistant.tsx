@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { Bot, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { staticAssistantAnswer } from "../lib/staticAssistant";
 type Message = {
   role: "user" | "assistant";
@@ -9,13 +9,20 @@ type Message = {
   relatedCapability?: string;
 };
 const prompts = [
-  "What can Dikriana do?",
-  "Tell me about the IT Support experience.",
-  "What technologies are used in this portfolio?",
-  "What is Dikriana currently learning?",
-  "Is Dikriana available for internship?",
-  "Show backend capabilities.",
+  "Apa kemampuan Dikriana?",
+  "Ceritakan pengalaman IT Support-nya.",
+  "Teknologi apa yang dipakai di portofolio ini?",
+  "Apa yang sedang dipelajari Dikriana?",
+  "Apakah Dikriana tersedia untuk internship?",
+  "Tunjukkan kemampuan backend-nya.",
 ];
+const sectionLabels: Record<string, string> = {
+  experience: "pengalaman",
+  capabilities: "kemampuan",
+  education: "pendidikan",
+  contact: "kontak",
+  projects: "proyek",
+};
 const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
 export function PortfolioAssistant({
   open,
@@ -32,17 +39,41 @@ export function PortfolioAssistant({
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      text: "Ask about Dikriana’s verified experience, capabilities, education, or internship availability.",
+      text: "Tanya soal pengalaman, kemampuan, pendidikan, atau ketersediaan internship Dikriana. Jawabannya dari data portofolio yang terverifikasi.",
     },
   ]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 0);
+    if (!open) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 0);
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        launcherRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !shellRef.current) return;
+      const focusable = shellRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled])',
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("keydown", key);
+    };
   }, [open, setOpen]);
   async function ask(question: string) {
     const clean = question.trim();
@@ -92,15 +123,17 @@ export function PortfolioAssistant({
   return (
     <>
       <button
+        ref={launcherRef}
         className="ask-launcher"
         onClick={() => setOpen(true)}
         aria-label="Buka Tanya Dikriana"
       >
-        <Sparkles size={18} />
+        <MessageCircle size={18} aria-hidden="true" />
         <span>Tanya Dikriana</span>
       </button>
       {open && (
         <div
+          ref={shellRef}
           className="assistant-shell"
           role="dialog"
           aria-modal="true"
@@ -109,14 +142,20 @@ export function PortfolioAssistant({
           <div className="assistant-head">
             <div>
               <span>
-                <Bot size={17} />
+                <Bot size={17} aria-hidden="true" />
               </span>
               <div>
                 <b id="assistant-title">Tanya Dikriana</b>
                 <small>Jawaban dari data portofolio yang terverifikasi</small>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Close assistant">
+            <button
+            onClick={() => {
+              setOpen(false);
+              launcherRef.current?.focus();
+            }}
+            aria-label="Tutup asisten"
+          >
               <X />
             </button>
           </div>
@@ -126,21 +165,38 @@ export function PortfolioAssistant({
                 <p>{m.text}</p>
                 {m.role === "assistant" && m.source && (
                   <small>
-                    {m.source === "ollama" ? "Local AI" : "Verified fallback"}
+                    {m.source === "ollama" ? "AI lokal" : "Jawaban terverifikasi"}
                   </small>
                 )}
                 {m.relatedSection && (
                   <button
                     onClick={() => {
+                      dispatchEvent(
+                        new CustomEvent("open-article-tab", {
+                          detail: m.relatedSection,
+                        }),
+                      );
                       document
-                        .getElementById(m.relatedSection!)
-                        ?.scrollIntoView({ behavior: "smooth" });
+                        .getElementById(
+                          ["experience", "education", "about"].includes(
+                            m.relatedSection!,
+                          )
+                            ? "artikel"
+                            : m.relatedSection!,
+                        )
+                        ?.scrollIntoView({
+                          behavior: matchMedia(
+                            "(prefers-reduced-motion: reduce)",
+                          ).matches
+                            ? "auto"
+                            : "smooth",
+                        });
                       if (m.relatedCapability)
                         onCapability?.(m.relatedCapability);
                       setOpen(false);
                     }}
                   >
-                    View {m.relatedSection}
+                    Lihat bagian {sectionLabels[m.relatedSection] ?? m.relatedSection}
                   </button>
                 )}
               </div>
@@ -150,12 +206,12 @@ export function PortfolioAssistant({
                 <i />
                 <i />
                 <i />
-                <span className="sr-only">Preparing answer</span>
+                <span className="sr-only">Menyiapkan jawaban</span>
               </div>
             )}
             {error && (
               <div className="assistant-error">
-                Assistant is temporarily unavailable.
+                Asisten sedang tidak tersedia.
                 <button
                   onClick={() => {
                     const last = [...messages]
@@ -164,7 +220,7 @@ export function PortfolioAssistant({
                     if (last) void ask(last.text);
                   }}
                 >
-                  <RotateCcw size={14} /> Retry
+                  <RotateCcw size={14} aria-hidden="true" /> Coba lagi
                 </button>
               </div>
             )}
@@ -184,30 +240,30 @@ export function PortfolioAssistant({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={500}
-              placeholder="Ask about experience or capabilities…"
-              aria-label="Question for Ask Dikriana"
+              placeholder="Tanya soal pengalaman atau kemampuan…"
+              aria-label="Pertanyaan untuk Tanya Dikriana"
             />
             <button
               disabled={busy || input.trim().length < 2}
-              aria-label="Send question"
+              aria-label="Kirim pertanyaan"
             >
-              <Send size={17} />
+              <Send size={17} aria-hidden="true" />
             </button>
           </form>
           <div className="assistant-footer">
-            <span>No chat history is stored.</span>
+            <span>Riwayat chat tidak disimpan.</span>
             <button
               onClick={() => {
                 setMessages([
                   {
                     role: "assistant",
-                    text: "Conversation cleared. What would you like to know?",
+                    text: "Percakapan dibersihkan. Mau tanya apa?",
                   },
                 ]);
                 setError(false);
               }}
             >
-              Clear conversation
+              Bersihkan percakapan
             </button>
           </div>
         </div>

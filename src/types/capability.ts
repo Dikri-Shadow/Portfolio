@@ -1,16 +1,9 @@
 export type CapabilityCategory =
-  | "Software Development"
-  | "Backend & Database"
-  | "Infrastructure"
-  | "IT Support"
-  | "Mobile"
-  | "Game Development"
-  | "Tools & Workflow";
-export type CapabilityLevel =
-  | "Learning"
-  | "Familiar"
-  | "Practical Experience"
-  | "Project Experience";
+  | "Pengembangan web"
+  | "Otomasi dan konten"
+  | "Infrastruktur"
+  | "IT Support";
+export type CapabilityLevel = "Pengalaman proyek" | "Pengalaman praktis";
 export interface Capability {
   id: string;
   name: string;

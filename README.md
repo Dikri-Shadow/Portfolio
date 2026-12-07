@@ -1,21 +1,19 @@
-# Dikriana — Personal Developer Portfolio
+# Dikriana, Portofolio Pribadi
 
 Production-oriented personal portfolio for Dikriana, an Informatics Engineering student with a Computer and Network Engineering background and verified IT Support internship experience. Capabilities are presented through evidence rather than arbitrary percentages.
-
-> Screenshot: a final portfolio screenshot will be added after personal visual assets and the first verified project case study are available.
 
 ## Purpose and current status
 
 The site presents a credible professional profile, evidence-based capabilities, education, certification, and verified experience. Project case studies list real work with live links verified on 7 December 2026: Kedatangan, demo landing pages and a chatbot demo for local small businesses (clearly labelled as demos), and SundaLang.
 
-GitHub, email, and the CV download are active. LinkedIn and a profile photo retain clear unavailable states rather than fabricated content. The frontend is published with GitHub Pages at `https://dikri-shadow.github.io/Portfolio/`.
+GitHub, email, and the CV download are active. No LinkedIn or profile photo is shown until real data is supplied, rather than fabricating either. The site is published at `https://dikri.pages.dev/` (canonical) with a mirror on GitHub Pages.
 
 ## Highlights
 
-- Evidence-based Capability Explorer with search, category filters, relationship map, and detail panels
+- Evidence-based capability list with category filters and detail panels
 - Reusable project case-study schema with optional sections and public/private/no-repository handling
 - Ask Dikriana with deterministic-first answers, focused local Ollama context, and a grounded fallback
-- Accessible keyboard navigation, Ctrl+K command palette, responsive layouts, reduced-motion support, focus states, and skip navigation
+- Accessible keyboard navigation, focus-trapped dialogs, responsive layouts, reduced-motion support, focus states, and skip navigation
 - Secure Express API, SQLite contact storage, validation, rate limiting, security headers, and production-safe logging
 
 ## Technology stack
@@ -54,7 +52,7 @@ The production server binds only to `127.0.0.1`. The contact API writes locally 
 
 ## Capability Explorer
 
-Capabilities are grouped by category and supported by concrete evidence from verified experience, education, or this codebase. Learning items are labeled separately. The UI deliberately avoids percentages and unsupported claims of external production experience.
+Capabilities are grouped by category and supported by concrete evidence from verified experience or live projects. Evidence that only points back at this codebase is not listed. The UI deliberately avoids percentages and unsupported claims of external production experience.
 
 ## Ask Dikriana
 
@@ -128,6 +126,5 @@ Quick Tunnel URLs are temporary and normally change whenever `cloudflared` resta
 
 ## Remaining portfolio content
 
-- Add project screenshots
 - Add LinkedIn and a profile photo only when supplied
-- Choose a production domain in a separate phase; the inactive custom domain was removed on 7 December 2026 so the site serves from GitHub Pages
+- Install the dikri.is-a.dev custom domain on GitHub Pages after PR #64546 merges, then point the canonical URL there

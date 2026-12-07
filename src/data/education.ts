@@ -6,7 +6,7 @@ export const education = [
   },
   {
     program: "Teknik Komputer dan Jaringan",
-    institution: "SMK, nama sekolah belum tersedia",
+    institution: "Sekolah menengah kejuruan",
     period: "Lulus",
   },
 ];

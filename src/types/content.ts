@@ -1,9 +1,4 @@
-export type ProjectStatus =
-  | "LIVE"
-  | "PRODUCTION"
-  | "IN DEVELOPMENT"
-  | "ARCHIVED"
-  | "EXPERIMENT";
+export type ProjectStatus = "Live" | "Eksperimen";
 export type RepositoryVisibility = "public" | "private" | "none";
 export interface Project {
   id: string;
