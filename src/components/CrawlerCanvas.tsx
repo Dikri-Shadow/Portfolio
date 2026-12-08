@@ -114,7 +114,7 @@ export function CrawlerCanvas() {
 
     const onPointer = (e: PointerEvent) => {
       pointer.pos = { x: e.clientX, y: e.clientY + window.scrollY };
-      pointer.until = performance.now() + 2600;
+      pointer.until = performance.now() + 6000;
     };
     let scrollDir = 1;
     let lastScrollY = window.scrollY;
