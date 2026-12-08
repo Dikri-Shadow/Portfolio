@@ -603,7 +603,7 @@ footer .brand { margin-right: 0; }
 .stage-5 .mc-ring-a { animation-duration: 30s; animation-delay: .4s; }
 .stage-5 .mc-ring-b { animation-duration: 22s; animation-delay: .4s; }
 .stage-5 .mc-ring-c { animation-duration: 14s; animation-delay: .4s; }
-.stage-5 .magic-circle { filter: drop-shadow(0 0 34px rgba(255,30,38,.85)); animation: mcPulse 1.6s ease-in-out infinite; }
+
 .stage-5 .mc-core { animation: mcGlow 1.6s ease-in-out infinite; }
 .stage-5 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
 .stage-1 .mc-ring-a, .stage-1 .mc-ring-b, .stage-1 .mc-dread { opacity: 0; }
@@ -619,7 +619,6 @@ footer .brand { margin-right: 0; }
 @keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @media (max-width: 720px) {
   .magic-circle { width: 92vw; height: 92vw; }
-  .stage-5 .magic-circle { filter: drop-shadow(0 0 16px rgba(255,30,38,.7)); }
   .mc-dread line:nth-child(even) { display: none; }
   .mc-eye-ring { display: none; }
   .stage-5 .mc-eye-ring { display: block; }
