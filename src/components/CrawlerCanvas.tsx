@@ -242,7 +242,10 @@ export function CrawlerCanvas() {
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const legLen = 38 * s * legScale(k);
-        const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
+        // Arah kaki bergradien: depan mengarah ke kepala, belakang
+        // menyapu ke ekor, tengah tegak lurus badan.
+        const dirBias = 0.35 - ((k - 2) / (SEGMENTS - 3)) * 0.55;
+        const a = segAngle + side * (Math.PI / 2.15 + dirBias);
         const reachF = 0.9;
         return {
           x: seg.x + Math.cos(a) * legLen * reachF,
