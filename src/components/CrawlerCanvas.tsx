@@ -41,6 +41,7 @@ export function CrawlerCanvas() {
     const spacing = () => 13 * scale();
 
     let angle = Math.PI / 2;
+    let turnSide = 0;
     let speed = 0;
     // Mulai di luar layar kiri bawah, lalu lari masuk mendekat.
     let chain: Vec[] = Array.from({ length: SEGMENTS }, (_, i) => ({
@@ -164,7 +165,12 @@ export function CrawlerCanvas() {
         while (neckDiff < -Math.PI) neckDiff += Math.PI * 2;
         neckDiff = Math.max(-0.96, Math.min(0.96, neckDiff));
         desired = bodyAngle + neckDiff;
+        const prevAngle = angle;
         angle = steerAngle(angle, desired, (speed > 320 ? 1.7 : 1.25) * dt);
+        let turnDiff = angle - prevAngle;
+        while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
+        while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
+        turnSide = Math.abs(turnDiff) > 0.004 ? Math.sign(turnDiff) : 0;
         // Target di belakang: melambat sambil melengkung lebar.
         if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
@@ -194,9 +200,11 @@ export function CrawlerCanvas() {
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const legLen = 52 * s;
         const a = segAngle + side * (Math.PI / 2.15);
+        const inside = turnSide !== 0 && side === turnSide;
+        const reachF = inside ? 0.6 : 0.76;
         return {
-          x: seg.x + Math.cos(a) * legLen * 0.76,
-          y: seg.y + Math.sin(a) * legLen * 0.76,
+          x: seg.x + Math.cos(a) * legLen * reachF,
+          y: seg.y + Math.sin(a) * legLen * reachF,
         };
       };
       if (!feetInit) {
@@ -278,7 +286,7 @@ export function CrawlerCanvas() {
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > 1.05 ||
-            (dist > (speed > 500 ? 13 : 20) * s && (!neighborStepping || speed > 500) && now - foot.landedAt > (speed > 500 ? 25 : 90))
+            (dist > (speed > 500 ? 13 : 20) * s && (!neighborStepping || speed > 500 || (turnSide !== 0 && side === turnSide)) && now - foot.landedAt > (speed > 500 ? 25 : 90))
           ) {
             foot.stepping = true;
             foot.stepStart = now;
