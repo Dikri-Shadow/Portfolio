@@ -385,12 +385,25 @@ export function CrawlerCanvas() {
       }
       ctx.globalAlpha = 1;
 
+      const undAmp = Math.min(4.5, speed / 160) * s;
+      const undFreq = now / Math.max(120, 340 - speed * 0.28);
+      const drawChain = chain.map((pt, i) => {
+        if (i === 0) return pt;
+        const ahead = chain[i - 1];
+        const a = Math.atan2(pt.y - ahead.y, pt.x - ahead.x);
+        const off = Math.sin(undFreq - i * 0.46 + 2.5) * undAmp * (i / SEGMENTS);
+        return {
+          x: pt.x + Math.cos(a + Math.PI / 2) * off,
+          y: pt.y + Math.sin(a + Math.PI / 2) * off,
+        };
+      });
+
       // Kaki dua tulang dengan engsel lutut (IK): paha dari badan ke
       // lutut, betis dari lutut ke telapak yang menapak.
       ctx.lineCap = "round";
       for (let i = SEGMENTS - 1; i >= 2; i--) {
-        const seg = chain[i];
-        const ahead = chain[i - 1];
+        const seg = drawChain[i];
+        const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const taper = 0.78 + (i / SEGMENTS) * 0.55;
         const bone = 36 * s * taper;
@@ -454,11 +467,11 @@ export function CrawlerCanvas() {
       // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
       // besar di tengah, arsiran, duri samping runcing.
       for (let i = SEGMENTS - 1; i >= 1; i--) {
-        const seg = chain[i];
-        const ahead = chain[i - 1];
+        const seg = drawChain[i];
+        const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
         const taper = 1 - (i / SEGMENTS) * 0.58;
-        const r = 13 * s * taper;
+        const r = 13 * s * taper * (i % 2 === 0 ? 1.12 : 0.88);
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(segAngle);
@@ -495,9 +508,29 @@ export function CrawlerCanvas() {
         }
         ctx.restore();
       }
+      // Kaki terminal di ekor: panjang ke belakang, sensorik.
+      {
+        const tailSeg = drawChain[SEGMENTS - 1];
+        const tailAhead = drawChain[SEGMENTS - 3];
+        const tailA = Math.atan2(tailSeg.y - tailAhead.y, tailSeg.x - tailAhead.x);
+        ctx.strokeStyle = "#f2ead8";
+        ctx.lineWidth = 2.4 * s;
+        for (const side of [-1, 1] as const) {
+          const sway = Math.sin(now / 420 + side) * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(tailSeg.x, tailSeg.y);
+          ctx.quadraticCurveTo(
+            tailSeg.x + Math.cos(tailA + side * 0.35 + sway) * 44 * s,
+            tailSeg.y + Math.sin(tailA + side * 0.35 + sway) * 44 * s,
+            tailSeg.x + Math.cos(tailA + side * 0.55 + sway) * 78 * s,
+            tailSeg.y + Math.sin(tailA + side * 0.55 + sway) * 78 * s,
+          );
+          ctx.stroke();
+        }
+      }
       // Kepala tengkorak hitam, mata merah, tanduk panjang.
       {
-        const seg = chain[0];
+        const seg = drawChain[0];
         const r = 14 * s;
         ctx.save();
         ctx.translate(seg.x, seg.y);
