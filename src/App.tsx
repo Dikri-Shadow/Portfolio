@@ -456,14 +456,18 @@ export default function App() {
         all.forEach((el) => {
           const stage = groups.findIndex((g) => g.includes(el));
           const cur = Math.min(Math.floor(i / 2), 3);
-          if (stage < cur || i === 7) {
+          const half = i % 2;
+          const pos = groups[stage].indexOf(el);
+          const frac = pos / Math.max(groups[stage].length, 1);
+          const mine = stage === cur && (i === 0 || (half === 0 ? frac < 0.5 : frac >= 0.5));
+          const done = stage < cur || i === 7 || (stage === cur && half === 1 && frac < 0.5);
+          if (done) {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
-          } else if (stage === cur) {
-            const pos = groups[cur].indexOf(el);
+          } else if (mine) {
             hero.fromTo(el,
               { strokeDasharray: 1800, strokeDashoffset: 1800 },
               { strokeDashoffset: 0, ease: "none", duration: 0.55 },
-              i + (pos / Math.max(groups[cur].length, 1)) * 0.9);
+              i + ((frac - half * 0.5) * 2) * 0.9);
           } else {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 1800 });
           }
