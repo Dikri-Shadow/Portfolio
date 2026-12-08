@@ -243,7 +243,7 @@ export function CrawlerCanvas() {
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const legLen = 38 * s * legScale(k);
         const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
-        const reachF = 0.82;
+        const reachF = 0.9;
         return {
           x: seg.x + Math.cos(a) * legLen * reachF,
           y: seg.y + Math.sin(a) * legLen * reachF,
@@ -574,7 +574,7 @@ export function CrawlerCanvas() {
           const sway = footState.stepping && speed >= 12
             ? Math.sin(now / 85 - i * 1.05 + (side > 0 ? Math.PI : 0)) * 0.1
             : 0;
-          const boneLengths = [3, 1.5, 9.1, 8.4, 7.6, 4.6, 2.7].map((v) => v * s * legScale(i));
+          const boneLengths = [2.6, 1.3, 7.7, 7.1, 6.5, 3.9, 2.3].map((v) => v * s * legScale(i));
           const joints = solveLegChain(hip, foot, boneLengths, poleA + sway);
           // Tabung beruas outline hitam isi krem.
           const legGrad = ctx.createLinearGradient(
