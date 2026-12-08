@@ -297,7 +297,7 @@ function ProjectModal({
 }
 
 function ManhwaCharacter({ variant = 0 }: { variant?: number }) {
-  const src = `/manhwa/char-${(variant % 5) + 1}.webp`;
+  const src = `/manhwa/panel-${(variant % 4) + 1}.webp`;
   return (
     <img
       className="manhwa-img"
@@ -537,12 +537,12 @@ export default function App() {
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>
-              <p className="scroll-hint" aria-hidden="true">Gulir</p>
+              
             </div>
-            {[1, 2, 3, 4].map((n) => (
+            {[1, 2, 3].map((n) => (
               <div key={n} className="intro-slide intro-1">
                 <ManhwaCharacter variant={n} />
-                <div className="intro-word"><p className="intro-index" aria-hidden="true">0{n + 1}</p></div>
+                <div className="intro-word" />
               </div>
             ))}
             <div className="intro-slide intro-2">
