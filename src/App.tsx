@@ -463,10 +463,10 @@ export default function App() {
         { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 7.2);
       hero.fromTo(mantra.querySelector(".magic-circle"),
         { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" },
-        { filter: "drop-shadow(0 0 30px rgba(255,30,38,0.8))", ease: "none", duration: 0.8 }, 7.3);
+        { filter: "drop-shadow(0 0 55px rgba(255,30,38,1))", ease: "none", duration: 0.8 }, 7.3);
       hero.fromTo(mantra.querySelector(".magic-wrap"),
         { backgroundColor: "#0a0a0a" },
-        { backgroundColor: "#4a0508", ease: "none", duration: 0.8 }, 7.4);
+        { backgroundColor: "#7a0a10", ease: "none", duration: 0.8 }, 7.4);
       // Sesudah mantra aktif, slide berikutnya masuk.
       slides.forEach((slide, i) => {
         if (i === 0) return;
