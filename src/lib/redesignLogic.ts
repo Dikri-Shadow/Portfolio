@@ -85,7 +85,7 @@ export function centipedeSpeed(distance: number): number {
  *  piksel: tanpa batas, kecepatan tinggi melempar pijakan ratusan
  *  piksel melewati jangkauan kaki dan kaki beterbangan. */
 export function footLeadOffset(vel: Vec, maxLead: number): Vec {
-  const lead = { x: vel.x * 0.11, y: vel.y * 0.11 };
+  const lead = { x: vel.x * 0.13, y: vel.y * 0.13 };
   const d = Math.hypot(lead.x, lead.y);
   if (d <= maxLead || d === 0) return lead;
   return { x: (lead.x / d) * maxLead, y: (lead.y / d) * maxLead };
