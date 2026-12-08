@@ -562,9 +562,10 @@ export function CrawlerCanvas() {
       // jadi bagian depan selalu menutup bagian belakang yang dilewati.
       const drawOrder = Array.from({ length: SEGMENTS - 2 }, (_, n) => n + 2)
         .sort((a, b) => Math.max(feet[a][0].pos.y, feet[a][1].pos.y) - Math.max(feet[b][0].pos.y, feet[b][1].pos.y));
-      const drawLegs = (nearPass: boolean) => {
+      const drawLegs = (nearPass: boolean, onlySeg = -1) => {
       const legOrder = [...drawOrder].sort((a,b)=>Math.min(feet[a][0].pos.y,feet[a][1].pos.y)-Math.min(feet[b][0].pos.y,feet[b][1].pos.y));
       for (const i of legOrder) {
+        if (onlySeg >= 0 && i !== onlySeg) continue;
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
@@ -683,10 +684,22 @@ export function CrawlerCanvas() {
         ctx.ellipse(drawChain[i].x + 8 * s, drawChain[i].y + 12 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawLegs(false);
-      [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
-      drawPlate(1);
-      drawLegs(true);
+      if (coil > 0.35) {
+        // Menggulung: ekor paling bawah tertutup semua badan dan
+        // kaki, makin ke kepala makin di atas. Gambar per ruas
+        // dari ekor ke kepala, kaki lalu lempengnya.
+        for (let i = SEGMENTS - 1; i >= 2; i--) {
+          drawLegs(false, i);
+          drawPlate(i);
+          drawLegs(true, i);
+        }
+        drawPlate(1);
+      } else {
+        drawLegs(false);
+        [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
+        drawPlate(1);
+        drawLegs(true);
+      }
       // Ultimate legs: tebal beruas berduri, terarah ke belakang
       // terangkat, tidak ikut melangkah. Panjang sekitar seperlima
       // badan, ruas prefemur paling panjang.
