@@ -122,6 +122,7 @@ export function CrawlerCanvas() {
     const onScroll = () => {
       const y = window.scrollY;
       if (Math.abs(y - lastScrollY) > 4) scrollDir = y > lastScrollY ? 1 : -1;
+      if (pointer.pos) pointer.pos.y += y - lastScrollY;
       lastScrollY = y;
       scrollUntil = performance.now() + 1400;
     };
