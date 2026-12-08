@@ -93,9 +93,23 @@ export function PortfolioAssistant({
           "Fakta: produk live Kedatangan undangan digital 6 tema, 10 demo landing page UMKM, chatbot FAQ, otomasi n8n, video vertikal, open source di GitHub Dikri-Shadow, terbuka internship, demo dulu baru bayar, harga final dibahas setelah kebutuhan jelas. " +
           "Jawab singkat, ramah, bahasa Indonesia, boleh ngobrol topik umum di luar portofolio. Jangan mengarang fakta soal Dikriana di luar fakta di atas.\n" +
           history + "\nPengunjung: " + clean + "\nCentipede:";
-        const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt));
-        const text = (await res.text()).trim();
-        if (!res.ok || !text || /free limit/i.test(text)) throw new Error();
+        // Dilayani clone lewat relay, dibatasi: satu pertanyaan
+        // berjalan, konteks ingatan punya Centipede sendiri.
+        const relay = "https://centipede-relay.ikerunt.workers.dev";
+        const askRes = await fetch(relay + "/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: prompt.slice(-900) }),
+        });
+        const { id } = (await askRes.json()) as { id?: string };
+        if (!id) throw new Error();
+        let text = "";
+        for (let i = 0; i < 18 && !text; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          const a = (await (await fetch(relay + "/answer?id=" + id)).json()) as { done: boolean; answer?: string };
+          if (a.done && a.answer) text = a.answer;
+        }
+        if (!text) throw new Error();
         setMessages((v) => [...v, { role: "assistant", text, source: "ollama" }]);
       } catch {
         setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean, messages.filter((m) => m.role === "user").map((m) => m.text)) }]);
