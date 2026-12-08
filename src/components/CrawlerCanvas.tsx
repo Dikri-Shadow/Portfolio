@@ -1,68 +1,80 @@
-import { useEffect, useRef, type RefObject } from "react";
-import type { Vec } from "../lib/redesignLogic";
+import { useEffect, useRef } from "react";
+import {
+  asciiGlitchChar,
+  centipedeSpeed,
+  followChain,
+  steerAngle,
+  type Vec,
+} from "../lib/redesignLogic";
 
 /**
- * Laba-laba wireframe neon prosedural di canvas 2D.
- * Delapan kaki dua ruas, lutut terangkat keluar, gait kaki ditanam:
- * kaki diam di kata yang dipijak, melangkah saat tertinggal.
- * Rect kata di-cache sekali per layout, bukan dibaca per frame.
+ * Kelabang prosedural di canvas 2D.
+ * Badan rantai follow-the-leader: tiap segmen ditarik ke jarak tetap
+ * dari segmen di depannya, kepala belok dengan kecepatan sudut terbatas,
+ * jadi belokan melengkung smooth seperti kelabang asli.
+ * Kaki tiap segmen bergelombang metachronal (fase bergeser per segmen).
+ * Jejak yang dilewati pecah jadi glitch ASCII yang memudar, dan kata
+ * di dekat badan ikut bergetar jadi karakter ASCII, tanpa kotak penutup.
  */
 
 type WordRect = { x: number; y: number; w: number; h: number };
-type Leg = {
-  side: 1 | -1;
-  index: number;
-  foot: Vec;
-  stepFrom: Vec;
-  stepTo: Vec;
-  stepStart: number;
-  stepping: boolean;
-};
 
-const BOX_COLORS = ["#22d3ee", "#facc15", "#4ade80", "#e879f9", "#f87171"];
+const SEGMENTS = 22;
 
-export function CrawlerCanvas({
-  containerRef,
-  cacheKey,
-}: {
-  containerRef: RefObject<HTMLDivElement | null>;
-  cacheKey: string;
-}) {
+export function CrawlerCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = container.clientWidth;
-    let height = container.clientHeight;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
     let words: WordRect[] = [];
     let raf = 0;
-    let visible = false;
     let last = performance.now();
     const pointer: { pos: Vec | null; until: number } = { pos: null, until: 0 };
-    const body: Vec = { x: width / 2, y: 140 };
-    const velocity: Vec = { x: 0, y: 0 };
-    let angle = Math.PI / 2;
+    const scale = () => Math.min(1.2, Math.max(0.85, width / 620));
+    const spacing = () => 13 * scale();
 
-    const scale = () => Math.min(1.25, Math.max(0.92, width / 560));
+    let angle = Math.PI / 2;
+    let speed = 0;
+    // Mulai di luar layar kiri bawah, lalu lari masuk mendekat.
+    let chain: Vec[] = Array.from({ length: SEGMENTS }, (_, i) => ({
+      x: -80 - i * spacing(),
+      y: height * 0.78,
+    }));
+    angle = -0.35;
 
     const cacheWords = () => {
-      const cr = container.getBoundingClientRect();
-      words = Array.from(container.querySelectorAll<HTMLElement>("[data-word]"))
+      // Semua teks yang terlihat, bukan cuma artikel: judul, paragraf,
+      // tombol, tautan, daftar. Yang diinjak kelabang ikut glitch.
+      words = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption",
+        ),
+      )
+        .filter((el) =>
+          Array.from(el.childNodes).some(
+            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 1,
+          ),
+        )
         .map((el) => {
           const r = el.getBoundingClientRect();
-          return { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height };
+          return { x: r.left, y: r.top, w: r.width, h: r.height };
         })
-        .filter((w) => w.w > 0 && w.h > 0);
+        .filter(
+          (w) =>
+            w.w > 8 && w.h > 8 && w.h < 220 &&
+            w.y > -80 && w.y < height + 80 && w.x > -80 && w.x < width + 80,
+        );
     };
 
     const resize = () => {
-      width = container.clientWidth;
-      height = container.clientHeight;
+      width = window.innerWidth;
+      height = window.innerHeight;
       const dpr = Math.min(
         2,
         window.devicePixelRatio || 1,
@@ -76,245 +88,267 @@ export function CrawlerCanvas({
       cacheWords();
     };
 
-    const legs: Leg[] = [];
-    for (const side of [-1, 1] as const) {
-      for (let i = 0; i < 4; i++) {
-        legs.push({
-          side,
-          index: i,
-          foot: { x: body.x + side * 118, y: body.y + (i - 1.5) * 54 },
-          stepFrom: { x: 0, y: 0 },
-          stepTo: { x: 0, y: 0 },
-          stepStart: 0,
-          stepping: false,
-        });
-      }
-    }
-
-    const hipOf = (leg: Leg): Vec => {
-      const s = scale();
-      const along = (leg.index - 1.5) * 16 * s;
-      const out = leg.side * 20 * s;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      return {
-        x: body.x + cos * along - sin * out,
-        y: body.y + sin * along + cos * out,
-      };
-    };
-
-    const restOf = (leg: Leg): Vec => {
-      const s = scale();
-      const along = (leg.index - 1.5) * 58 * s;
-      const out = leg.side * 132 * s;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      return {
-        x: Math.min(
-          Math.max(body.x + cos * along - sin * out + velocity.x * 0.16, 16),
-          Math.max(width - 16, 16),
-        ),
-        y: body.y + sin * along + cos * out + velocity.y * 0.16,
-      };
-    };
-
     const onPointer = (e: PointerEvent) => {
-      const cr = container.getBoundingClientRect();
-      pointer.pos = { x: e.clientX - cr.left, y: e.clientY - cr.top };
+      pointer.pos = { x: e.clientX, y: e.clientY };
       pointer.until = performance.now() + 2600;
+    };
+    let scrollDir = 1;
+    let lastScrollY = window.scrollY;
+    let scrollUntil = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastScrollY) > 4) scrollDir = y > lastScrollY ? 1 : -1;
+      lastScrollY = y;
+      scrollUntil = performance.now() + 1400;
     };
 
     const draw = (now: number) => {
-      if (!visible || document.hidden) return;
+      if (document.hidden) return;
       raf = requestAnimationFrame(draw);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-
       const s = scale();
-      // Target: pointer/sentuhan bila baru, selain itu garis baca scroll.
+      const head = chain[0];
+
       let target: Vec;
       if (pointer.pos && now < pointer.until) {
         target = pointer.pos;
-      } else {
-        const cr = container.getBoundingClientRect();
-        const readY = Math.min(
-          Math.max(window.innerHeight * 0.42 - cr.top, 90),
-          Math.max(height - 90, 90),
-        );
+      } else if (now < scrollUntil) {
+        // Lagi scroll: lari ke arah scroll, muncul mendekati garis baca.
         target = {
-          x: width / 2 + Math.sin(now / 2600) * width * 0.16,
-          y: readY + Math.sin(now / 1700) * 46,
+          x: width / 2 + Math.sin(now / 900) * width * 0.18,
+          y: height * (scrollDir > 0 ? 0.62 : 0.3),
+        };
+      } else {
+        target = {
+          x: width / 2 + Math.sin(now / 3200) * width * 0.24,
+          y: height * 0.46 + Math.sin(now / 2100) * 56,
         };
       }
-      const dx = target.x - body.x;
-      const dy = target.y - body.y;
+      const dx = target.x - head.x;
+      const dy = target.y - head.y;
       const dist = Math.hypot(dx, dy);
-      const maxSpeed = 190 * s;
-      const desired =
-        dist > 4
-          ? {
-              x: (dx / dist) * Math.min(maxSpeed, dist * 2.4),
-              y: (dy / dist) * Math.min(maxSpeed, dist * 2.4),
-            }
-          : { x: 0, y: 0 };
-      velocity.x += (desired.x - velocity.x) * Math.min(1, dt * 3.2);
-      velocity.y += (desired.y - velocity.y) * Math.min(1, dt * 3.2);
-      body.x = Math.min(Math.max(body.x + velocity.x * dt, 86), Math.max(width - 86, 86));
-      body.y = Math.min(Math.max(body.y + velocity.y * dt, 76), Math.max(height - 76, 76));
-      // Badan tetap tegak menghadap bawah (arah baca), miring sedikit
-      // mengikuti gerak horizontal. Rotasi bebas bikin kaki silang.
-      const targetAngle =
-        Math.PI / 2 + Math.max(-0.38, Math.min(0.38, velocity.x * 0.0022));
-      angle += (targetAngle - angle) * Math.min(1, dt * 5);
-
-      // Gait: kelompok tetrapod bergantian melangkah.
-      for (const leg of legs) {
-        const rest = restOf(leg);
-        if (!leg.stepping) {
-          const lag = Math.hypot(leg.foot.x - rest.x, leg.foot.y - rest.y);
-          if (lag > (20 + leg.index * 7) * s) {
-            leg.stepping = true;
-            leg.stepFrom = { ...leg.foot };
-            leg.stepTo = rest;
-            leg.stepStart = now;
-          }
-        } else {
-          const t = Math.min((now - leg.stepStart) / 140, 1);
-          const ease = 1 - (1 - t) * (1 - t);
-          leg.foot.x = leg.stepFrom.x + (leg.stepTo.x - leg.stepFrom.x) * ease;
-          leg.foot.y =
-            leg.stepFrom.y +
-            (leg.stepTo.y - leg.stepFrom.y) * ease -
-            Math.sin(t * Math.PI) * 10 * s;
-          if (t >= 1) leg.stepping = false;
-        }
+      // Kepala membelok terbatas 2.4 rad/detik: belokan lebar dan smooth,
+      // badan mengikuti lewat rantai, bukan ikut berputar kaku.
+      if (dist > 6) {
+        angle = steerAngle(angle, Math.atan2(dy, dx), (speed > 320 ? 3.4 : 2.2) * dt);
       }
+      const desiredSpeed = centipedeSpeed(dist) * s;
+      speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
+      // Tanpa batasan kotak: boleh keluar masuk tepi layar.
+      const nextHead = {
+        x: head.x + Math.cos(angle) * speed * dt,
+        y: head.y + Math.sin(angle) * speed * dt,
+      };
+      chain = followChain(chain, nextHead, spacing());
 
       ctx.clearRect(0, 0, width, height);
 
-      // Bounding box kata dekat tubuh.
-      const radius = 138 * s;
+      // Teks yang diinjak segmen mana pun pecah jadi ASCII merah saja.
+      ctx.font = `700 ${Math.round(14 * s)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "middle";
+      const tick = Math.floor(now / 80);
       for (let i = 0; i < words.length; i++) {
         const w = words[i];
-        const cx = w.x + w.w / 2;
-        const cy = w.y + w.h / 2;
-        const d = Math.hypot(cx - body.x, cy - body.y);
-        if (d > radius) continue;
-        const alpha = 1 - d / radius;
-        ctx.globalAlpha = 0.16 + alpha * 0.5;
-        ctx.fillStyle = BOX_COLORS[i % BOX_COLORS.length];
-        ctx.fillRect(w.x - 2, w.y - 1, w.w + 4, w.h + 2);
-        ctx.globalAlpha = 0.35 + alpha * 0.65;
-        ctx.strokeStyle = BOX_COLORS[i % BOX_COLORS.length];
-        ctx.lineWidth = 1;
-        ctx.strokeRect(w.x - 2.5, w.y - 1.5, w.w + 5, w.h + 3);
+        let stepped = false;
+        for (let k = 0; k < SEGMENTS; k += 2) {
+          const seg = chain[k];
+          if (
+            seg.x > w.x - 56 && seg.x < w.x + w.w + 56 &&
+            seg.y > w.y - 56 && seg.y < w.y + w.h + 56
+          ) { stepped = true; break; }
+        }
+        if (!stepped) continue;
+        // ASCII hanya di titik kaki yang lagi menginjak teks ini.
+        // Begitu kaki lewat, canvas digambar ulang dan teks balik normal.
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = "#e01e26";
+        const gaitNow = Math.min(1, speed / 90);
+        for (let k = 2; k < SEGMENTS; k++) {
+          const seg = chain[k];
+          const ahead = chain[k - 1];
+          const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
+          const taper = 1 - k / (SEGMENTS * 1.6);
+          const legLen = 40 * s * taper;
+          for (const side of [-1, 1] as const) {
+            const swing = Math.sin(now / 95 - k * 0.62 + (side > 0 ? Math.PI : 0)) * 0.55 * gaitNow;
+            const a = segAngle + side * (Math.PI / 2.35) + swing;
+            const foot = {
+              x: seg.x + Math.cos(a + side * 0.5) * legLen,
+              y: seg.y + Math.sin(a + side * 0.5) * legLen,
+            };
+            if (
+              foot.x < w.x - 6 || foot.x > w.x + w.w + 6 ||
+              foot.y < w.y - 6 || foot.y > w.y + w.h + 6
+            ) continue;
+            for (let c = 0; c < 7; c++) {
+              const seed = i * 131 + k * 17 + c * 7 + tick + (side > 0 ? 500 : 0);
+              const ox = ((seed * 37) % 45) - 22;
+              const oy = ((seed * 53) % 31) - 15;
+              ctx.fillText(asciiGlitchChar(seed), foot.x + ox * s, foot.y + oy * s);
+            }
+          }
+        }
       }
       ctx.globalAlpha = 1;
 
-      // Kaki: lutut diangkat keluar dari sumbu badan supaya 8 kaki
-      // menyebar simetris dan terbaca sebagai laba-laba, bukan coretan.
+      // Kaki: gelombang metachronal, fase mundur per segmen.
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (const leg of legs) {
-        const hip = hipOf(leg);
-        const dx = leg.foot.x - hip.x;
-        const dy = leg.foot.y - hip.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const bend = dist * 0.34;
-        const knee = {
-          x: hip.x + dx * 0.5 + leg.side * (dy / dist) * bend,
-          y: hip.y + dy * 0.5 - leg.side * (dx / dist) * bend,
-        };
-        ctx.strokeStyle = leg.side === -1 ? "#f87171" : "#fb923c";
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.moveTo(hip.x, hip.y);
-        ctx.lineTo(knee.x, knee.y);
-        ctx.lineTo(leg.foot.x, leg.foot.y);
-        ctx.stroke();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(knee.x, knee.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(leg.foot.x, leg.foot.y, 2.6, 0, Math.PI * 2);
-        ctx.fill();
+      const gait = Math.min(1, speed / 90);
+      for (let i = SEGMENTS - 1; i >= 2; i--) {
+        const seg = chain[i];
+        const ahead = chain[i - 1];
+        const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
+        const taper = 1 - i / (SEGMENTS * 1.6);
+        const legLen = 40 * s * taper;
+        for (const side of [-1, 1] as const) {
+          const swing = Math.sin(now / 95 - i * 0.62 + (side > 0 ? Math.PI : 0)) * 0.55 * gait;
+          const a = segAngle + side * (Math.PI / 2.35) + swing;
+          const knee = {
+            x: seg.x + Math.cos(a) * legLen * 0.55,
+            y: seg.y + Math.sin(a) * legLen * 0.55,
+          };
+          const foot = {
+            x: seg.x + Math.cos(a + side * 0.5) * legLen,
+            y: seg.y + Math.sin(a + side * 0.5) * legLen,
+          };
+          ctx.strokeStyle = "#e8e0cc";
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.moveTo(seg.x, seg.y);
+          ctx.lineTo(knee.x, knee.y);
+          ctx.lineTo(foot.x, foot.y);
+          ctx.stroke();
+        }
       }
 
-      // Badan wireframe: dua ruas elips + kotak-kotak kecil di punggung.
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const local = (along: number, out: number): Vec => ({
-        x: body.x + cos * along - sin * out,
-        y: body.y + sin * along + cos * out,
-      });
-      const abdomen = local(-38 * s, 0);
-      const head = local(42 * s, 0);
-      ctx.beginPath();
-      ctx.ellipse(abdomen.x, abdomen.y, 50 * s, 36 * s, angle, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(239, 68, 68, 0.55)";
-      ctx.fill();
-      ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(head.x, head.y, 29 * s, 25 * s, angle, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(249, 115, 22, 0.62)";
-      ctx.fill();
-      ctx.strokeStyle = "#f97316";
-      ctx.stroke();
-      for (const side of [-1, 1] as const) {
-        const eye = local(50 * s, side * 9 * s);
-        ctx.fillStyle = "#facc15";
+      // Badan tulang: ruas vertebra ivory, rusuk melengkung keluar,
+      // duri punggung, lubang gelap di tengah tiap ruas. Serem kayak
+      // kerangka, bukan badan serangga mulus.
+      for (let i = SEGMENTS - 1; i >= 1; i--) {
+        const seg = chain[i];
+        const ahead = chain[i - 1];
+        const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
+        const taper = 1 - (i / SEGMENTS) * 0.62;
+        const r = 11.5 * s * taper;
+        const px = Math.cos(segAngle + Math.PI / 2);
+        const py = Math.sin(segAngle + Math.PI / 2);
+        const fx = Math.cos(segAngle);
+        const fy = Math.sin(segAngle);
+        // Rusuk: lengkung tulang ke dua sisi, ujung runcing ke belakang.
+        for (const side of [-1, 1] as const) {
+          ctx.strokeStyle = "#e8e0cc";
+          ctx.lineWidth = Math.max(1.6, 3.2 * s * taper);
+          ctx.beginPath();
+          ctx.moveTo(seg.x + px * side * r * 0.5, seg.y + py * side * r * 0.5);
+          ctx.quadraticCurveTo(
+            seg.x + px * side * r * 2.1 - fx * r * 0.4,
+            seg.y + py * side * r * 2.1 - fy * r * 0.4,
+            seg.x + px * side * r * 2.5 - fx * r * 1.7,
+            seg.y + py * side * r * 2.5 - fy * r * 1.7,
+          );
+          ctx.stroke();
+        }
+        // Duri punggung mengarah ke ekor.
+        ctx.strokeStyle = "#e8e0cc";
+        ctx.lineWidth = Math.max(1.4, 2.6 * s * taper);
         ctx.beginPath();
-        ctx.arc(eye.x, eye.y, 3.6 * s, 0, Math.PI * 2);
-        ctx.fill();
-        const fang = local(66 * s, side * 7 * s);
-        const fangBase = local(54 * s, side * 14 * s);
-        ctx.strokeStyle = "#f4efe6";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(fangBase.x, fangBase.y);
-        ctx.lineTo(fang.x, fang.y);
+        ctx.moveTo(seg.x, seg.y);
+        ctx.lineTo(seg.x - fx * r * 1.9, seg.y - fy * r * 1.9);
         ctx.stroke();
+        // Ruas vertebra.
+        ctx.save();
+        ctx.translate(seg.x, seg.y);
+        ctx.rotate(segAngle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.15, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? "#e8e0cc" : "#d8cdb2";
+        ctx.fill();
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // Lubang sumsum gelap.
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.42, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fill();
+        // Retakan tulang.
+        ctx.strokeStyle = "rgba(10,10,10,0.65)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.7, -r * 0.5);
+        ctx.lineTo(-r * 0.1, 0);
+        ctx.lineTo(r * 0.55, -r * 0.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Kepala tetap hitam, mata merah.
+      {
+        const seg = chain[0];
+        const r = 12.5 * s;
+        ctx.beginPath();
+        ctx.ellipse(seg.x, seg.y, r * 1.25, r, angle, 0, Math.PI * 2);
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fill();
+        ctx.strokeStyle = "#e8e0cc";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // Kepala: antena melengkung, mata putih, taring kecil.
+      const hx = chain[0].x;
+      const hy = chain[0].y;
+      for (const side of [-1, 1] as const) {
+        const sway = Math.sin(now / 240 + side) * 0.16;
+        const a1 = angle + side * 0.5 + sway;
+        const a2 = angle + side * 0.95 + sway * 1.6;
+        ctx.strokeStyle = "#f4efe6";
+        ctx.lineWidth = 2 * s;
+        ctx.beginPath();
+        ctx.moveTo(hx + Math.cos(angle) * 10 * s, hy + Math.sin(angle) * 10 * s);
+        ctx.quadraticCurveTo(
+          hx + Math.cos(a1) * 30 * s,
+          hy + Math.sin(a1) * 30 * s,
+          hx + Math.cos(a2) * 52 * s,
+          hy + Math.sin(a2) * 52 * s,
+        );
+        ctx.stroke();
+        const eye = {
+          x: hx + Math.cos(angle + side * 0.65) * 8 * s,
+          y: hy + Math.sin(angle + side * 0.65) * 8 * s,
+        };
+        ctx.fillStyle = "#e01e26";
+        ctx.beginPath();
+        ctx.arc(eye.x, eye.y, 3 * s, 0, Math.PI * 2);
+        ctx.fill();
       }
     };
 
     resize();
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(container);
-    const startLoop = () => {
-      cancelAnimationFrame(raf);
-      last = performance.now();
-      raf = requestAnimationFrame(draw);
-    };
-    const intersection = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0]?.isIntersecting ?? false;
-        if (visible && !document.hidden) startLoop();
-      },
-      { rootMargin: "120px" },
-    );
+    raf = requestAnimationFrame(draw);
+    const onResize = () => resize();
     const onVisibility = () => {
-      if (!document.hidden && visible) startLoop();
+      if (!document.hidden) {
+        cancelAnimationFrame(raf);
+        last = performance.now();
+        raf = requestAnimationFrame(draw);
+      }
     };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-    intersection.observe(container);
-    container.addEventListener("pointermove", onPointer);
-    container.addEventListener("pointerdown", onPointer);
-    // Cache ulang setelah font/layout menetap.
-    const settle = window.setTimeout(cacheWords, 350);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(settle);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
-      resizeObserver.disconnect();
-      intersection.disconnect();
-      container.removeEventListener("pointermove", onPointer);
-      container.removeEventListener("pointerdown", onPointer);
     };
-  }, [containerRef, cacheKey]);
+  }, []);
 
-  return <canvas ref={canvasRef} className="crawler-canvas" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="centipede-canvas" aria-hidden="true" />;
 }

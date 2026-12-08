@@ -69,3 +69,34 @@ describe("tabFromSection", () => {
     expect(tabFromSection("contact")).toBeNull();
   });
 });
+
+import { asciiGlitchChar, followChain, steerAngle } from "../src/lib/redesignLogic";
+
+describe("kelabang follow-the-leader", () => {
+  it("tiap segmen berjarak tepat spacing dari segmen di depannya", () => {
+    const pts = Array.from({ length: 12 }, (_, i) => ({ x: 100 - i * 4, y: 100 }));
+    const out = followChain(pts, { x: 160, y: 60 }, 14);
+    expect(out[0]).toEqual({ x: 160, y: 60 });
+    for (let i = 1; i < out.length; i++) {
+      expect(Math.hypot(out[i].x - out[i-1].x, out[i].y - out[i-1].y)).toBeCloseTo(14, 5);
+    }
+  });
+  it("belok dibatasi maxTurn per langkah, arah terpendek", () => {
+    expect(steerAngle(0, Math.PI, 0.1)).toBeCloseTo(0.1, 5);
+    expect(steerAngle(3.0, -3.0, 0.1)).toBeGreaterThan(3.0);
+    expect(steerAngle(0, 0.05, 0.1)).toBeCloseTo(0.05, 5);
+  });
+  it("karakter glitch selalu dari set ASCII", () => {
+    for (let s = 0; s < 200; s++) expect("#@%&/\\|<>*+=:;01".includes(asciiGlitchChar(s))).toBe(true);
+  });
+});
+
+import { centipedeSpeed } from "../src/lib/redesignLogic";
+describe("kecepatan kelabang jarak", () => {
+  it("jauh lari cepat, dekat pelan, berhenti di target", () => {
+    expect(centipedeSpeed(900)).toBeGreaterThan(700);
+    expect(centipedeSpeed(120)).toBeLessThan(160);
+    expect(centipedeSpeed(0)).toBe(0);
+    expect(centipedeSpeed(400)).toBeGreaterThan(centipedeSpeed(120));
+  });
+});

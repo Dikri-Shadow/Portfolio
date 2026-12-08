@@ -36,3 +36,16 @@ panel manga cinematic scroll dan artikel hitam serif dengan crawler neon.
   karangan, tidak ada foto profil atau LinkedIn karangan.
 - Bahasa halaman: Indonesia. Istilah teknis (React, n8n, deploy) tetap
   apa adanya. Isi non-komersial demi syarat is-a.dev.
+
+Pembaruan 8 Des 2026 (pilihan pemilik, lokal belum deploy):
+- Arah manhwa colorful merah pekat, hitam, putih saja. Panel proyek
+  cyan/hijau/kuning diganti variasi tiga warna itu.
+- Awal intro 4 slide full layar teks sedikit: nama, Website, Otomasi,
+  Dicatat prosesnya plus tombol dan bukti angka. Paragraf panjang
+  tidak lagi di hero, bio lengkap tetap di artikel.
+- Laba-laba diganti kelabang rantai follow-the-leader, belok kepala
+  terbatas 2.4 rad/detik, kaki gelombang metachronal, jejak dan kata
+  dekat badan pecah jadi glitch ASCII memudar tanpa kotak penutup.
+- Perbaikan audit 1-8: nav tablet runtuh di 900px, hero desktop penuh,
+  tombol intro tidak tertutup petunjuk gulir, rasio gambar asli,
+  tombol chat lebih kecil, paragraf hero ramai dihapus.

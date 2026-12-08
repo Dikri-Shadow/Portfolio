@@ -19,6 +19,7 @@ import { projects } from "./data/projects";
 import { CapabilityExplorer } from "./components/CapabilityExplorer";
 import { PortfolioAssistant } from "./components/PortfolioAssistant";
 import { ArticleSection } from "./components/ArticleSection";
+import { CrawlerCanvas } from "./components/CrawlerCanvas";
 import { useActiveSection } from "./hooks/useActiveSection";
 import { useDialog } from "./hooks/useDialog";
 import { initialEffectsOn } from "./lib/redesignLogic";
@@ -74,7 +75,7 @@ function ProjectVisual({ project }: { project: Project }) {
   if (shot) {
     return (
       <div className="project-visual has-image">
-        <img src={shot.src} alt={shot.alt} loading="lazy" width={900} height={620} />
+        <img src={shot.src} alt={shot.alt} loading="lazy" width={shot.src.includes("demo") ? 585 : 900} height={shot.src.includes("demo") ? 930 : 300} />
         <span className="visual-tag">{project.category}</span>
       </div>
     );
@@ -259,8 +260,8 @@ function ProjectModal({
                     src={image.src}
                     alt={image.alt}
                     loading="lazy"
-                    width={900}
-                    height={620}
+                    width={image.src.includes("demo") ? 585 : 900}
+                    height={image.src.includes("demo") ? 930 : 300}
                   />
                 ))}
               </div>
@@ -311,7 +312,7 @@ function HeroArt() {
           <circle cx="6" cy="6" r="4" fill="#0a0a0a" opacity="0.8" />
         </pattern>
       </defs>
-      <rect width="800" height="1000" fill="#d92c1f" />
+      <rect width="800" height="1000" fill="#9e0b0f" />
       <rect width="800" height="1000" fill="url(#hero-lines)" />
       <circle cx="690" cy="205" r="165" fill="#f4efe6" />
       <circle cx="690" cy="205" r="165" fill="url(#hero-dots)" opacity="0.35" />
@@ -320,7 +321,7 @@ function HeroArt() {
       <path d="M0 1000 L250 560 L430 1000 Z" fill="#0a0a0a" />
       <path d="M300 1000 L560 640 L800 1000 Z" fill="#0a0a0a" opacity="0.88" />
       <rect x="52" y="120" width="150" height="46" fill="#f4efe6" />
-      <rect x="52" y="178" width="96" height="20" fill="#22d3ee" />
+      <rect x="52" y="178" width="96" height="20" fill="#f4efe6" />
     </svg>
   );
 }
@@ -347,7 +348,7 @@ export default function App() {
       matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
   });
-  const [heroPanelB, setHeroPanelB] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   const [formState, setFormState] = useState<
     "idle" | "sending" | "success" | "error" | "static"
   >("idle");
@@ -387,47 +388,36 @@ export default function App() {
 
   useEffect(() => {
     if (!effectsOn) {
-      setHeroPanelB(false);
+      setIntroDone(true);
       return;
     }
     const ctx = gsap.context(() => {
-      const stage = ".hero-stage";
-      gsap.set(".hero-panel-b", { clipPath: "inset(0% 0% 100% 0%)" });
+      const slides = gsap.utils.toArray<HTMLElement>(".intro-slide");
+      slides.forEach((slide, i) => {
+        if (i > 0) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
+      });
       const hero = gsap.timeline({
         scrollTrigger: {
           trigger: ".hero-driver",
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.6,
+          scrub: 0.5,
           onUpdate: (self) => {
-            const el = document.querySelector(stage);
-            if (!el) return;
-            el.classList.toggle(
-              "glitching",
-              self.progress > 0.42 && self.progress < 0.58,
-            );
-            setHeroPanelB((prev) => {
-              const next = self.progress > 0.62;
-              return prev === next ? prev : next;
-            });
+            const next = self.progress > 0.78;
+            setIntroDone((prev) => (prev === next ? prev : next));
           },
         },
       });
-      hero
-        .to(".hero-art", { scale: 1.38, xPercent: -6, ease: "none" }, 0)
-        .to(".hero-copy", { yPercent: -14, opacity: 0, ease: "none", duration: 0.45 }, 0)
-        .to(
-          ".hero-panel-b",
-          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.55 },
-          0.45,
-        )
-        .fromTo(
-          ".hero-panel-b img",
-          { scale: 1.25 },
-          { scale: 1.02, ease: "none", duration: 0.55 },
-          0.45,
-        );
-
+      slides.forEach((slide, i) => {
+        if (i === 0) return;
+        hero
+          .to(slides[i - 1].querySelector(".intro-word"), {
+            scale: 1.18, opacity: 0, ease: "none", duration: 1,
+          }, i - 1)
+          .to(slide, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
+          .fromTo(slide.querySelector(".intro-word"),
+            { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, i - 1);
+      });
       gsap.utils.toArray<HTMLElement>(".project-panel").forEach((panel, i, all) => {
         if (i === all.length - 1) return;
         gsap.to(panel.querySelector(".project-panel-inner"), {
@@ -447,7 +437,7 @@ export default function App() {
     const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
     return () => {
       window.clearTimeout(refresh);
-      document.querySelector(".hero-stage")?.classList.remove("glitching");
+      
       ctx.revert();
     };
   }, [effectsOn]);
@@ -560,82 +550,45 @@ export default function App() {
       <main id="main">
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
-            <div className="hero-panel hero-panel-a">
+            <div className="intro-slide intro-1">
               <HeroArt />
               <p className="panel-label hero-label">Portofolio / Sukabumi</p>
-              <div className="hero-copy" inert={effectsOn && heroPanelB}>
+              <div className="intro-word">
                 <p className="availability">{profile.availability}</p>
-                <h1
-                  className="glitch-title"
-                  data-text="Membangun website dan otomasi, lalu mencatat prosesnya."
-                >
-                  Membangun website dan otomasi, lalu{" "}
-                  <span>mencatat prosesnya.</span>
-                </h1>
-                <p className="hero-lead">{profile.summary}</p>
-                <p className="focus-row">{profile.focus.join(" · ")}</p>
-                <div className="actions">
-                  <button
-                    className="button primary"
-                    onClick={() => scrollToId("projects")}
-                  >
+                <h1>Dikriana</h1>
+                <p className="intro-sub">Mahasiswa Teknik Informatika, semester 7.</p>
+              </div>
+              <p className="scroll-hint" aria-hidden="true">Gulir</p>
+            </div>
+            <div className="intro-slide intro-2">
+              <p className="intro-index" aria-hidden="true">01</p>
+              <h2 className="intro-word">Website.</h2>
+            </div>
+            <div className="intro-slide intro-3">
+              <p className="intro-index" aria-hidden="true">02</p>
+              <h2 className="intro-word">Otomasi.</h2>
+            </div>
+            <div className="intro-slide intro-4">
+              <p className="intro-index" aria-hidden="true">03</p>
+              <div className="intro-word">
+                <h2>Dicatat prosesnya.</h2>
+                <p className="focus-row">{profile.focus.join(" \u00b7 ")}</p>
+                <div className="actions" inert={effectsOn && !introDone}>
+                  <button className="button primary" onClick={() => scrollToId("projects")}>
                     Lihat proyek <ArrowRight size={17} aria-hidden="true" />
                   </button>
-                  <button
-                    className="button secondary"
-                    onClick={() => scrollToId("contact")}
-                  >
+                  <button className="button secondary" onClick={() => scrollToId("contact")}>
                     Hubungi saya
                   </button>
-                  <LinkButton
-                    href={profile.cvUrl}
-                    label="Unduh CV"
-                    icon={<Download size={16} aria-hidden="true" />}
-                  />
+                  <LinkButton href={profile.cvUrl} label="Unduh CV" icon={<Download size={16} aria-hidden="true" />} />
                 </div>
-              </div>
-              <p className="scroll-hint" aria-hidden="true">
-                Gulir, kameranya bergerak
-              </p>
-            </div>
-            <figure className="hero-panel hero-panel-b" inert={effectsOn && !heroPanelB}>
-              <img
-                src="projects/kedatangan-tema.jpg"
-                alt="Enam tema undangan digital Kedatangan"
-                width={900}
-                height={300}
-                fetchPriority="high"
-              />
-              <figcaption>
-                <p className="panel-label">Panel bukti / Kedatangan</p>
-                <h2>Enam tema, satu produk yang sudah live.</h2>
-                <p>
-                  Kedatangan, undangan digital yang sudah live di{" "}
-                  <a
-                    href="https://kedatangan.my.id/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    kedatangan.my.id
-                  </a>
-                  . Di bawahnya ada panel tiap proyek, lalu artikelnya.
-                </p>
                 <dl className="proof-strip">
-                  <div>
-                    <dt>1</dt>
-                    <dd>produk web yang sudah live, Kedatangan</dd>
-                  </div>
-                  <div>
-                    <dt>10</dt>
-                    <dd>demo landing page UMKM Sukabumi</dd>
-                  </div>
-                  <div>
-                    <dt>6</dt>
-                    <dd>tema undangan digital</dd>
-                  </div>
+                  <div><dt>1</dt><dd>produk live, Kedatangan</dd></div>
+                  <div><dt>10</dt><dd>demo landing UMKM</dd></div>
+                  <div><dt>6</dt><dd>tema undangan digital</dd></div>
                 </dl>
-              </figcaption>
-            </figure>
+              </div>
+            </div>
             <div className="scanlines" aria-hidden="true" />
           </div>
         </section>
@@ -656,7 +609,7 @@ export default function App() {
           </div>
         </section>
 
-        <ArticleSection effectsOn={effectsOn} />
+        <ArticleSection />
         <CapabilityExplorer />
 
         <section id="contact" className="section contact">
@@ -758,6 +711,7 @@ export default function App() {
         <p>Sukabumi, Indonesia. Website, otomasi, dan dokumentasi proyek pribadi.</p>
         <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
+      {effectsOn && <CrawlerCanvas />}
       {selected && (
         <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}

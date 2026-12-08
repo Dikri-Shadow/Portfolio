@@ -43,3 +43,40 @@ export function tabFromSection(section: string): ArticleTab | null {
   if (section === "about") return "artikel";
   return null;
 }
+
+/** Rantai segmen kelabang: kepala di titik baru, tiap segmen ditarik
+ *  ke jarak tepat `spacing` dari segmen di depannya. Badan melengkung
+ *  mengikuti jalur kepala, jadi belokan terbaca smooth, bukan rotasi kaku. */
+export function followChain(points: Vec[], head: Vec, spacing: number): Vec[] {
+  const out: Vec[] = [{ ...head }];
+  for (let i = 1; i < points.length; i++) {
+    const prev = out[i - 1];
+    const dx = points[i].x - prev.x;
+    const dy = points[i].y - prev.y;
+    const d = Math.hypot(dx, dy) || 1;
+    out.push({ x: prev.x + (dx / d) * spacing, y: prev.y + (dy / d) * spacing });
+  }
+  return out;
+}
+
+/** Belok kepala dibatasi maxTurn radian per langkah, arah terpendek. */
+export function steerAngle(current: number, target: number, maxTurn: number): number {
+  let diff = target - current;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  const step = Math.max(-maxTurn, Math.min(maxTurn, diff));
+  return current + step;
+}
+
+const ASCII_GLITCH = "#@%&/\\|<>*+=:;01";
+export function asciiGlitchChar(seed: number): string {
+  const n = Math.abs(Math.floor(Math.sin(seed * 127.1) * 43758.5453)) % ASCII_GLITCH.length;
+  return ASCII_GLITCH[n];
+}
+
+/** Kecepatan kelabang menurut jarak ke target: jauh lari (maks ~950
+ *  px/detik), makin dekat makin pelan, nol tepat di target. */
+export function centipedeSpeed(distance: number): number {
+  if (distance <= 2) return 0;
+  return distance < 160 ? distance * 0.9 : Math.min(950, 144 + (distance - 160) * 1.35);
+}

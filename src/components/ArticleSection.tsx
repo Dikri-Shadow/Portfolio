@@ -4,7 +4,6 @@ import { projects } from "../data/projects";
 import { experience } from "../data/experience";
 import { education } from "../data/education";
 import { certifications } from "../data/certifications";
-import { CrawlerCanvas } from "./CrawlerCanvas";
 import { splitWords, tabFromSection, type ArticleTab } from "../lib/redesignLogic";
 
 type TabId = ArticleTab;
@@ -31,7 +30,7 @@ function SplitWords({ text }: { text: string }) {
   );
 }
 
-export function ArticleSection({ effectsOn }: { effectsOn: boolean }) {
+export function ArticleSection() {
   const [tab, setTab] = useState<TabId>("artikel");
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -100,7 +99,6 @@ export function ArticleSection({ effectsOn }: { effectsOn: boolean }) {
       </div>
 
       <div className="article-body" ref={bodyRef}>
-        {effectsOn && <CrawlerCanvas containerRef={bodyRef} cacheKey={tab} />}
 
         <div
           role="tabpanel"
@@ -119,7 +117,7 @@ export function ArticleSection({ effectsOn }: { effectsOn: boolean }) {
             <SplitWords text="Prinsip yang dipakai di semua proyeknya sederhana. Bukti, bukan klaim. Demo diberi label contoh yang jujur, bukan diklaim sebagai klien. Angka yang ditampilkan nyata: satu produk live, sepuluh demo usaha lokal, enam tema undangan. Prosesnya dicatat supaya bisa diperiksa ulang." />
           </p>
           <p>
-            <SplitWords text="Saat ini ia terbuka untuk kesempatan internship, kolaborasi belajar, atau diskusi soal proyek di halaman ini. Makhluk berkaki delapan yang merayap di atas teks ini adalah penanda bacanya. Ia mengikuti garis baca saat halaman digulir, dan mengejar sentuhan atau kursor yang lewat." />
+            <SplitWords text="Saat ini ia terbuka untuk kesempatan internship, kolaborasi belajar, atau diskusi soal proyek di halaman ini. Kelabang yang merayap di halaman ini adalah penanda bacanya. Ia lari mendekat saat halaman digulir, melambat saat sudah dekat, dan mengejar sentuhan atau kursor yang lewat." />
           </p>
           <aside className="article-infobox" aria-label="Ringkas">
             <h3>Ringkas</h3>
