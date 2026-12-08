@@ -622,12 +622,14 @@ export default function App() {
               
             </div>
             <div className="intro-slide intro-2">
+              <MagicCircle />
               <p className="intro-index" aria-hidden="true">01</p>
               <div className="intro-word">
                 <h2>Website.</h2>
               </div>
             </div>
             <div className="intro-slide intro-3">
+              <MagicCircle />
               <p className="intro-index" aria-hidden="true">02</p>
               <div className="intro-word">
                 <h2>Otomasi.</h2>

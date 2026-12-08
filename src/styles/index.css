@@ -628,3 +628,6 @@ footer .brand { margin-right: 0; }
 .mantra-active .mc-ring-c { animation-duration: 10s; }
 .mantra-active .mc-core { animation: mcGlow 1.2s ease-in-out infinite; }
 .mantra-active .mc-eye-ring { animation: mcGlow 1.8s ease-in-out infinite; }
+
+.intro-2 .magic-wrap, .intro-3 .magic-wrap { opacity: .35; }
+.intro-2 .intro-word, .intro-3 .intro-word { position: relative; z-index: 2; }
