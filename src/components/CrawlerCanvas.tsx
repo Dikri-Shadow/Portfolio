@@ -623,9 +623,9 @@ export function CrawlerCanvas() {
       };
       // Kaki sisi jauh dulu, badan, lalu kaki sisi dekat: yang jauh
       // setengah tertutup badan, yang dekat terlihat semua.
-      drawLegs(false);
       [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
       drawPlate(1);
+      drawLegs(false);
       drawLegs(true);
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
