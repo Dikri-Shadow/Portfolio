@@ -309,7 +309,7 @@ function MagicCircle() {
             return (
               <text key={i} x={300 + Math.cos(a) * 272} y={300 + Math.sin(a) * 272}
                 fill="#ff1e26" fontSize="24" textAnchor="middle" dominantBaseline="middle"
-                transform={`rotate(${(a * 180) / Math.PI + 90} ${300 + Math.cos(a) * 272} ${300 + Math.sin(a) * 272})`}>
+                style={{ animationDelay: `${0.5 + i * 0.06}s` }} transform={`rotate(${(a * 180) / Math.PI + 90} ${300 + Math.cos(a) * 272} ${300 + Math.sin(a) * 272})`}>
                 {runes[i % runes.length]}
               </text>
             );
