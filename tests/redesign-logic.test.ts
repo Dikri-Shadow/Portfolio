@@ -92,7 +92,15 @@ describe("kelabang follow-the-leader", () => {
   });
 });
 
-import { centipedeSpeed } from "../src/lib/redesignLogic";
+import { centipedeSpeed, footLeadOffset } from "../src/lib/redesignLogic";
+describe("offset pijakan kaki", () => {
+  it("kecepatan tinggi tidak melempar pijakan melewati batas", () => {
+    const fast = footLeadOffset({ x: 576, y: 0 }, 30);
+    expect(Math.hypot(fast.x, fast.y)).toBeLessThanOrEqual(30);
+    const slow = footLeadOffset({ x: 100, y: 0 }, 30);
+    expect(slow.x).toBeCloseTo(7, 5);
+  });
+});
 describe("kecepatan kelabang jarak", () => {
   it("jauh lari cepat, dekat pelan, berhenti di target", () => {
     expect(centipedeSpeed(900)).toBeGreaterThan(250);

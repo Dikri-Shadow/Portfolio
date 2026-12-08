@@ -5,6 +5,7 @@ import {
   followChain,
   steerAngle,
   constrainChainAngles,
+  footLeadOffset,
   type Vec,
 } from "../lib/redesignLogic";
 
@@ -206,11 +207,19 @@ export function CrawlerCanvas() {
       const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.6 : 1);
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
-      const nextHead = {
-        x: head.x + Math.cos(angle) * speed * dt,
-        y: head.y + Math.sin(angle) * speed * dt,
-      };
-      chain = constrainChainAngles(followChain(chain, nextHead, spacing()), spacing(), 0.5);
+      // Gerak dipecah langkah kecil: satu frame drop di kecepatan
+      // tinggi tidak boleh melompat lebih dari setengah spacing,
+      // lompatan besar bikin rantai badan melipat dan arah ruas kacau.
+      const travel = speed * dt;
+      const subSteps = Math.max(1, Math.ceil(travel / (spacing() * 0.5)));
+      for (let step = 0; step < subSteps; step++) {
+        const cur = chain[0];
+        const nextHead = {
+          x: cur.x + (Math.cos(angle) * travel) / subSteps,
+          y: cur.y + (Math.sin(angle) * travel) / subSteps,
+        };
+        chain = constrainChainAngles(followChain(chain, nextHead, spacing()), spacing(), 0.5);
+      }
 
       if (Math.floor(now / 400) !== Math.floor((now - dt * 1000) / 400)) cacheWords();
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
@@ -324,9 +333,10 @@ export function CrawlerCanvas() {
             // Pijakan baru: geser kecil searah badan kalau titik ideal
             // ketabrak badan/kaki lain, tetap di sisi yang benar dan
             // dalam jangkauan tulang.
+            const lead = footLeadOffset(headVel, 30 * s);
             const base = {
-              x: ideal.x + headVel.x * 0.5,
-              y: ideal.y + headVel.y * 0.5,
+              x: ideal.x + lead.x,
+              y: ideal.y + lead.y,
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
@@ -363,7 +373,15 @@ export function CrawlerCanvas() {
                 }
               }
             }
-            foot.to = chosen;
+            // Pijakan akhir tidak pernah di luar jangkauan tulang,
+            // apa pun hasil pencarian titik bebasnya.
+            const cdx = chosen.x - chain[k].x;
+            const cdy = chosen.y - chain[k].y;
+            const cDist = Math.hypot(cdx, cdy);
+            const maxStep = reach * 0.92;
+            foot.to = cDist > maxStep
+              ? { x: chain[k].x + (cdx / cDist) * maxStep, y: chain[k].y + (cdy / cDist) * maxStep }
+              : chosen;
           }
         });
       }

@@ -81,6 +81,16 @@ export function centipedeSpeed(distance: number): number {
   return distance < 160 ? distance * 0.9 : Math.min(300, 144 + (distance - 160) * 1.35);
 }
 
+/** Offset pijakan kaki ke depan searah gerak kepala. Dibatasi maxLead
+ *  piksel: tanpa batas, kecepatan tinggi melempar pijakan ratusan
+ *  piksel melewati jangkauan kaki dan kaki beterbangan. */
+export function footLeadOffset(vel: Vec, maxLead: number): Vec {
+  const lead = { x: vel.x * 0.07, y: vel.y * 0.07 };
+  const d = Math.hypot(lead.x, lead.y);
+  if (d <= maxLead || d === 0) return lead;
+  return { x: (lead.x / d) * maxLead, y: (lead.y / d) * maxLead };
+}
+
 /** Batasi tekukan antar ruas: badan tidak bisa melipat atau berputar
  *  360 derajat di satu titik, tekukan menyebar sepanjang badan. */
 export function constrainChainAngles(
