@@ -90,7 +90,7 @@ export function CrawlerCanvas() {
         })
         .filter(
           (w) =>
-            w.w > 8 && w.h > 8 && w.h < 220 &&
+            w.w > 8 && w.h > 8 && w.h < 64 &&
             w.y > window.scrollY - 400 && w.y < window.scrollY + height + 400 && w.x > -80 && w.x < width + 80,
         );
     };
