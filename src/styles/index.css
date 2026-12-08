@@ -655,3 +655,5 @@ footer .brand { margin-right: 0; }
 .loader-eye { fill: #ff1e26; stroke: none; }
 .loader-pct { font-size: 2rem; letter-spacing: .1em; }
 @keyframes loaderWalk { from { transform: translateX(-260px); } to { transform: translateX(100vw); } }
+.assistant-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-footer { opacity: .7; font-size: .8rem; }

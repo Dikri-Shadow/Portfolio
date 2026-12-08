@@ -200,11 +200,6 @@ export function PortfolioAssistant({
             {messages.map((m, i) => (
               <div className={`assistant-message ${m.role}`} key={i}>
                 <p>{m.text}</p>
-                {m.role === "assistant" && m.source && (
-                  <small>
-                    {m.source === "ollama" ? "Centipede AI" : "Jawaban terverifikasi"}
-                  </small>
-                )}
                 {m.relatedSection && (
                   <button
                     onClick={() => {
@@ -262,7 +257,7 @@ export function PortfolioAssistant({
               </div>
             )}
           </div>
-          {!busy && (
+          {messages.length === 1 && !busy && (
             <div className="assistant-prompts">
               {prompts.map((p) => (
                 <button key={p} onClick={() => void ask(p)}>
