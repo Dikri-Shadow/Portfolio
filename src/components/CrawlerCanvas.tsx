@@ -294,8 +294,8 @@ export function CrawlerCanvas() {
             hipDist > reach ||
             wrongSide ||
             onBody ||
-            Math.abs(angleDev) > (turnSide !== 0 && side === turnSide ? 0.5 : 0.8) ||
-            (dist > (speed > 500 ? 13 : 20) * s && (!neighborStepping || speed > 500 || (turnSide !== 0 && side === turnSide)) && now - foot.landedAt > (speed > 500 ? 25 : 90))
+            Math.abs(angleDev) > (k < 6 || (turnSide !== 0 && side === turnSide) ? 0.45 : 0.8) ||
+            (dist > (k < 6 ? 12 : speed > 500 ? 13 : 20) * s && (!neighborStepping || k < 6 || speed > 500 || (turnSide !== 0 && side === turnSide)) && now - foot.landedAt > (k < 6 ? 30 : speed > 500 ? 25 : 90))
           ) {
             foot.stepping = true;
             foot.stepStart = now;
