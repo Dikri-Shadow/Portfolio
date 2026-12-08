@@ -91,12 +91,36 @@ export function footLeadOffset(vel: Vec, maxLead: number): Vec {
   return { x: (lead.x / d) * maxLead, y: (lead.y / d) * maxLead };
 }
 
-/** Rantai tulang kaki sungguhan: sendi diletakkan di busur lingkaran
- *  dari pinggul ke pijakan, jari-jari busur dicari numerik supaya
- *  panjang tali busur tiap ruas persis lengths[i]. Kaki dekat badan
- *  busurnya makin melengkung (sendi menekuk), kaki jauh makin lurus.
- *  poleAngle menentukan sisi lengkungan menekuk. */
+/** Busur sendi dari a ke b dengan panjang ruas tetap. */
+function arcJoints(a: Vec, b: Vec, lengths: number[], poleAngle: number): Vec[] {
+  return solveArc(a, b, lengths, poleAngle);
+}
+
+/** Rantai tulang kaki sungguhan dengan lutut: kelompok pangkal
+ *  (coxa..femur) naik dari pinggul ke lutut, kelompok ujung
+ *  (tibia..tarsus) turun dari lutut ke pijakan. Panjang tiap ruas
+ *  tetap, tekukan utama terkumpul di lutut seperti kaki asli,
+ *  bukan melengkung rata kayak mi. */
 export function solveLegChain(
+  hip: Vec,
+  foot: Vec,
+  lengths: number[],
+  poleAngle: number,
+): Vec[] {
+  const split = 4;
+  const prox = lengths.slice(0, split);
+  const dist = lengths.slice(split);
+  const proxTotal = prox.reduce((a, b) => a + b, 0);
+  const distTotal = dist.reduce((a, b) => a + b, 0);
+  const bend = Math.sin(poleAngle) * Math.cos(Math.atan2(foot.y - hip.y, foot.x - hip.x))
+    - Math.cos(poleAngle) * Math.sin(Math.atan2(foot.y - hip.y, foot.x - hip.x)) >= 0 ? 1 : -1;
+  const knee = kneePoint(hip, foot, proxTotal * 0.94, distTotal * 0.94, bend);
+  const upper = arcJoints(hip, knee, prox, poleAngle);
+  const lower = arcJoints(knee, foot, dist, poleAngle + Math.PI);
+  return [...upper, ...lower.slice(1)];
+}
+
+function solveArc(
   hip: Vec,
   foot: Vec,
   lengths: number[],
