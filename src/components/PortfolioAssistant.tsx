@@ -39,7 +39,7 @@ export function PortfolioAssistant({
   const [error, setError] = useState(false);
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
-      const saved = localStorage.getItem("centipede-memory");
+      const saved = localStorage.getItem("centipede-memory-v2");
       if (saved) return JSON.parse(saved) as Message[];
     } catch { /* abaikan */ }
     return [{
@@ -48,7 +48,7 @@ export function PortfolioAssistant({
     }];
   });
   useEffect(() => {
-    try { localStorage.setItem("centipede-memory", JSON.stringify(messages.slice(-30))); } catch { /* abaikan */ }
+    try { localStorage.setItem("centipede-memory-v2", JSON.stringify(messages.slice(-30))); } catch { /* abaikan */ }
   }, [messages]);
   const inputRef = useRef<HTMLInputElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
