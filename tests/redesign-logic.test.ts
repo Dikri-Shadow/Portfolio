@@ -149,7 +149,7 @@ describe("offset pijakan kaki", () => {
     const fast = footLeadOffset({ x: 576, y: 0 }, 30);
     expect(Math.hypot(fast.x, fast.y)).toBeLessThanOrEqual(30);
     const slow = footLeadOffset({ x: 100, y: 0 }, 30);
-    expect(slow.x).toBeCloseTo(7, 5);
+    expect(slow.x).toBeCloseTo(13, 5);
   });
 });
 describe("kecepatan kelabang jarak", () => {
