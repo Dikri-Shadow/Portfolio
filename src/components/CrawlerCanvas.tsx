@@ -396,6 +396,18 @@ export function CrawlerCanvas() {
         };
       });
 
+      // Bayangan lembut di bawah badan, geser berlawanan arah gerak.
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = "#000000";
+      for (let i = SEGMENTS - 1; i >= 1; i -= 2) {
+        const pt = drawChain[i];
+        ctx.beginPath();
+        ctx.ellipse(pt.x + 10 * s, pt.y + 16 * s, 26 * s, 13 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
       // Kaki dua tulang dengan engsel lutut (IK): paha dari badan ke
       // lutut, betis dari lutut ke telapak yang menapak.
       ctx.lineCap = "round";
@@ -428,6 +440,17 @@ export function CrawlerCanvas() {
           ctx.moveTo(knee.x, knee.y);
           ctx.lineTo(foot.x, foot.y);
           ctx.stroke();
+          // Duri-duri kecil sepanjang betis.
+          ctx.lineWidth = 1.3 * s;
+          for (const tSpine of [0.3, 0.55, 0.8]) {
+            const sx = knee.x + (foot.x - knee.x) * tSpine;
+            const sy = knee.y + (foot.y - knee.y) * tSpine;
+            const spineA = Math.atan2(foot.y - knee.y, foot.x - knee.x) + side * 1.15;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + Math.cos(spineA) * 9 * s, sy + Math.sin(spineA) * 9 * s);
+            ctx.stroke();
+          }
           // Engsel lutut + telapak runcing.
           ctx.beginPath();
           ctx.arc(knee.x, knee.y, Math.max(2, 3.6 * s * taper), 0, Math.PI * 2);
@@ -485,8 +508,20 @@ export function CrawlerCanvas() {
         // Ruas memanjang.
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.35, r * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? "#161616" : "#241012";
+        const armorGrad = ctx.createRadialGradient(
+          -r * 0.5, -r * 0.55, r * 0.15, 0, 0, r * 1.5,
+        );
+        armorGrad.addColorStop(0, i % 2 === 0 ? "#4a4a52" : "#5a1a20");
+        armorGrad.addColorStop(0.55, i % 2 === 0 ? "#1b1b20" : "#2b1014");
+        armorGrad.addColorStop(1, "#070708");
+        ctx.fillStyle = armorGrad;
         ctx.fill();
+        // Kilau tepi lempeng.
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.25, -r * 0.42, r * 0.85, r * 0.34, -0.25, Math.PI * 1.05, Math.PI * 1.85);
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
         ctx.strokeStyle = "#f2ead8";
         ctx.lineWidth = 1.8;
         ctx.stroke();
