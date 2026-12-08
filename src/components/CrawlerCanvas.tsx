@@ -510,7 +510,7 @@ export function CrawlerCanvas() {
           // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
-          const bend = (20 + (footState.stepping ? 8 : 0)) * s;
+          const bend = (30 + (footState.stepping ? 10 : 0)) * s;
           const ctrl = {
             x: (seg.x + foot.x) / 2 + Math.cos(poleA) * bend,
             y: (seg.y + foot.y) / 2 + Math.sin(poleA) * bend,
