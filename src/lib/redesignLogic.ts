@@ -78,7 +78,7 @@ export function asciiGlitchChar(seed: number): string {
  *  px/detik), makin dekat makin pelan, nol tepat di target. */
 export function centipedeSpeed(distance: number): number {
   if (distance <= 2) return 0;
-  return distance < 160 ? distance * 0.9 : Math.min(650, 144 + (distance - 160) * 1.35);
+  return distance < 160 ? distance * 0.9 : Math.min(500, 144 + (distance - 160) * 1.35);
 }
 
 /** Batasi tekukan antar ruas: badan tidak bisa melipat atau berputar

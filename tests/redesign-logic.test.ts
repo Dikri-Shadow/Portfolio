@@ -95,7 +95,7 @@ describe("kelabang follow-the-leader", () => {
 import { centipedeSpeed } from "../src/lib/redesignLogic";
 describe("kecepatan kelabang jarak", () => {
   it("jauh lari cepat, dekat pelan, berhenti di target", () => {
-    expect(centipedeSpeed(900)).toBeGreaterThan(600);
+    expect(centipedeSpeed(900)).toBeGreaterThan(450);
     expect(centipedeSpeed(120)).toBeLessThan(160);
     expect(centipedeSpeed(0)).toBe(0);
     expect(centipedeSpeed(400)).toBeGreaterThan(centipedeSpeed(120));
