@@ -47,6 +47,16 @@ export function CrawlerCanvas() {
       y: window.scrollY + height * 0.78,
     }));
     angle = -0.35;
+    type Foot = {
+      pos: Vec; from: Vec; to: Vec; stepStart: number; stepping: boolean;
+    };
+    const feet: Foot[][] = Array.from({ length: SEGMENTS }, () =>
+      [-1, 1].map(() => ({
+        pos: { x: -200, y: -200 }, from: { x: -200, y: -200 },
+        to: { x: -200, y: -200 }, stepStart: 0, stepping: false,
+      })),
+    );
+    let feetInit = false;
 
     const cacheWords = () => {
       // Semua teks yang terlihat, bukan cuma artikel: judul, paragraf,
@@ -158,6 +168,70 @@ export function CrawlerCanvas() {
       // yang dia tinggali, lalu dia lari ngejar ke bawah.
       ctx.translate(0, -window.scrollY);
 
+      // Mekanisme jalan: kaki menapak diam di halaman, badan bergerak
+      // melewatinya, kaki terangkat melangkah maju saat terlalu jauh
+      // tertinggal. Tetangga sesisi tidak melangkah bersamaan, jadi
+      // gelombangnya beriringan dari kepala ke ekor.
+      const legIdeal = (k: number, side: number): Vec => {
+        const seg = chain[k];
+        const ahead = chain[Math.max(0, k - 1)];
+        const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
+        const taper = 1 - k / (SEGMENTS * 1.7);
+        const legLen = 58 * s * taper;
+        const a = segAngle + side * (Math.PI / 2.45);
+        return {
+          x: seg.x + Math.cos(a) * legLen * 0.92,
+          y: seg.y + Math.sin(a) * legLen * 0.92,
+        };
+      };
+      if (!feetInit) {
+        for (let k = 2; k < SEGMENTS; k++) {
+          [-1, 1].forEach((side, si) => {
+            feet[k][si].pos = legIdeal(k, side);
+          });
+        }
+        feetInit = true;
+      }
+      const headVel = {
+        x: Math.cos(angle) * speed,
+        y: Math.sin(angle) * speed,
+      };
+      for (let k = 2; k < SEGMENTS; k++) {
+        [-1, 1].forEach((side, si) => {
+          const foot = feet[k][si];
+          const ideal = legIdeal(k, side);
+          if (foot.stepping) {
+            const t = Math.min(1, (now - foot.stepStart) / 170);
+            const ease = t * t * (3 - 2 * t);
+            foot.pos = {
+              x: foot.from.x + (foot.to.x - foot.from.x) * ease,
+              y: foot.from.y + (foot.to.y - foot.from.y) * ease -
+                Math.sin(t * Math.PI) * 14 * s,
+            };
+            if (t >= 1) {
+              foot.stepping = false;
+              foot.pos = { ...foot.to };
+            }
+            return;
+          }
+          const dx = ideal.x - foot.pos.x;
+          const dy = ideal.y - foot.pos.y;
+          const dist = Math.hypot(dx, dy);
+          const neighborStepping =
+            (k > 2 && feet[k - 1][si].stepping) ||
+            (k < SEGMENTS - 1 && feet[k + 1][si].stepping);
+          if (dist > 30 * s && !neighborStepping) {
+            foot.stepping = true;
+            foot.stepStart = now;
+            foot.from = { ...foot.pos };
+            foot.to = {
+              x: ideal.x + headVel.x * 0.16,
+              y: ideal.y + headVel.y * 0.16,
+            };
+          }
+        });
+      }
+
       const glitchPoints: { x: number; y: number; seed: number; rect: (typeof words)[number] }[] = [];
       // Teks yang diinjak segmen mana pun pecah jadi ASCII merah saja.
       ctx.font = `700 ${Math.round(14 * s)}px ui-monospace, Menlo, Consolas, monospace`;
@@ -174,7 +248,6 @@ export function CrawlerCanvas() {
         }
         if (!stepped) continue;
         // Titik glitch dari kaki DAN badan yang menginjak teks ini.
-        const gaitNow = Math.min(1, speed / 90);
         for (let k = 0; k < SEGMENTS; k++) {
           const seg = chain[k];
           if (
@@ -184,24 +257,15 @@ export function CrawlerCanvas() {
             glitchPoints.push({ x: seg.x, y: seg.y, seed: i * 131 + k * 17, rect: w });
           }
           if (k < 2) continue;
-          const ahead = chain[k - 1];
-          const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-          const taper = 1 - k / (SEGMENTS * 1.6);
-          const legLen = 58 * s * taper;
-          for (const side of [-1, 1] as const) {
-            const swing = Math.sin(now / 95 - k * 0.62 + (side > 0 ? Math.PI : 0)) * 0.55 * gaitNow;
-            const a = segAngle + side * (Math.PI / 2.35) + swing;
-            const foot = {
-              x: seg.x + Math.cos(a + side * 0.5) * legLen,
-              y: seg.y + Math.sin(a + side * 0.5) * legLen,
-            };
+          [-1, 1].forEach((side, si) => {
+            const foot = feet[k][si].pos;
             if (
               foot.x > w.x - 10 && foot.x < w.x + w.w + 10 &&
               foot.y > w.y - 10 && foot.y < w.y + w.h + 10
             ) {
               glitchPoints.push({ x: foot.x, y: foot.y, seed: i * 131 + k * 17 + (side > 0 ? 500 : 0), rect: w });
             }
-          }
+          });
         }
       }
       ctx.globalAlpha = 1;
@@ -237,34 +301,51 @@ export function CrawlerCanvas() {
       }
       ctx.globalAlpha = 1;
 
-      // Gaya referensi: kerangka putih di atas hitam. Kaki panjang,
-      // tipis, melengkung runcing kayak duri tulang.
+      // Kaki dua tulang dengan engsel lutut (IK): paha dari badan ke
+      // lutut, betis dari lutut ke telapak yang menapak.
       ctx.lineCap = "round";
-      const gait = Math.min(1, speed / 90);
       for (let i = SEGMENTS - 1; i >= 2; i--) {
         const seg = chain[i];
         const ahead = chain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const taper = 1 - i / (SEGMENTS * 1.7);
-        const legLen = 58 * s * taper;
-        for (const side of [-1, 1] as const) {
-          const swing = Math.sin(now / 95 - i * 0.62 + (side > 0 ? Math.PI : 0)) * 0.5 * gait;
-          const a = segAngle + side * (Math.PI / 2.5) + swing;
-          const ctrl = {
-            x: seg.x + Math.cos(a) * legLen * 0.62,
-            y: seg.y + Math.sin(a) * legLen * 0.62,
-          };
-          const foot = {
-            x: seg.x + Math.cos(a + side * 0.62) * legLen,
-            y: seg.y + Math.sin(a + side * 0.62) * legLen,
+        const bone = 38 * s * taper;
+        [-1, 1].forEach((side, si) => {
+          const foot = feet[i][si].pos;
+          const dx = foot.x - seg.x;
+          const dy = foot.y - seg.y;
+          const dist = Math.min(Math.hypot(dx, dy), bone * 1.92);
+          const mid = { x: (seg.x + foot.x) / 2, y: (seg.y + foot.y) / 2 };
+          const h = Math.sqrt(Math.max(0, bone * bone - (dist / 2) * (dist / 2)));
+          const perpA = segAngle + side * (Math.PI / 2);
+          const knee = {
+            x: mid.x + Math.cos(perpA) * h * 0.9,
+            y: mid.y + Math.sin(perpA) * h * 0.9,
           };
           ctx.strokeStyle = "#f2ead8";
-          ctx.lineWidth = Math.max(1.2, 2.6 * s * taper);
+          ctx.lineWidth = Math.max(1.6, 3.4 * s * taper);
           ctx.beginPath();
           ctx.moveTo(seg.x, seg.y);
-          ctx.quadraticCurveTo(ctrl.x, ctrl.y, foot.x, foot.y);
+          ctx.lineTo(knee.x, knee.y);
           ctx.stroke();
-        }
+          ctx.lineWidth = Math.max(1.1, 2.2 * s * taper);
+          ctx.beginPath();
+          ctx.moveTo(knee.x, knee.y);
+          ctx.lineTo(foot.x, foot.y);
+          ctx.stroke();
+          // Engsel lutut + telapak runcing.
+          ctx.beginPath();
+          ctx.arc(knee.x, knee.y, Math.max(2, 3.6 * s * taper), 0, Math.PI * 2);
+          ctx.fillStyle = "#f2ead8";
+          ctx.fill();
+          ctx.strokeStyle = "#0a0a0a";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(foot.x, foot.y, Math.max(1.4, 2.4 * s * taper), 0, Math.PI * 2);
+          ctx.fillStyle = "#f2ead8";
+          ctx.fill();
+        });
       }
 
       // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
