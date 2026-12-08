@@ -639,7 +639,7 @@ footer .brand { margin-right: 0; }
 .service-card p { margin: 0; line-height: 1.6; color: #d8d8d8; }
 .service-card a { color: var(--red-bright); }
 
-.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .5s ease 2.65s forwards; }
+.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .5s ease 5.05s forwards; }
 .loader-circle { width: min(62vw, 300px); height: auto; fill: none; stroke: #ff1e26; stroke-width: 3; }
 .loader-circle circle, .loader-circle polygon { stroke-dasharray: 600; stroke-dashoffset: 600; animation: loaderDraw 1.8s ease forwards; }
 .loader-circle polygon { animation-delay: .35s; }
@@ -650,7 +650,7 @@ footer .brand { margin-right: 0; }
 @keyframes loaderOut { to { opacity: 0; visibility: hidden; } }
 
 .loader-track { width: 100vw; overflow: hidden; }
-.loader-centipede { width: 240px; fill: #f2f2f2; stroke: #0a0a0a; stroke-width: 2; animation: loaderWalk 2.6s linear forwards; }
+.loader-centipede { width: 240px; fill: #f2f2f2; stroke: #0a0a0a; stroke-width: 2; animation: loaderWalk 5s linear forwards; }
 .loader-centipede path { fill: none; stroke: #f2f2f2; stroke-width: 3; }
 .loader-eye { fill: #ff1e26; stroke: none; }
 .loader-pct { font-size: 2rem; letter-spacing: .1em; }

@@ -580,7 +580,7 @@ export default function App() {
     addEventListener("keydown", block);
     const start = performance.now();
     const tick = setInterval(() => {
-      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 2600) * 100)));
+      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 5000) * 100)));
     }, 50);
     const t = setTimeout(() => {
       clearInterval(tick);
@@ -590,7 +590,7 @@ export default function App() {
       removeEventListener("wheel", block);
       removeEventListener("touchmove", block);
       removeEventListener("keydown", block);
-    }, 3150);
+    }, 5550);
     return () => clearTimeout(t);
   }, []);
   return (
