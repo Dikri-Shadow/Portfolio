@@ -502,12 +502,15 @@ export function CrawlerCanvas() {
       // jadi bagian depan selalu menutup bagian belakang yang dilewati.
       const drawOrder = Array.from({ length: SEGMENTS - 2 }, (_, n) => n + 2)
         .sort((a, b) => Math.max(feet[a][0].pos.y, feet[a][1].pos.y) - Math.max(feet[b][0].pos.y, feet[b][1].pos.y));
-      for (const i of drawOrder) drawPlate(i);
+      const drawLegs = (nearPass: boolean) => {
       for (const i of drawOrder) {
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         [-1, 1].forEach((side, si) => {
+          // Sisi dekat penonton: normal kaki menghadap bawah layar.
+          const near = Math.sin(segAngle + side * (Math.PI / 2)) > 0;
+          if (near !== nearPass) return;
           const footState = feet[i][si];
           // Pijakan tidak pernah digambar lebih jauh dari 80% panjang
           // kaki, jadi pas menukik kaki tidak lurus memanjang.
@@ -616,7 +619,13 @@ export function CrawlerCanvas() {
         });
       }
 
+      };
+      // Kaki sisi jauh dulu, badan, lalu kaki sisi dekat: yang jauh
+      // setengah tertutup badan, yang dekat terlihat semua.
+      drawLegs(false);
+      for (const i of drawOrder) drawPlate(i);
       drawPlate(1);
+      drawLegs(true);
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
