@@ -183,7 +183,7 @@ export function CrawlerCanvas() {
         if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
       const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
-      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s;
+      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.6 : 1);
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
       const nextHead = {
@@ -370,8 +370,8 @@ export function CrawlerCanvas() {
           [-1, 1].forEach((side, si) => {
             const foot = feet[k][si].pos;
             if (
-              foot.x > w.x - 10 && foot.x < w.x + w.w + 10 &&
-              foot.y > w.y - 10 && foot.y < w.y + w.h + 10
+              foot.x > w.x && foot.x < w.x + w.w &&
+              foot.y > w.y && foot.y < w.y + w.h
             ) {
               glitchPoints.push({ x: foot.x, y: foot.y, seed: i * 131 + k * 17 + (side > 0 ? 500 : 0), rect: w });
             }
@@ -555,7 +555,7 @@ export function CrawlerCanvas() {
           // Engsel tiap sendi.
           for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.arc(joints[j].x, joints[j].y, 2.3 * s, 0, Math.PI * 2);
+            ctx.arc(joints[j].x, joints[j].y, 1.8 * s, 0, Math.PI * 2);
             const ball = ctx.createRadialGradient(
               joints[j].x - 1.2 * s, joints[j].y - 1.2 * s, 0.5,
               joints[j].x, joints[j].y, 3.4 * s,
@@ -655,6 +655,15 @@ export function CrawlerCanvas() {
         ctx.strokeStyle = "#0a0a0a";
         ctx.lineWidth = 2.2;
         ctx.stroke();
+        // Kilau kubah kepala.
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.45, -r * 0.42, r * 0.62, r * 0.3, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(r * 0.25, r * 0.62, r * 0.95, r * 0.3, 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(90,78,55,0.35)";
+        ctx.fill();
         // Rahang runcing.
         ctx.beginPath();
         ctx.moveTo(r * 1.1, -r * 0.5);
