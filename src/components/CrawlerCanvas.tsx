@@ -324,7 +324,7 @@ export function CrawlerCanvas() {
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
-                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 18 * s)
+                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 26 * s)
                   return true;
               }
               for (let j = 2; j < SEGMENTS; j++) {
