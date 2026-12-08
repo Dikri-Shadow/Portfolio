@@ -308,8 +308,8 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
           </filter>
         </defs>
         <g className="mc-ring-a" filter={`url(#rough-${stage})`}>
-          <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="3" />
-          <circle cx="300" cy="300" r="262" fill="none" stroke="#ff1e26" strokeWidth="1.5" />
+          <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="7" />
+          <circle cx="300" cy="300" r="262" fill="none" stroke="#ff1e26" strokeWidth="4" />
           {Array.from({ length: 24 }, (_, i) => {
             const a = (i / 24) * Math.PI * 2;
             return (
@@ -322,17 +322,17 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
           })}
         </g>
         <g className="mc-ring-b" filter={`url(#rough-${stage})`}>
-          <circle cx="300" cy="300" r="218" fill="none" stroke="#f4efe6" strokeWidth="2" />
-          <polygon points="300,92 480,404 120,404" fill="none" stroke="#ff1e26" strokeWidth="2.5" />
-          <polygon points="300,508 480,196 120,196" fill="none" stroke="#f4efe6" strokeWidth="2" />
+          <circle cx="300" cy="300" r="218" fill="none" stroke="#f4efe6" strokeWidth="5" />
+          <polygon points="300,92 480,404 120,404" fill="none" stroke="#ff1e26" strokeWidth="6" />
+          <polygon points="300,508 480,196 120,196" fill="none" stroke="#f4efe6" strokeWidth="5" />
           {Array.from({ length: 12 }, (_, i) => {
             const a = (i / 12) * Math.PI * 2;
             return <circle key={i} cx={300 + Math.cos(a) * 218} cy={300 + Math.sin(a) * 218} r="7" fill="#ff1e26" />;
           })}
         </g>
         <g className="mc-ring-c" filter={`url(#rough-${stage})`}>
-          <circle cx="300" cy="300" r="128" fill="none" stroke="#ff1e26" strokeWidth="2" strokeDasharray="10 8" />
-          <circle cx="300" cy="300" r="52" fill="none" stroke="#f4efe6" strokeWidth="2.5" />
+          <circle cx="300" cy="300" r="128" fill="none" stroke="#ff1e26" strokeWidth="5" strokeDasharray="26 10" />
+          <circle cx="300" cy="300" r="52" fill="none" stroke="#f4efe6" strokeWidth="6" />
           <circle className="mc-core" cx="300" cy="300" r="20" fill="#ff1e26" />
         </g>
         <g className="mc-dread" filter={`url(#rough-${stage})`}>
@@ -346,16 +346,16 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
             const x = 300 + Math.cos(a) * 238, y = 300 + Math.sin(a) * 238;
             return (
               <g key={i} className="mc-eye-ring">
-                <ellipse cx={x} cy={y} rx="20" ry="11" fill="#0a0a0a" stroke="#f4efe6" strokeWidth="2" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />
+                <ellipse cx={x} cy={y} rx="20" ry="11" fill="#0a0a0a" stroke="#f4efe6" strokeWidth="5" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />
                 <circle cx={x} cy={y} r="5.5" fill="#ff1e26" />
               </g>
             );
           })}
-          <polygon points="300,150 388,422 156,254 444,254 212,422" fill="none" stroke="#c8102e" strokeWidth="3" />
+          <polygon points="300,150 388,422 156,254 444,254 212,422" fill="none" stroke="#c8102e" strokeWidth="7" />
           {Array.from({ length: 16 }, (_, i) => {
             const a = (i / 16) * Math.PI * 2;
             const x = 300 + Math.cos(a) * 168, y = 300 + Math.sin(a) * 168;
-            return <rect key={i} x={x - 9} y={y - 5} width="18" height="10" rx="5" fill="none" stroke="#8a8a8a" strokeWidth="2.5" transform={`rotate(${(a * 180) / Math.PI} ${x} ${y})`} />;
+            return <rect key={i} x={x - 9} y={y - 5} width="18" height="10" rx="5" fill="none" stroke="#8a8a8a" strokeWidth="6" transform={`rotate(${(a * 180) / Math.PI} ${x} ${y})`} />;
           })}
           <path d="M120 520 q6 44 -2 78 M480 520 q-6 44 2 78 M300 560 q4 40 0 66" stroke="#c8102e" strokeWidth="5" fill="none" strokeLinecap="round" />
         </g>

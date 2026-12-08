@@ -687,3 +687,4 @@ footer .brand { margin-right: 0; }
 .mc-ring-b { animation-delay: 2.2s; }
 .mc-ring-c { animation-delay: 1.8s; }
 .stage-5 .mc-ring-a, .stage-5 .mc-ring-b, .stage-5 .mc-ring-c { animation-delay: .4s; }
+.stage-1 .mc-ring-c circle, .stage-2 .mc-ring-b polygon { stroke-dasharray: 420 30; }
