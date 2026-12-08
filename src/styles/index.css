@@ -690,3 +690,11 @@ footer .brand { margin-right: 0; }
 .stage-1 .mc-ring-c circle, .stage-2 .mc-ring-b polygon { stroke-dasharray: 420 30; }
 .mc-ring-a, .mc-ring-b, .mc-ring-c { will-change: transform; }
 .magic-circle { will-change: transform, opacity; }
+@media (max-width: 720px) {
+  .magic-circle { width: 96vw; height: 96vw; filter: none; }
+  .stage-5 .magic-circle { width: 112vw; height: 112vw; filter: drop-shadow(0 0 16px rgba(255,30,38,.7)); }
+  .mc-dread line:nth-child(even) { display: none; }
+  .mc-eye-ring { display: none; }
+  .stage-5 .mc-eye-ring { display: block; }
+  .magic-wrap::after { display: none; }
+}
