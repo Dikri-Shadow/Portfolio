@@ -632,3 +632,9 @@ footer .brand { margin-right: 0; }
 .intro-2 .magic-wrap, .intro-3 .magic-wrap { display: none; }
 .intro-2 .intro-word, .intro-3 .intro-word { position: relative; z-index: 2; }
 .intro-3 .intro-word { position: absolute; right: 6vw; bottom: 8svh; width: auto; text-align: right; }
+
+.service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 28px 0 56px; }
+.service-card { border: 2px solid #f2f2f2; padding: 22px; background: #0a0a0a; }
+.service-card h3 { margin: 0 0 10px; font-size: 1.25rem; }
+.service-card p { margin: 0; line-height: 1.6; color: #d8d8d8; }
+.service-card a { color: var(--red-bright); }

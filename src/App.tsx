@@ -692,9 +692,46 @@ export default function App() {
         <ArticleSection />
         <CapabilityExplorer />
 
+        <section id="layanan" className="section">
+          <div className="section-heading">
+            <p className="eyebrow">04 / Layanan</p>
+            <h2>Yang bisa saya kerjakan.</h2>
+          </div>
+          <div className="service-grid">
+            {[
+              ["Landing page dan website UMKM", "Satu halaman yang menjelaskan usaha, katalog, dan tombol WhatsApp. Demo dibuat dulu, bayar setelah cocok."],
+              ["Chatbot FAQ dan pencatatan order", "Jawaban otomatis soal harga, jam buka, dan lokasi, order tercatat rapi tanpa dibalas manual terus."],
+              ["Undangan digital", "Enam tema, RSVP, ucapan, Google Maps, nama tamu personal, dan amplop digital. Sudah live dan dijual."],
+              ["Video produk vertikal", "Video pendek untuk katalog dan promosi, siap unggah ke Shorts, Reels, dan TikTok."],
+            ].map(([title, desc]) => (
+              <article key={title} className="service-card">
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </div>
+          <div className="section-heading">
+            <p className="eyebrow">Open source</p>
+            <h2>Alat gratis yang saya publikasikan.</h2>
+          </div>
+          <div className="service-grid">
+            {[
+              ["Chatbot FAQ UMKM", "https://dikri-shadow.github.io/chatbot-faq-umkm/"],
+              ["Template landing page UMKM", "https://dikri-shadow.github.io/landing-umkm-template/"],
+              ["Kalkulator harga jasa", "https://dikri-shadow.github.io/kalkulator-harga-jasa/"],
+              ["Workflow n8n UMKM", "https://github.com/Dikri-Shadow/n8n-workflow-umkm"],
+            ].map(([title, href]) => (
+              <article key={title} className="service-card">
+                <h3>{title}</h3>
+                <p><a href={href} target="_blank" rel="noreferrer">Buka dan coba sendiri</a></p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section id="contact" className="section contact">
           <div>
-            <p className="eyebrow">04 / Kontak</p>
+            <p className="eyebrow">05 / Kontak</p>
             <h2>Mau diskusi soal teknologi atau proyek?</h2>
             <p className="lead">
               Untuk kesempatan internship, kolaborasi belajar, atau sekadar
