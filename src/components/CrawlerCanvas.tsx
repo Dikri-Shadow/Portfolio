@@ -137,8 +137,13 @@ export function CrawlerCanvas() {
 
       let target: Vec;
       if (pointer.pos && now < pointer.until) {
-        const orbitA = now / 600;
-        target = { x: pointer.pos.x + Math.cos(orbitA) * 90, y: pointer.pos.y + Math.sin(orbitA) * 90 };
+        const dPointer = Math.hypot(pointer.pos.x - head.x, pointer.pos.y - head.y);
+        if (dPointer < 180) {
+          const orbitA = now / 600;
+          target = { x: pointer.pos.x + Math.cos(orbitA) * 90, y: pointer.pos.y + Math.sin(orbitA) * 90 };
+        } else {
+          target = pointer.pos;
+        }
       } else if (now < scrollUntil) {
         // Lagi scroll: lari ke arah scroll, muncul mendekati garis baca.
         target = {
