@@ -176,7 +176,7 @@ export function CrawlerCanvas() {
             x: width * (0.25 + Math.random() * 0.5),
             y: window.scrollY + height * (0.32 + Math.random() * 0.3),
           };
-          restUntil = now + 7000 + Math.random() * 5000;
+          restUntil = now + 3000;
         }
         target = { x: restTarget.x, y: window.scrollY + (restTarget.y % Math.max(1, height)) };
       }
