@@ -390,8 +390,8 @@ export function CrawlerCanvas() {
             let chosen = base;
             if (blocked(chosen)) {
               const dirA = Math.atan2(bodyDy, bodyDx);
-              outer: for (const radius of [18, 32, 46, 60]) {
-                for (const angOff of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+              outer: for (const radius of [10, 18, 26]) {
+                for (const angOff of [0, 0.4, -0.4, 0.8, -0.8]) {
                   const cand = {
                     x: base.x + Math.cos(dirA + angOff) * radius * s,
                     y: base.y + Math.sin(dirA + angOff) * radius * s,
