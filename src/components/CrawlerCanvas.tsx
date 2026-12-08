@@ -524,8 +524,8 @@ export function CrawlerCanvas() {
           legGrad.addColorStop(0.5, "#f4efe2");
           legGrad.addColorStop(1, "#b8ab8c");
           for (const [wdt, col] of [
-            [8.5 * s, "#0a0a0a"],
-            [5.4 * s, legGrad],
+            [7 * s, "#0a0a0a"],
+            [4.4 * s, legGrad],
           ] as const) {
             ctx.strokeStyle = col;
             ctx.lineWidth = wdt;
@@ -539,7 +539,7 @@ export function CrawlerCanvas() {
           // Engsel tiap sendi.
           for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.arc(joints[j].x, joints[j].y, 3.2 * s, 0, Math.PI * 2);
+            ctx.arc(joints[j].x, joints[j].y, 2.3 * s, 0, Math.PI * 2);
             const ball = ctx.createRadialGradient(
               joints[j].x - 1.2 * s, joints[j].y - 1.2 * s, 0.5,
               joints[j].x, joints[j].y, 3.4 * s,
@@ -550,7 +550,7 @@ export function CrawlerCanvas() {
             ctx.fillStyle = ball;
             ctx.fill();
             ctx.strokeStyle = "#0a0a0a";
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1;
             ctx.stroke();
           }
           // Cakar melengkung runcing, bukan segitiga: dua sisi
