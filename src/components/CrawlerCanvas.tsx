@@ -427,7 +427,7 @@ export function CrawlerCanvas() {
         let lift = 0;
         for (const w of words) {
           if (pt.x > w.x && pt.x < w.x + w.w && pt.y > w.y && pt.y < w.y + w.h) {
-            lift = Math.min(14, w.h * 0.35) * s;
+            lift = Math.min(6, w.h * 0.15) * s;
             break;
           }
         }
