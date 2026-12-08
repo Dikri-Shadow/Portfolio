@@ -516,7 +516,7 @@ export function CrawlerCanvas() {
             // berjalan dari pangkal ke ujung kaki mengikuti fase
             // langkah, ruas tengah paling aktif, ujung paling diam.
             const wave = Math.sin(now / 85 - j * 0.95 - i * 1.05 + (side > 0 ? Math.PI : 0));
-            const amp = (footState.stepping ? 5.5 : 2.2) * s * Math.sin(t * Math.PI);
+            const amp = speed < 12 ? 0 : (footState.stepping ? 5.5 : 2.2) * s * Math.sin(t * Math.PI) * Math.min(1, speed / 120);
             joints.push({
               x: mt * mt * seg.x + 2 * mt * t * ctrl.x + t * t * foot.x + Math.cos(poleA) * wave * amp,
               y: mt * mt * seg.y + 2 * mt * t * ctrl.y + t * t * foot.y + Math.sin(poleA) * wave * amp,
