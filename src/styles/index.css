@@ -592,3 +592,15 @@ footer .brand { margin-right: 0; }
   .intro-1 h1 { font-size: clamp(3.2rem, 16.5vw, 6rem); white-space: nowrap; }
   .intro-4 .actions .button { padding: 10px 12px; font-size: 0.95rem; }
 }
+.manhwa-char { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mc-body { animation: mcFloat 3.2s ease-in-out infinite; transform-origin: 400px 600px; }
+.mc-eye { animation: mcGlow 1.6s ease-in-out infinite; }
+.mc-scarf { animation: mcSway 2.4s ease-in-out infinite; transform-origin: 470px 520px; }
+.mc-speed { animation: mcSpeed 0.9s linear infinite; }
+.mc-moon { animation: mcMoon 6s ease-in-out infinite; }
+@keyframes mcFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes mcGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes mcSway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+@keyframes mcSpeed { from { transform: translateX(0); opacity: 0.55; } to { transform: translateX(180px); opacity: 0; } }
+@keyframes mcMoon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -296,32 +296,28 @@ function ProjectModal({
   );
 }
 
-function HeroArt() {
+function ManhwaCharacter() {
   return (
-    <svg
-      className="hero-art"
-      viewBox="0 0 800 1000"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      <defs>
-        <pattern id="hero-lines" width="14" height="1000" patternUnits="userSpaceOnUse">
-          <rect width="5" height="1000" fill="#0a0a0a" opacity="0.55" />
-        </pattern>
-        <pattern id="hero-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="6" cy="6" r="4" fill="#0a0a0a" opacity="0.8" />
-        </pattern>
-      </defs>
+    <svg className="manhwa-char" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="800" height="1000" fill="#9e0b0f" />
-      <rect width="800" height="1000" fill="url(#hero-lines)" />
-      <circle cx="690" cy="205" r="165" fill="#f4efe6" />
-      <circle cx="690" cy="205" r="165" fill="url(#hero-dots)" opacity="0.35" />
-      <circle cx="690" cy="205" r="102" fill="#0a0a0a" />
-      <circle cx="690" cy="205" r="40" fill="#f4efe6" />
-      <path d="M0 1000 L250 560 L430 1000 Z" fill="#0a0a0a" />
-      <path d="M300 1000 L560 640 L800 1000 Z" fill="#0a0a0a" opacity="0.88" />
-      <rect x="52" y="120" width="150" height="46" fill="#f4efe6" />
-      <rect x="52" y="178" width="96" height="20" fill="#f4efe6" />
+      <circle className="mc-moon" cx="590" cy="230" r="170" fill="#f4efe6" />
+      <circle cx="590" cy="230" r="170" fill="none" stroke="#0a0a0a" strokeWidth="10" />
+      {Array.from({ length: 26 }, (_, i) => (
+        <line key={i} className="mc-speed" x1={-80} y1={60 + i * 38} x2={260} y2={20 + i * 38} stroke="#0a0a0a" strokeWidth={i % 3 === 0 ? 7 : 3} opacity="0.5" style={{ animationDelay: `${(i % 7) * 0.14}s` }} />
+      ))}
+      <g className="mc-body">
+        <path className="mc-coat" d="M400 300 L250 980 L360 900 L420 990 L520 880 L610 980 L520 320 Q400 250 400 300Z" fill="#0a0a0a" />
+        <path d="M400 180 Q300 200 310 340 Q320 450 400 470 Q480 450 490 340 Q500 200 400 180Z" fill="#141414" />
+        <path d="M400 215 Q335 235 340 335 Q345 415 400 430 Q455 415 460 335 Q465 235 400 215Z" fill="#050505" />
+        <ellipse className="mc-eye" cx="368" cy="330" rx="17" ry="7" fill="#ff1e26" />
+        <ellipse className="mc-eye" cx="432" cy="330" rx="17" ry="7" fill="#ff1e26" />
+        <path d="M330 470 Q400 520 470 470 L500 560 Q400 620 300 560Z" fill="#c8102e" />
+        <path className="mc-scarf" d="M470 500 Q620 470 700 560 Q600 560 500 600Z" fill="#c8102e" />
+        <path d="M315 620 L180 900 L230 915 L355 680Z" fill="#0a0a0a" />
+        <path d="M490 620 L640 880 L595 900 L455 680Z" fill="#0a0a0a" />
+      </g>
+      <path d="M0 1000 L240 760 L420 1000Z" fill="#0a0a0a" />
+      <path d="M380 1000 L620 800 L800 1000Z" fill="#0a0a0a" opacity="0.9" />
     </svg>
   );
 }
@@ -551,12 +547,9 @@ export default function App() {
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
             <div className="intro-slide intro-1">
-              <HeroArt />
-              <p className="panel-label hero-label">Portofolio / Sukabumi</p>
+              <ManhwaCharacter />
               <div className="intro-word">
-                <p className="availability">{profile.availability}</p>
-                <h1>Dikriana</h1>
-                <p className="intro-sub">Mahasiswa Teknik Informatika, semester 7.</p>
+                <h1 className="sr-only">Dikriana</h1>
               </div>
               <p className="scroll-hint" aria-hidden="true">Gulir</p>
             </div>
@@ -571,7 +564,9 @@ export default function App() {
             <div className="intro-slide intro-4">
               <p className="intro-index" aria-hidden="true">03</p>
               <div className="intro-word">
-                <h2>Dicatat prosesnya.</h2>
+                <p className="availability">{profile.availability}</p>
+                <h2>Dikriana.</h2>
+                <p className="intro-sub">Mahasiswa Teknik Informatika, semester 7. Dicatat prosesnya.</p>
                 <p className="focus-row">{profile.focus.join(" \u00b7 ")}</p>
                 <div className="actions" inert={effectsOn && !introDone}>
                   <button className="button primary" onClick={() => scrollToId("projects")}>
