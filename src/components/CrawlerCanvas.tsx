@@ -417,12 +417,12 @@ export function CrawlerCanvas() {
 
       // Bayangan lembut di bawah badan, geser berlawanan arah gerak.
       ctx.save();
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha = 0.45;
       ctx.fillStyle = "#000000";
       for (let i = SEGMENTS - 1; i >= 1; i -= 2) {
         const pt = drawChain[i];
         ctx.beginPath();
-        ctx.ellipse(pt.x + 10 * s, pt.y + 16 * s, 26 * s, 13 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(pt.x + 14 * s, pt.y + 22 * s, 30 * s, 15 * s, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -459,9 +459,16 @@ export function CrawlerCanvas() {
             });
           }
           // Tabung beruas outline hitam isi krem.
+          const legGrad = ctx.createLinearGradient(
+            joints[0].x, joints[0].y - 8 * s,
+            joints[0].x, joints[0].y + 8 * s,
+          );
+          legGrad.addColorStop(0, "#ffffff");
+          legGrad.addColorStop(0.5, "#f4efe2");
+          legGrad.addColorStop(1, "#b8ab8c");
           for (const [wdt, col] of [
-            [7.5 * s, "#0a0a0a"],
-            [4.6 * s, "#f4efe2"],
+            [8.5 * s, "#0a0a0a"],
+            [5.4 * s, legGrad],
           ] as const) {
             ctx.strokeStyle = col;
             ctx.lineWidth = wdt;
@@ -475,8 +482,15 @@ export function CrawlerCanvas() {
           // Engsel tiap sendi.
           for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.arc(joints[j].x, joints[j].y, 2.6 * s, 0, Math.PI * 2);
-            ctx.fillStyle = "#f4efe2";
+            ctx.arc(joints[j].x, joints[j].y, 3.2 * s, 0, Math.PI * 2);
+            const ball = ctx.createRadialGradient(
+              joints[j].x - 1.2 * s, joints[j].y - 1.2 * s, 0.5,
+              joints[j].x, joints[j].y, 3.4 * s,
+            );
+            ball.addColorStop(0, "#ffffff");
+            ball.addColorStop(0.6, "#f4efe2");
+            ball.addColorStop(1, "#a99a7c");
+            ctx.fillStyle = ball;
             ctx.fill();
             ctx.strokeStyle = "#0a0a0a";
             ctx.lineWidth = 1.3;
@@ -525,14 +539,21 @@ export function CrawlerCanvas() {
         ctx.beginPath();
         ctx.roundRect(-r * 1.05, -r * 0.92, r * 2.1, r * 1.84, r * 0.42);
         const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
-        armorGrad.addColorStop(0, "#ffffff");
-        armorGrad.addColorStop(0.55, i % 2 === 0 ? "#f4efe2" : "#e9e0ca");
-        armorGrad.addColorStop(1, "#cfc3a6");
+        armorGrad.addColorStop(0, "#8f8468");
+        armorGrad.addColorStop(0.22, "#ffffff");
+        armorGrad.addColorStop(0.5, i % 2 === 0 ? "#f7f1de" : "#ece1c8");
+        armorGrad.addColorStop(0.82, "#c9bb9c");
+        armorGrad.addColorStop(1, "#6f6450");
         ctx.fillStyle = armorGrad;
         ctx.fill();
         ctx.strokeStyle = "#0a0a0a";
         ctx.lineWidth = 2;
         ctx.stroke();
+        // Kilau specular di punggung lempeng.
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.15, -r * 0.48, r * 0.72, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fill();
         // Garis tengah lempeng.
         ctx.beginPath();
         ctx.moveTo(-r * 0.95, 0);
@@ -586,7 +607,11 @@ export function CrawlerCanvas() {
         }
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#f4efe2";
+        const dome = ctx.createRadialGradient(-r * 0.5, -r * 0.45, r * 0.2, 0, 0, r * 1.7);
+        dome.addColorStop(0, "#ffffff");
+        dome.addColorStop(0.55, "#f4efe2");
+        dome.addColorStop(1, "#9a8c6e");
+        ctx.fillStyle = dome;
         ctx.fill();
         ctx.strokeStyle = "#0a0a0a";
         ctx.lineWidth = 2.2;
