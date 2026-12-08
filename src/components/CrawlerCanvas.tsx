@@ -592,8 +592,8 @@ export function CrawlerCanvas() {
           const clawLen = 18 * s;
           const clawW = 3.4 * s;
           const tip = {
-            x: foot.x + Math.cos(clawA + side * 0.35) * clawLen,
-            y: foot.y + Math.sin(clawA + side * 0.35) * clawLen,
+            x: foot.x + Math.cos(clawA + 0.35) * clawLen,
+            y: foot.y + Math.sin(clawA + 0.35) * clawLen,
           };
           ctx.beginPath();
           ctx.moveTo(
@@ -601,13 +601,13 @@ export function CrawlerCanvas() {
             foot.y + Math.sin(clawA + Math.PI / 2) * clawW,
           );
           ctx.quadraticCurveTo(
-            foot.x + Math.cos(clawA + side * 0.15) * clawLen * 0.65,
-            foot.y + Math.sin(clawA + side * 0.15) * clawLen * 0.65,
+            foot.x + Math.cos(clawA + 0.15) * clawLen * 0.65,
+            foot.y + Math.sin(clawA + 0.15) * clawLen * 0.65,
             tip.x, tip.y,
           );
           ctx.quadraticCurveTo(
-            foot.x + Math.cos(clawA + side * 0.55) * clawLen * 0.5,
-            foot.y + Math.sin(clawA + side * 0.55) * clawLen * 0.5,
+            foot.x + Math.cos(clawA + 0.55) * clawLen * 0.5,
+            foot.y + Math.sin(clawA + 0.55) * clawLen * 0.5,
             foot.x + Math.cos(clawA - Math.PI / 2) * clawW,
             foot.y + Math.sin(clawA - Math.PI / 2) * clawW,
           );
