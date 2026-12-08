@@ -323,18 +323,23 @@ export function CrawlerCanvas() {
               }
               return false;
             };
+            // Cari pijakan terus sampai ketemu yang bebas: geser
+            // searah badan, lalu menyapu sudut dan radius makin
+            // lebar, sampai kaki bisa diam di pijakan bersih.
             let chosen = base;
             if (blocked(chosen)) {
               const dirA = Math.atan2(bodyDy, bodyDx);
-              for (const shift of [18, -18, 32, -32]) {
-                const cand = {
-                  x: base.x + Math.cos(dirA) * shift * s,
-                  y: base.y + Math.sin(dirA) * shift * s,
-                };
-                if (
-                  !blocked(cand) &&
-                  Math.hypot(chain[k].x - cand.x, chain[k].y - cand.y) < reach
-                ) { chosen = cand; break; }
+              outer: for (const radius of [18, 32, 46, 60]) {
+                for (const angOff of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+                  const cand = {
+                    x: base.x + Math.cos(dirA + angOff) * radius * s,
+                    y: base.y + Math.sin(dirA + angOff) * radius * s,
+                  };
+                  if (
+                    !blocked(cand) &&
+                    Math.hypot(chain[k].x - cand.x, chain[k].y - cand.y) < reach
+                  ) { chosen = cand; break outer; }
+                }
               }
             }
             foot.to = chosen;
