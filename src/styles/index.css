@@ -594,7 +594,7 @@ footer .brand { margin-right: 0; }
 }
 /* ---------- lingkaran mantra ---------- */
 .magic-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #141414 0%, #0a0a0a 70%); }
-.stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
+
 .magic-circle { width: min(94vw, 76svh); height: min(94vw, 76svh); will-change: transform, opacity; }
 .mc-ring-a, .mc-ring-b, .mc-ring-c { transform-origin: 300px 300px; will-change: transform; }
 .mc-ring-a { animation: mcSpin 120s linear 2.6s infinite; }
