@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 Thumbs.db
 !.gitkeep
+scripts/wrangler-pages.py
