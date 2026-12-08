@@ -611,7 +611,7 @@ export default function App() {
             </svg>
           </div>
           <p className="loader-pct">{loadPct}%</p>
-          <p>CENTIPEDE</p>
+          <p>LOADING...</p>
         </div>
       )}
       <a className="skip" href="#main">
