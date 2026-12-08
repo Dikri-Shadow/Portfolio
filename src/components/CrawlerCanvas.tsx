@@ -431,9 +431,10 @@ export function CrawlerCanvas() {
         [-1, 1].forEach((side, si) => {
           const footState = feet[i][si];
           const foot = footState.pos;
-          // Kaki lima ruas: coxa, trochanter, prefemur, femur, tibia,
-          // tarsus. Sendi tersebar sepanjang lengkung kaki, tekukan
-          // dibagi rata tiap sendi, lutut utama paling menekuk keluar.
+          // Kaki tujuh podomere: coxa, trochanter, prefemur, femur,
+          // tibia, tarsus 1, tarsus 2, ditambah cakar di ujung.
+          // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
+          // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
           const bend = (20 + (footState.stepping ? 8 : 0)) * s;
           const ctrl = {
@@ -441,8 +442,8 @@ export function CrawlerCanvas() {
             y: (seg.y + foot.y) / 2 + Math.sin(poleA) * bend,
           };
           const joints: Vec[] = [];
-          for (let j = 0; j <= 5; j++) {
-            const t = j / 5;
+          for (let j = 0; j <= 7; j++) {
+            const t = j / 7;
             const mt = 1 - t;
             joints.push({
               x: mt * mt * seg.x + 2 * mt * t * ctrl.x + t * t * foot.x,
