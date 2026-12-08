@@ -704,3 +704,7 @@ footer .brand { margin-right: 0; }
 .stage-1 .mc-ring-c, .stage-2 .mc-ring-b { transform: none; }
 .stage-5 .magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); }
 @media (max-width: 720px) { .stage-5 .magic-circle { width: 96vw; height: 96vw; } }
+/* kumulatif: yang sudah muncul tidak menghilang */
+.stage-3 .mc-dread { opacity: .7; }
+.stage-4 .mc-dread, .stage-5 .mc-dread { opacity: 1; }
+.stage-4 .mc-ring-a text, .stage-5 .mc-ring-a text { opacity: 1; }
