@@ -187,7 +187,7 @@ export function CrawlerCanvas() {
           const ahead = chain[k - 1];
           const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
           const taper = 1 - k / (SEGMENTS * 1.6);
-          const legLen = 40 * s * taper;
+          const legLen = 58 * s * taper;
           for (const side of [-1, 1] as const) {
             const swing = Math.sin(now / 95 - k * 0.62 + (side > 0 ? Math.PI : 0)) * 0.55 * gaitNow;
             const a = segAngle + side * (Math.PI / 2.35) + swing;
@@ -237,107 +237,115 @@ export function CrawlerCanvas() {
       }
       ctx.globalAlpha = 1;
 
-      // Kaki: gelombang metachronal, fase mundur per segmen.
+      // Gaya referensi: kerangka putih di atas hitam. Kaki panjang,
+      // tipis, melengkung runcing kayak duri tulang.
       ctx.lineCap = "round";
       const gait = Math.min(1, speed / 90);
       for (let i = SEGMENTS - 1; i >= 2; i--) {
         const seg = chain[i];
         const ahead = chain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const taper = 1 - i / (SEGMENTS * 1.6);
-        const legLen = 40 * s * taper;
+        const taper = 1 - i / (SEGMENTS * 1.7);
+        const legLen = 58 * s * taper;
         for (const side of [-1, 1] as const) {
-          const swing = Math.sin(now / 95 - i * 0.62 + (side > 0 ? Math.PI : 0)) * 0.55 * gait;
-          const a = segAngle + side * (Math.PI / 2.35) + swing;
-          const knee = {
-            x: seg.x + Math.cos(a) * legLen * 0.55,
-            y: seg.y + Math.sin(a) * legLen * 0.55,
+          const swing = Math.sin(now / 95 - i * 0.62 + (side > 0 ? Math.PI : 0)) * 0.5 * gait;
+          const a = segAngle + side * (Math.PI / 2.5) + swing;
+          const ctrl = {
+            x: seg.x + Math.cos(a) * legLen * 0.62,
+            y: seg.y + Math.sin(a) * legLen * 0.62,
           };
           const foot = {
-            x: seg.x + Math.cos(a + side * 0.5) * legLen,
-            y: seg.y + Math.sin(a + side * 0.5) * legLen,
+            x: seg.x + Math.cos(a + side * 0.62) * legLen,
+            y: seg.y + Math.sin(a + side * 0.62) * legLen,
           };
-          ctx.strokeStyle = "#e8e0cc";
-          ctx.lineWidth = 3 * s;
+          ctx.strokeStyle = "#f2ead8";
+          ctx.lineWidth = Math.max(1.2, 2.6 * s * taper);
           ctx.beginPath();
           ctx.moveTo(seg.x, seg.y);
-          ctx.lineTo(knee.x, knee.y);
-          ctx.lineTo(foot.x, foot.y);
+          ctx.quadraticCurveTo(ctrl.x, ctrl.y, foot.x, foot.y);
           ctx.stroke();
         }
       }
 
-      // Badan tulang: ruas vertebra ivory, rusuk melengkung keluar,
-      // duri punggung, lubang gelap di tengah tiap ruas. Serem kayak
-      // kerangka, bukan badan serangga mulus.
+      // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
+      // besar di tengah, arsiran, duri samping runcing.
       for (let i = SEGMENTS - 1; i >= 1; i--) {
         const seg = chain[i];
         const ahead = chain[i - 1];
         const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
-        const taper = 1 - (i / SEGMENTS) * 0.62;
-        const r = 11.5 * s * taper;
-        const px = Math.cos(segAngle + Math.PI / 2);
-        const py = Math.sin(segAngle + Math.PI / 2);
-        const fx = Math.cos(segAngle);
-        const fy = Math.sin(segAngle);
-        // Rusuk: lengkung tulang ke dua sisi, ujung runcing ke belakang.
-        for (const side of [-1, 1] as const) {
-          ctx.strokeStyle = "#e8e0cc";
-          ctx.lineWidth = Math.max(1.6, 3.2 * s * taper);
-          ctx.beginPath();
-          ctx.moveTo(seg.x + px * side * r * 0.5, seg.y + py * side * r * 0.5);
-          ctx.quadraticCurveTo(
-            seg.x + px * side * r * 2.1 - fx * r * 0.4,
-            seg.y + py * side * r * 2.1 - fy * r * 0.4,
-            seg.x + px * side * r * 2.5 - fx * r * 1.7,
-            seg.y + py * side * r * 2.5 - fy * r * 1.7,
-          );
-          ctx.stroke();
-        }
-        // Duri punggung mengarah ke ekor.
-        ctx.strokeStyle = "#e8e0cc";
-        ctx.lineWidth = Math.max(1.4, 2.6 * s * taper);
-        ctx.beginPath();
-        ctx.moveTo(seg.x, seg.y);
-        ctx.lineTo(seg.x - fx * r * 1.9, seg.y - fy * r * 1.9);
-        ctx.stroke();
-        // Ruas vertebra.
+        const taper = 1 - (i / SEGMENTS) * 0.58;
+        const r = 13 * s * taper;
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(segAngle);
+        // Duri samping.
+        ctx.strokeStyle = "#f2ead8";
+        ctx.lineWidth = Math.max(1.2, 2.4 * s * taper);
+        for (const side of [-1, 1] as const) {
+          ctx.beginPath();
+          ctx.moveTo(0, side * r * 0.55);
+          ctx.quadraticCurveTo(-r * 0.5, side * r * 1.7, -r * 1.6, side * r * 2.15);
+          ctx.stroke();
+        }
+        // Ruas memanjang.
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * 1.15, r * 0.92, 0, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? "#e8e0cc" : "#d8cdb2";
+        ctx.ellipse(0, 0, r * 1.35, r * 0.95, 0, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? "#f2ead8" : "#e2d7bd";
         ctx.fill();
         ctx.strokeStyle = "#0a0a0a";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-        // Lubang sumsum gelap.
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r * 0.42, r * 0.34, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#0a0a0a";
-        ctx.fill();
-        // Retakan tulang.
-        ctx.strokeStyle = "rgba(10,10,10,0.65)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.7, -r * 0.5);
-        ctx.lineTo(-r * 0.1, 0);
-        ctx.lineTo(r * 0.55, -r * 0.35);
-        ctx.stroke();
-        ctx.restore();
-      }
-      // Kepala tetap hitam, mata merah.
-      {
-        const seg = chain[0];
-        const r = 12.5 * s;
-        ctx.beginPath();
-        ctx.ellipse(seg.x, seg.y, r * 1.25, r, angle, 0, Math.PI * 2);
-        ctx.fillStyle = "#0a0a0a";
-        ctx.fill();
-        ctx.strokeStyle = "#e8e0cc";
         ctx.lineWidth = 1.8;
         ctx.stroke();
+        // Lubang oval hitam.
+        ctx.beginPath();
+        ctx.ellipse(r * 0.08, 0, r * 0.5, r * 0.4, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fill();
+        // Arsiran tulang.
+        ctx.strokeStyle = "rgba(10,10,10,0.75)";
+        ctx.lineWidth = 1;
+        for (let hLine = -2; hLine <= 2; hLine++) {
+          ctx.beginPath();
+          ctx.moveTo(-r * 1.05, hLine * r * 0.3);
+          ctx.lineTo(-r * 0.45, hLine * r * 0.3 + r * 0.18);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Kepala tengkorak hitam, mata merah, tanduk panjang.
+      {
+        const seg = chain[0];
+        const r = 14 * s;
+        ctx.save();
+        ctx.translate(seg.x, seg.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = "#f2ead8";
+        ctx.lineWidth = 2.4 * s;
+        for (const side of [-1, 1] as const) {
+          ctx.beginPath();
+          ctx.moveTo(r * 0.7, side * r * 0.45);
+          ctx.quadraticCurveTo(r * 2.1, side * r * 1.15, r * 3.1, side * r * 0.55);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(r * 0.4, side * r * 0.8);
+          ctx.quadraticCurveTo(r * 1.5, side * r * 1.9, r * 2.5, side * r * 2.1);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fill();
+        ctx.strokeStyle = "#f2ead8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Rahang runcing.
+        ctx.beginPath();
+        ctx.moveTo(r * 1.1, -r * 0.5);
+        ctx.lineTo(r * 2.05, 0);
+        ctx.lineTo(r * 1.1, r * 0.5);
+        ctx.closePath();
+        ctx.fillStyle = "#f2ead8";
+        ctx.fill();
+        ctx.restore();
       }
 
       // Kepala: antena melengkung, mata putih, taring kecil.
@@ -364,7 +372,7 @@ export function CrawlerCanvas() {
         };
         ctx.fillStyle = "#e01e26";
         ctx.beginPath();
-        ctx.arc(eye.x, eye.y, 3 * s, 0, Math.PI * 2);
+        ctx.arc(eye.x, eye.y, 4.6 * s, 0, Math.PI * 2);
         ctx.fill();
       }
 
