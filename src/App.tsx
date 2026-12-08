@@ -571,13 +571,20 @@ export default function App() {
   }
 
   const [loading, setLoading] = useState(true);
+  const [loadPct, setLoadPct] = useState(0);
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const block = (e: Event) => e.preventDefault();
     addEventListener("wheel", block, { passive: false });
     addEventListener("touchmove", block, { passive: false });
     addEventListener("keydown", block);
+    const start = performance.now();
+    const tick = setInterval(() => {
+      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 2600) * 100)));
+    }, 50);
     const t = setTimeout(() => {
+      clearInterval(tick);
+      setLoadPct(100);
       setLoading(false);
       document.body.style.overflow = "";
       removeEventListener("wheel", block);
@@ -590,13 +597,20 @@ export default function App() {
     <div ref={rootRef} data-effects={effectsOn ? "on" : "off"}>
       {loading && (
         <div className="loader" aria-hidden="true">
-          <svg viewBox="0 0 200 200" className="loader-circle">
-            <circle cx="100" cy="100" r="88" />
-            <circle cx="100" cy="100" r="64" />
-            <polygon points="100,28 162,136 38,136" />
-            <polygon points="100,172 38,64 162,64" />
-            <circle cx="100" cy="100" r="10" className="loader-core" />
-          </svg>
+          <div className="loader-track">
+            <svg viewBox="0 0 220 60" className="loader-centipede">
+              {Array.from({ length: 12 }, (_, i) => (
+                <g key={i}>
+                  <ellipse cx={24 + i * 15} cy={30 + Math.sin(i * 0.9) * 4} rx="10" ry="8" />
+                  <path d={`M ${24 + i * 15} 38 l -6 14 M ${24 + i * 15} 38 l 6 14`} />
+                </g>
+              ))}
+              <circle cx="206" cy="28" r="11" />
+              <circle cx="210" cy="25" r="2.6" className="loader-eye" />
+              <path d="M 214 20 q 14 -12 22 -10 M 212 18 q 8 -14 16 -16" />
+            </svg>
+          </div>
+          <p className="loader-pct">{loadPct}%</p>
           <p>CENTIPEDE</p>
         </div>
       )}

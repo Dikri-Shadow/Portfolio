@@ -648,3 +648,10 @@ footer .brand { margin-right: 0; }
 @keyframes loaderDraw { to { stroke-dashoffset: 0; } }
 @keyframes loaderPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes loaderOut { to { opacity: 0; visibility: hidden; } }
+
+.loader-track { width: 100vw; overflow: hidden; }
+.loader-centipede { width: 240px; fill: #f2f2f2; stroke: #0a0a0a; stroke-width: 2; animation: loaderWalk 2.6s linear forwards; }
+.loader-centipede path { fill: none; stroke: #f2f2f2; stroke-width: 3; }
+.loader-eye { fill: #ff1e26; stroke: none; }
+.loader-pct { font-size: 2rem; letter-spacing: .1em; }
+@keyframes loaderWalk { from { transform: translateX(-260px); } to { transform: translateX(100vw); } }
