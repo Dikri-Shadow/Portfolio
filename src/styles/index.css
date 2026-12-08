@@ -698,3 +698,5 @@ footer .brand { margin-right: 0; }
   .stage-5 .mc-eye-ring { display: block; }
   .magic-wrap::after { display: none; }
 }
+.intro-slide { will-change: clip-path; transform: translateZ(0); }
+.hero-stage { transform: translateZ(0); }

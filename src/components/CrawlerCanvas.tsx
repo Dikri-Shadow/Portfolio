@@ -118,7 +118,7 @@ export function CrawlerCanvas() {
       width = window.innerWidth;
       height = window.innerHeight;
       const dpr = Math.min(
-        2,
+        width < 720 ? 1.25 : 2,
         window.devicePixelRatio || 1,
         Math.sqrt(5_000_000 / Math.max(width * height, 1)),
       );
