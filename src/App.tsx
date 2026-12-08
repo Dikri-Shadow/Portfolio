@@ -474,10 +474,10 @@ export default function App() {
       const last = slides[4];
       if (last) {
         const runes = last.querySelectorAll(".mc-ring-a text");
-        hero.fromTo(runes, { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.02 }, 4);
-        hero.fromTo(last.querySelectorAll(".mc-eye-ring"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.06 }, 4.35);
-        hero.fromTo(last.querySelector(".mc-core"), { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" }, { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 4.5);
-        hero.fromTo(last.querySelector(".magic-circle"), { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" }, { filter: "drop-shadow(0 0 34px rgba(255,30,38,0.85))", ease: "none", duration: 0.7 }, 4.6);
+        hero.fromTo(runes, { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.02 }, 4.9);
+        hero.fromTo(last.querySelectorAll(".mc-eye-ring"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.06 }, 5.25);
+        hero.fromTo(last.querySelector(".mc-core"), { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" }, { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 5.4);
+        hero.fromTo(last.querySelector(".magic-circle"), { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" }, { filter: "drop-shadow(0 0 34px rgba(255,30,38,0.85))", ease: "none", duration: 0.7 }, 5.5);
       }
       slides.forEach((slide, i) => {
         if (i === 0) return;
