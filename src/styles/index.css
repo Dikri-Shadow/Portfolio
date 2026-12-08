@@ -622,3 +622,9 @@ footer .brand { margin-right: 0; }
 .centipede-canvas { opacity: 0; }
 @keyframes centipedeIn { to { opacity: 1; } }
 [data-effects="off"] .centipede-canvas { opacity: 1; }
+
+.mantra-active .mc-ring-a { animation-duration: 24s; }
+.mantra-active .mc-ring-b { animation-duration: 16s; }
+.mantra-active .mc-ring-c { animation-duration: 10s; }
+.mantra-active .mc-core { animation: mcGlow 1.2s ease-in-out infinite; }
+.mantra-active .mc-eye-ring { animation: mcGlow 1.8s ease-in-out infinite; }

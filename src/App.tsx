@@ -467,6 +467,8 @@ export default function App() {
       hero.fromTo(mantra.querySelector(".magic-wrap"),
         { backgroundColor: "#0a0a0a" },
         { backgroundColor: "#7a0a10", ease: "none", duration: 0.8 }, 7.4);
+      hero.call(() => mantra.classList.add("mantra-active"), undefined, 7.6);
+      hero.call(() => mantra.classList.remove("mantra-active"), undefined, 7.59);
       hero.to(".centipede-canvas", { opacity: 1, ease: "none", duration: 0.8 }, 7.6);
       // Sesudah mantra aktif, slide berikutnya masuk.
       slides.forEach((slide, i) => {
