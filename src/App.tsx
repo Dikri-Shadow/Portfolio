@@ -451,14 +451,10 @@ export default function App() {
       slides.slice(0, 5).forEach((slide, i) => {
         const strokes = slide.querySelectorAll(".magic-circle circle, .magic-circle polygon, .magic-circle line, .magic-circle path");
         strokes.forEach((el, j) => {
-          if (i === 0) {
-            hero.fromTo(el,
-              { strokeDasharray: 1800, strokeDashoffset: 1800 },
-              { strokeDashoffset: 0, ease: "none", duration: 0.9 },
-              j * 0.02);
-          } else {
-            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
-          }
+          hero.fromTo(el,
+            { strokeDasharray: 1800, strokeDashoffset: 1800 },
+            { strokeDashoffset: 0, ease: "none", duration: 0.85 },
+            i + (j / Math.max(strokes.length, 1)) * 0.85);
         });
 
       });
