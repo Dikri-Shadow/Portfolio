@@ -626,12 +626,12 @@ export function CrawlerCanvas() {
       // Kepala tengkorak hitam, mata merah, tanduk panjang.
       {
         const seg = drawChain[0];
-        const r = 17 * s;
+        const r = 15 * s;
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(angle);
         ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = 2.4 * s;
+        ctx.lineWidth = 1.8 * s;
         for (const side of [-1, 1] as const) {
           ctx.beginPath();
           ctx.moveTo(r * 0.7, side * r * 0.45);
