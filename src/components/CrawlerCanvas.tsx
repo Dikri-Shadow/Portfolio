@@ -42,6 +42,8 @@ export function CrawlerCanvas() {
 
     let angle = Math.PI / 2;
     let turnSide = 0;
+    let restTarget: Vec | null = null;
+    let restUntil = 0;
     let speed = 0;
     // Mulai di luar layar kiri bawah, lalu lari masuk mendekat.
     let chain: Vec[] = Array.from({ length: SEGMENTS }, (_, i) => ({
@@ -141,10 +143,16 @@ export function CrawlerCanvas() {
           y: window.scrollY + height * (scrollDir > 0 ? 0.62 : 0.3),
         };
       } else {
-        target = {
-          x: width / 2 + Math.sin(now / 3200) * width * 0.24,
-          y: window.scrollY + height * 0.46 + Math.sin(now / 2100) * 56,
-        };
+        // Idle: jalan ke satu titik lalu diam istirahat, tidak
+        // terus-terusan gerak. Titik baru tiap beberapa detik.
+        if (!restTarget || now > restUntil) {
+          restTarget = {
+            x: width * (0.25 + Math.random() * 0.5),
+            y: window.scrollY + height * (0.32 + Math.random() * 0.3),
+          };
+          restUntil = now + 7000 + Math.random() * 5000;
+        }
+        target = restTarget;
       }
       const dx = target.x - head.x;
       const dy = target.y - head.y;
@@ -174,7 +182,8 @@ export function CrawlerCanvas() {
         // Target di belakang: melambat sambil melengkung lebar.
         if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
-      const desiredSpeed = centipedeSpeed(dist) * s;
+      const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
+      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s;
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
       const nextHead = {
