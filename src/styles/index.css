@@ -631,3 +631,4 @@ footer .brand { margin-right: 0; }
 
 .intro-2 .magic-wrap, .intro-3 .magic-wrap { opacity: .35; }
 .intro-2 .intro-word, .intro-3 .intro-word { position: relative; z-index: 2; }
+.intro-3 .intro-word { position: absolute; right: 6vw; bottom: 8svh; width: auto; text-align: right; }
