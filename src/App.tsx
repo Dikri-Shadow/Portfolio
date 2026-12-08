@@ -570,8 +570,25 @@ export default function App() {
     }
   }
 
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 2600);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <div ref={rootRef} data-effects={effectsOn ? "on" : "off"}>
+      {loading && (
+        <div className="loader" aria-hidden="true">
+          <svg viewBox="0 0 200 200" className="loader-circle">
+            <circle cx="100" cy="100" r="88" />
+            <circle cx="100" cy="100" r="64" />
+            <polygon points="100,28 162,136 38,136" />
+            <polygon points="100,172 38,64 162,64" />
+            <circle cx="100" cy="100" r="10" className="loader-core" />
+          </svg>
+          <p>CENTIPEDE</p>
+        </div>
+      )}
       <a className="skip" href="#main">
         Lewati ke isi
       </a>
