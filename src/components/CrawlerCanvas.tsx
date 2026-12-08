@@ -624,17 +624,17 @@ export function CrawlerCanvas() {
       };
       // Kaki sisi jauh dulu, badan, lalu kaki sisi dekat: yang jauh
       // setengah tertutup badan, yang dekat terlihat semua.
-      ctx.shadowColor = "rgba(0,0,0,0.45)";
-      ctx.shadowBlur = 10 * s;
-      ctx.shadowOffsetX = 8 * s;
-      ctx.shadowOffsetY = 12 * s;
+      // Bayangan murah: elips offset, tanpa shadowBlur (fps).
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      for (let i = 0; i < SEGMENTS; i += 2) {
+        ctx.beginPath();
+        ctx.ellipse(drawChain[i].x + 8 * s, drawChain[i].y + 12 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       drawLegs(false);
       [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
       drawPlate(1);
       drawLegs(true);
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
