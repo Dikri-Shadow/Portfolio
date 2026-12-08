@@ -85,7 +85,7 @@ export function CrawlerCanvas() {
         el.childNodes.forEach((child) => {
           if (child.nodeType !== 3) return;
           const text = child.textContent ?? "";
-          for (let ci = 0; ci < text.length && rects.length < 700; ci++) {
+          for (let ci = 0; ci < text.length && rects.length < 2500; ci++) {
             if (!text[ci].trim()) continue;
             const range = document.createRange();
             range.setStart(child, ci);
@@ -232,7 +232,7 @@ export function CrawlerCanvas() {
         chain = constrainChainAngles(followChain(chain, nextHead, spacing()), spacing(), 0.5);
       }
 
-      if (Math.floor(now / 1200) !== Math.floor((now - dt * 1000) / 1200)) cacheWords();
+      if (Math.floor(now / 600) !== Math.floor((now - dt * 1000) / 600)) cacheWords();
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
       // Koordinat dokumen: scroll cepat ninggalin kelabang di halaman
