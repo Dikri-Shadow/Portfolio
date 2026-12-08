@@ -669,3 +669,11 @@ footer .brand { margin-right: 0; }
 .stage-3 .mc-dread { opacity: .45; }
 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
 .stage-5 .magic-circle { width: min(132vw, 104svh); height: min(132vw, 104svh); }
+.mc-ring-a { animation-duration: 120s; }
+.mc-ring-b { animation-duration: 90s; }
+.mc-ring-c { animation-duration: 60s; }
+.magic-circle { animation: mcEnter 1.8s ease-out both; }
+.mc-eye-ring, .mc-core { animation-duration: 4s; }
+.stage-5 .mc-ring-a { animation-duration: 30s; }
+.stage-5 .mc-ring-b { animation-duration: 22s; }
+.stage-5 .mc-ring-c { animation-duration: 14s; }
