@@ -664,3 +664,8 @@ footer .brand { margin-right: 0; }
 @keyframes mcFramePop { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } to { transform: scale(1); opacity: 1; } }
 .magic-circle { animation: mcEnter 1.2s cubic-bezier(.16,1,.3,1) both, mcFrameStep 3.2s steps(1) both; }
 @keyframes mcFrameStep { 0% { filter: drop-shadow(0 0 6px rgba(255,30,38,.3)); } 33% { filter: drop-shadow(0 0 14px rgba(255,30,38,.55)); } 66% { filter: drop-shadow(0 0 24px rgba(255,30,38,.8)); } 100% { filter: drop-shadow(0 0 18px rgba(255,30,38,.55)); } }
+.magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); }
+.stage-1 .mc-dread, .stage-2 .mc-dread { opacity: 0; }
+.stage-3 .mc-dread { opacity: .45; }
+.mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
+.stage-5 .magic-circle { width: min(132vw, 104svh); height: min(132vw, 104svh); }

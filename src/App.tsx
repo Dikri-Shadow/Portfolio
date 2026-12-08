@@ -335,6 +335,30 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
           <circle cx="300" cy="300" r="52" fill="none" stroke="#f4efe6" strokeWidth="2.5" />
           <circle className="mc-core" cx="300" cy="300" r="20" fill="#ff1e26" />
         </g>
+        <g className="mc-dread" filter={`url(#rough-${stage})`}>
+          {Array.from({ length: 36 }, (_, i) => {
+            const a = (i / 36) * Math.PI * 2;
+            const r1 = 288, r2 = i % 3 === 0 ? 340 : 318;
+            return <line key={i} x1={300 + Math.cos(a) * r1} y1={300 + Math.sin(a) * r1} x2={300 + Math.cos(a) * r2} y2={300 + Math.sin(a) * r2} stroke="#ff1e26" strokeWidth={i % 3 === 0 ? 5 : 2.5} />;
+          })}
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = (i / 8) * Math.PI * 2 + 0.39;
+            const x = 300 + Math.cos(a) * 238, y = 300 + Math.sin(a) * 238;
+            return (
+              <g key={i} className="mc-eye-ring">
+                <ellipse cx={x} cy={y} rx="20" ry="11" fill="#0a0a0a" stroke="#f4efe6" strokeWidth="2" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />
+                <circle cx={x} cy={y} r="5.5" fill="#ff1e26" />
+              </g>
+            );
+          })}
+          <polygon points="300,150 388,422 156,254 444,254 212,422" fill="none" stroke="#c8102e" strokeWidth="3" />
+          {Array.from({ length: 16 }, (_, i) => {
+            const a = (i / 16) * Math.PI * 2;
+            const x = 300 + Math.cos(a) * 168, y = 300 + Math.sin(a) * 168;
+            return <rect key={i} x={x - 9} y={y - 5} width="18" height="10" rx="5" fill="none" stroke="#8a8a8a" strokeWidth="2.5" transform={`rotate(${(a * 180) / Math.PI} ${x} ${y})`} />;
+          })}
+          <path d="M120 520 q6 44 -2 78 M480 520 q-6 44 2 78 M300 560 q4 40 0 66" stroke="#c8102e" strokeWidth="5" fill="none" strokeLinecap="round" />
+        </g>
       </svg>
     </div>
   );
