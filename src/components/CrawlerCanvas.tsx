@@ -185,7 +185,7 @@ export function CrawlerCanvas() {
         neckDiff = Math.max(-0.96, Math.min(0.96, neckDiff));
         desired = bodyAngle + neckDiff;
         const prevAngle = angle;
-        angle = steerAngle(angle, desired, (speed > 320 ? 1.7 : 2.4) * dt);
+        angle = steerAngle(angle, desired, (speed > 320 ? 1.9 : 2.8) * dt);
         let turnDiff = angle - prevAngle;
         while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
         while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
@@ -363,7 +363,7 @@ export function CrawlerCanvas() {
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
-                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 30 * s)
+                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 22 * s)
                   return true;
               }
               for (let j = 2; j < SEGMENTS; j++) {
@@ -371,7 +371,7 @@ export function CrawlerCanvas() {
                   if (j === k && sj === si) continue;
                   const other = feet[j][sj];
                   const otherPos = other.stepping ? other.to : other.pos;
-                  if (Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 14 * s)
+                  if (Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 16 * s)
                     return true;
                 }
               }
