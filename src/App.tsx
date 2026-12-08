@@ -432,8 +432,7 @@ export default function App() {
     const ctx = gsap.context(() => {
       const slides = gsap.utils.toArray<HTMLElement>(".intro-slide");
       slides.forEach((slide, i) => {
-        if (i > 0 && i < 8) gsap.set(slide, { opacity: 0 });
-        else if (i >= 8) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
+        if (i > 0) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
       });
       const hero = gsap.timeline({
         scrollTrigger: {
@@ -442,58 +441,46 @@ export default function App() {
           end: "bottom bottom",
           scrub: 0.15,
           onUpdate: (self) => {
-            const next = self.progress > 0.78;
+            const next = self.progress > 0.85;
             setIntroDone((prev) => (prev === next ? prev : next));
           },
         },
       });
-      // Proses a sampai z: tiap elemen digambar satu-satu berurutan
-      // mengikuti scroll, dari inti sampai darah, baru aktif.
+      // Satu lingkaran mantra, digambar a sampai z mengikuti scroll:
+      // inti dan cincin dalam, segitiga, cincin luar dan rune,
+      // duri mata rantai darah, penyalaan, baru aktif.
+      const mantra = slides[0];
       const order = [".mc-ring-c", ".mc-ring-b", ".mc-ring-a", ".mc-dread"];
-      slides.slice(0, 8).forEach((slide, i) => {
-        const groups = order.map((sel) => Array.from(slide.querySelectorAll(sel + " circle, " + sel + " polygon, " + sel + " line, " + sel + " path, " + sel + " rect")));
-        const all = groups.flat();
-        all.forEach((el) => {
-          const stage = groups.findIndex((g) => g.includes(el));
-          const cur = Math.min(Math.floor(i / 2), 3);
-          const half = i % 2;
-          const pos = groups[stage].indexOf(el);
-          const frac = pos / Math.max(groups[stage].length, 1);
-          const mine = stage === cur && (i === 0 || (half === 0 ? frac < 0.5 : frac >= 0.5));
-          const done = stage < cur || i === 7 || (stage === cur && half === 1 && frac < 0.5);
-          if (done) {
-            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
-          } else if (mine) {
-            hero.fromTo(el,
-              { strokeDasharray: 1800, strokeDashoffset: 1800 },
-              { strokeDashoffset: 0, ease: "none", duration: 0.55 },
-              i + ((frac - half * 0.5) * 2) * 0.9);
-          } else {
-            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 1800 });
-          }
+      order.forEach((sel, g) => {
+        const els = mantra.querySelectorAll(sel + " circle, " + sel + " polygon, " + sel + " line, " + sel + " path, " + sel + " rect");
+        els.forEach((el, j) => {
+          hero.fromTo(el,
+            { strokeDasharray: 1800, strokeDashoffset: 1800 },
+            { strokeDashoffset: 0, ease: "none", duration: 0.6 },
+            g * 1.6 + (j / Math.max(els.length, 1)) * 1.4);
         });
-        void all;
       });
-      // Penyalaan bertahap di slide terakhir, biar ga tiba-tiba jadi:
-      // rune menyala satu-satu, mata membuka, inti menyala, baru aktif.
-      const last = slides[7];
-      if (last) {
-        const runes = last.querySelectorAll(".mc-ring-a text");
-        hero.fromTo(runes, { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.02 }, 7.9);
-        hero.fromTo(last.querySelectorAll(".mc-eye-ring"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.06 }, 8.25);
-        hero.fromTo(last.querySelector(".mc-core"), { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" }, { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 8.4);
-        hero.fromTo(last.querySelector(".magic-circle"), { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" }, { filter: "drop-shadow(0 0 34px rgba(255,30,38,0.85))", ease: "none", duration: 0.7 }, 8.5);
-      }
+      hero.fromTo(mantra.querySelectorAll(".mc-ring-a text"),
+        { opacity: 0.2 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.03 }, 6.6);
+      hero.fromTo(mantra.querySelectorAll(".mc-eye-ring"),
+        { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.07 }, 7.0);
+      hero.fromTo(mantra.querySelector(".mc-core"),
+        { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" },
+        { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 7.2);
+      hero.fromTo(mantra.querySelector(".magic-circle"),
+        { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" },
+        { filter: "drop-shadow(0 0 30px rgba(255,30,38,0.8))", ease: "none", duration: 0.8 }, 7.3);
+      // Sesudah mantra aktif, slide berikutnya masuk.
       slides.forEach((slide, i) => {
         if (i === 0) return;
+        const at = 8.2 + (i - 1) * 1.2;
         hero
           .to(slides[i - 1].querySelector(".intro-word"), {
             scale: 1.18, opacity: 0, ease: "none", duration: 1,
-          }, i - 1)
-          .to(slides[i - 1], { opacity: i - 1 < 8 ? 0 : 1, ease: "none", duration: 0.6 }, i - 1)
-          .to(slide, i < 8 ? { opacity: 1, ease: "none", duration: 1 } : { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
+          }, at)
+          .to(slide, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, at)
           .fromTo(slide.querySelector(".intro-word"),
-            { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, i - 1);
+            { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, at);
       });
       gsap.utils.toArray<HTMLElement>(".project-panel").forEach((panel, i, all) => {
         if (i === all.length - 1) return;
@@ -628,7 +615,7 @@ export default function App() {
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
             <div className="intro-slide intro-1">
-              <MagicCircle stage={1} />
+              <MagicCircle stage={4} />
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>
