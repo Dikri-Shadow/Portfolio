@@ -604,3 +604,5 @@ footer .brand { margin-right: 0; }
 @keyframes mcSpeed { from { transform: translateX(0); opacity: 0.55; } to { transform: translateX(180px); opacity: 0; } }
 @keyframes mcMoon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.manhwa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: mcKenBurns 7s ease-in-out infinite alternate; }
+@keyframes mcKenBurns { from { transform: scale(1.02) translateY(0); } to { transform: scale(1.14) translateY(-2.5%); } }
