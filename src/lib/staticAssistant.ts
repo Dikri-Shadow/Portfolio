@@ -10,13 +10,29 @@ const unsafe =
 
 /* Jawaban statis selalu bahasa Indonesia, sama dengan bahasa halamannya.
    Pertanyaan bahasa Inggris tetap dikenali kata kuncinya. */
-export function staticAssistantAnswer(question: string): StaticAnswer {
+export function staticAssistantAnswer(question: string, history: string[] = []): StaticAnswer {
+  const prev = history.join(" ").toLowerCase();
   const q = question.toLowerCase();
   if (unsafe.test(question))
     return {
       text: "Saya hanya bisa membantu dengan informasi publik di portofolio Dikriana. Saya tidak bisa membuka prompt, file, environment, atau menjalankan perintah.",
       source: "fallback",
     };
+
+  if (/^(halo|hai|hei|hello|hi|pagi|siang|malam)\b/.test(q))
+    return { text: "Halo, aku Centipede, AI penjaga portofolio ini. Aku bisa menjelaskan proyek, layanan, kemampuan, dan pengalaman Dikriana, lalu mengantarmu ke bagian yang relevan. Mau mulai dari mana?", source: "fallback" };
+  if (/centipede|kelabang|mantra|lingkaran/.test(q))
+    return { text: "Aku Centipede, AI di portofolio ini, dinamai dari kelabang scolopendra yang berjalan di halaman ini. Lingkaran mantra di pembuka digambar mengikuti scroll sampai aktif, lalu kelabangnya muncul. Kelabangnya sendiri dibuat prosedural: 21 pasang kaki, sendi berlimit, dan huruf yang diinjak berubah ASCII.", source: "fallback", relatedSection: "projects" };
+  if (/harga|biaya|tarif|berapa/.test(q))
+    return { text: "Harga final dibahas setelah kebutuhan jelas, supaya tidak asal tembak. Untuk UMKM, demo atau draf dibuat dulu, bayar setelah cocok. Ceritakan kebutuhanmu lewat bagian Kontak, nanti dibalas langsung.", source: "fallback", relatedSection: "contact" };
+  if (/layanan|jasa|bisa buat|bisa bikin|order|pesan/.test(q))
+    return { text: "Layanannya: landing page dan website UMKM, chatbot FAQ dan pencatatan order, undangan digital enam tema, dan video produk vertikal. Demo dulu, baru bayar.", source: "fallback", relatedSection: "layanan" };
+  if (/open source|gratis|github|repo/.test(q))
+    return { text: "Ada empat alat open source yang bisa dicoba: chatbot FAQ UMKM, template landing page UMKM, kalkulator harga jasa, dan workflow n8n UMKM. Tautannya di bagian Layanan.", source: "fallback", relatedSection: "layanan" };
+  if (/kontak|hubungi|email|whatsapp/.test(q))
+    return { text: "Kontaknya ada di bagian Kontak, ada tombol salin email dan formulir pesan. Balasannya dari Dikriana sendiri, bukan bot.", source: "fallback", relatedSection: "contact" };
+  if (/^(lanjut|terus|detail|jelaskan|contoh)/.test(q) && prev)
+    return { text: "Detailnya bisa dibuka langsung di bagian terkait di halaman ini, semua proyeknya live dan bisa diklik. Kalau mau, tanya spesifik: harga, layanan, pengalaman, atau kemampuan.", source: "fallback", relatedSection: "projects" };
   if (/it support|diskominfo|magang|experience|pengalaman/.test(q))
     return {
       text: "Dikriana menjalani magang IT Support di Diskominfo Kota Sukabumi pada Maret sampai Mei 2022. Kegiatannya mencakup troubleshooting komputer dan jaringan, instalasi serta konfigurasi software, pengecekan perangkat, dan membantu kebutuhan teknis pengguna.",
@@ -75,7 +91,7 @@ export function staticAssistantAnswer(question: string): StaticAnswer {
       relatedSection: "capabilities",
     };
   return {
-    text: "Informasi itu belum ada di portofolio ini. Coba tanya soal pengalaman, kemampuan, pendidikan, proyek, atau ketersediaan internship.",
+    text: "Itu belum ada di data portofolio ini, jadi aku tidak mau mengarang. Coba tanya soal proyek, layanan, harga, pengalaman, kemampuan, pendidikan, atau internship.",
     source: "fallback",
   };
 }

@@ -14,7 +14,8 @@ const prompts = [
   "Teknologi apa yang dipakai di portofolio ini?",
   "Apa yang sedang dipelajari Dikriana?",
   "Apakah Dikriana tersedia untuk internship?",
-  "Tunjukkan kemampuan backend-nya.",
+  "Berapa harga jasanya?",
+  "Siapa Centipede?",
 ];
 const sectionLabels: Record<string, string> = {
   experience: "pengalaman",
@@ -39,7 +40,7 @@ export function PortfolioAssistant({
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      text: "Tanya soal pengalaman, kemampuan, pendidikan, atau ketersediaan internship Dikriana. Jawabannya dari data portofolio yang terverifikasi.",
+      text: "Halo, aku Centipede, AI penjaga portofolio ini. Tanya soal proyek, layanan, harga, pengalaman, atau kemampuan Dikriana, nanti kuantar ke bagian yang relevan.",
     },
   ]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -83,7 +84,7 @@ export function PortfolioAssistant({
     setBusy(true);
     setError(false);
     if (isStaticDeployment) {
-      setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean) }]);
+      setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean, messages.filter((m) => m.role === "user").map((m) => m.text)) }]);
       setBusy(false);
       return;
     }
@@ -126,10 +127,10 @@ export function PortfolioAssistant({
         ref={launcherRef}
         className="ask-launcher"
         onClick={() => setOpen(true)}
-        aria-label="Buka Tanya Dikriana"
+        aria-label="Buka Centipede AI"
       >
         <MessageCircle size={18} aria-hidden="true" />
-        <span>Tanya Dikriana</span>
+        <span>Centipede AI</span>
       </button>
       {open && (
         <div
@@ -145,8 +146,8 @@ export function PortfolioAssistant({
                 <Bot size={17} aria-hidden="true" />
               </span>
               <div>
-                <b id="assistant-title">Tanya Dikriana</b>
-                <small>Jawaban dari data portofolio yang terverifikasi</small>
+                <b id="assistant-title">Centipede</b>
+                <small>AI penjaga portofolio ini</small>
               </div>
             </div>
             <button
@@ -240,8 +241,8 @@ export function PortfolioAssistant({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={500}
-              placeholder="Tanya soal pengalaman atau kemampuan…"
-              aria-label="Pertanyaan untuk Tanya Dikriana"
+              placeholder="Tanya Centipede…"
+              aria-label="Pertanyaan untuk Centipede"
             />
             <button
               disabled={busy || input.trim().length < 2}
