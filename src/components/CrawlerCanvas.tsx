@@ -278,8 +278,8 @@ export function CrawlerCanvas() {
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > 1.05 ||
-            (dist > (k > SEGMENTS * 0.66 ? 15 : 24) * s && !neighborStepping && now - foot.landedAt > (k > SEGMENTS * 0.66 ? 70 : 140) &&
-              Math.sin(now / Math.max(90, 260 - speed * 0.22) - k * 1.05 + (side > 0 ? Math.PI : 0)) > -0.2)
+            (dist > 17 * s && now - foot.landedAt > 55 &&
+              (!neighborStepping || dist > 30 * s))
           ) {
             foot.stepping = true;
             foot.stepStart = now;
@@ -288,8 +288,8 @@ export function CrawlerCanvas() {
             // ketabrak badan/kaki lain, tetap di sisi yang benar dan
             // dalam jangkauan tulang.
             const base = {
-              x: ideal.x + headVel.x * 0.16,
-              y: ideal.y + headVel.y * 0.16,
+              x: ideal.x + headVel.x * 0.22,
+              y: ideal.y + headVel.y * 0.22,
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
