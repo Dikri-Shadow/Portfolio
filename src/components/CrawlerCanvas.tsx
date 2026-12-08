@@ -644,6 +644,14 @@ export function CrawlerCanvas() {
           ctx.quadraticCurveTo(r * 1.5, side * r * 1.9, r * 2.5, side * r * 2.1);
           ctx.stroke();
         }
+        // Lapisan bawah kepala, offset ke bawah: ketebalan 3D.
+        ctx.beginPath();
+        ctx.ellipse(r * 0.12, r * 0.34, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#6f6450";
+        ctx.fill();
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
         const dome = ctx.createRadialGradient(-r * 0.5, -r * 0.45, r * 0.2, 0, 0, r * 1.7);
@@ -714,13 +722,23 @@ export function CrawlerCanvas() {
           x: hx + Math.cos(angle + side * 0.65) * 8 * s,
           y: hy + Math.sin(angle + side * 0.65) * 8 * s,
         };
-        ctx.fillStyle = "#e01e26";
+        const eyeGrad = ctx.createRadialGradient(
+          eye.x - 1.6 * s, eye.y - 1.6 * s, 0.5, eye.x, eye.y, 5 * s,
+        );
+        eyeGrad.addColorStop(0, "#ff8a8a");
+        eyeGrad.addColorStop(0.45, "#e01e26");
+        eyeGrad.addColorStop(1, "#6d060a");
+        ctx.fillStyle = eyeGrad;
         ctx.beginPath();
         ctx.shadowColor = "#ff1e26";
         ctx.shadowBlur = 12 * s;
         ctx.arc(eye.x, eye.y, 4.6 * s, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(eye.x - 1.5 * s, eye.y - 1.5 * s, 1.3 * s, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fill();
       }
 
     };
