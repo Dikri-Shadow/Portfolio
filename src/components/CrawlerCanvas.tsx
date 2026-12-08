@@ -431,27 +431,26 @@ export function CrawlerCanvas() {
         [-1, 1].forEach((side, si) => {
           const footState = feet[i][si];
           const foot = footState.pos;
-          // Dua tulang analitik: lutut selalu menekuk keluar, tidak
-          // pernah lurus kayak sisir walau badan lagi cepat.
-          const l1 = 34 * s;
-          const l2 = 34 * s;
+          // Kaki lima ruas: coxa, trochanter, prefemur, femur, tibia,
+          // tarsus. Sendi tersebar sepanjang lengkung kaki, tekukan
+          // dibagi rata tiap sendi, lutut utama paling menekuk keluar.
           const dx = foot.x - seg.x;
           const dy = foot.y - seg.y;
-          const dist = Math.min(Math.hypot(dx, dy), (l1 + l2) * 0.94);
-          const ux = dx / (Math.hypot(dx, dy) || 1);
-          const uy = dy / (Math.hypot(dx, dy) || 1);
-          const aLen = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
-          const hLen = Math.sqrt(Math.max(0, l1 * l1 - aLen * aLen));
           const poleA = segAngle + side * (Math.PI / 2);
-          const knee = {
-            x: seg.x + ux * aLen + Math.cos(poleA) * hLen,
-            y: seg.y + uy * aLen + Math.sin(poleA) * hLen,
+          const bend = (20 + (footState.stepping ? 8 : 0)) * s;
+          const ctrl = {
+            x: (seg.x + foot.x) / 2 + Math.cos(poleA) * bend,
+            y: (seg.y + foot.y) / 2 + Math.sin(poleA) * bend,
           };
-          const ankle = {
-            x: knee.x + (foot.x - knee.x) * 0.72,
-            y: knee.y + (foot.y - knee.y) * 0.72,
-          };
-          const joints: Vec[] = [{ ...seg }, knee, ankle, { ...foot }];
+          const joints: Vec[] = [];
+          for (let j = 0; j <= 5; j++) {
+            const t = j / 5;
+            const mt = 1 - t;
+            joints.push({
+              x: mt * mt * seg.x + 2 * mt * t * ctrl.x + t * t * foot.x,
+              y: mt * mt * seg.y + 2 * mt * t * ctrl.y + t * t * foot.y,
+            });
+          }
           // Tabung beruas outline hitam isi krem.
           for (const [wdt, col] of [
             [7.5 * s, "#0a0a0a"],
