@@ -63,36 +63,37 @@ export function CrawlerCanvas() {
     let feetInit = false;
 
     const cacheWords = () => {
-      // Semua teks yang terlihat, bukan cuma artikel: judul, paragraf,
-      // tombol, tautan, daftar. Yang diinjak kelabang ikut glitch.
-      words = Array.from(
-        document.querySelectorAll<HTMLElement>(
-          "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption",
-        ),
-      )
-        .filter((el) =>
-          Array.from(el.childNodes).some(
-            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 1,
-          ),
-        )
-        .map((el) => {
-          const r = el.getBoundingClientRect();
-          let bg = "rgba(0, 0, 0, 0)";
-          let node: HTMLElement | null = el;
-          while (node && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
-            bg = getComputedStyle(node).backgroundColor;
-            node = node.parentElement;
+      // Kotak tiap huruf: huruf yang diinjak kelabang berubah jadi
+      // ASCII di kotak huruf itu sendiri, bukan di badan/kaki.
+      const rects: WordRect[] = [];
+      const els = document.querySelectorAll<HTMLElement>(
+        "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption",
+      );
+      els.forEach((el) => {
+        let bg = "rgba(0, 0, 0, 0)";
+        let node: HTMLElement | null = el;
+        while (node && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+          bg = getComputedStyle(node).backgroundColor;
+          node = node.parentElement;
+        }
+        const bgFinal = bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#0a0a0a" : bg;
+        el.childNodes.forEach((child) => {
+          if (child.nodeType !== 3) return;
+          const text = child.textContent ?? "";
+          for (let ci = 0; ci < text.length && rects.length < 1200; ci++) {
+            if (!text[ci].trim()) continue;
+            const range = document.createRange();
+            range.setStart(child, ci);
+            range.setEnd(child, ci + 1);
+            const r = range.getBoundingClientRect();
+            if (r.width < 3 || r.height < 6) continue;
+            const y = r.top + window.scrollY;
+            if (y < window.scrollY - 200 || y > window.scrollY + height + 200) continue;
+            rects.push({ x: r.left, y, w: r.width, h: r.height, bg: bgFinal });
           }
-          return {
-            x: r.left, y: r.top + window.scrollY, w: r.width, h: r.height,
-            bg: bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#0a0a0a" : bg,
-          };
-        })
-        .filter(
-          (w) =>
-            w.w > 8 && w.h > 8 && w.h < 64 &&
-            w.y > window.scrollY - 400 && w.y < window.scrollY + height + 400 && w.x > -80 && w.x < width + 80,
-        );
+        });
+      });
+      words = rects;
     };
 
     const resize = () => {
@@ -387,27 +388,20 @@ export function CrawlerCanvas() {
       const tick2 = Math.floor(now / 70);
       const seen = new Set<string>();
       for (const gp of glitchPoints) {
-        const key = `${Math.round(gp.x / 20)}:${Math.round(gp.y / 20)}:${gp.rect.x}`;
+        const key = `${Math.round(gp.rect.x)}:${Math.round(gp.rect.y)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        const radius = 16 * s;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(gp.rect.x - 2, gp.rect.y - 2, gp.rect.w + 4, gp.rect.h + 4);
-        ctx.clip();
-        const cx = Math.min(Math.max(gp.x, gp.rect.x + radius), gp.rect.x + gp.rect.w - radius);
-        const cy = Math.min(Math.max(gp.y, gp.rect.y + radius * 0.6), gp.rect.y + gp.rect.h - radius * 0.6);
-        // Tanpa lingkaran mask: ASCII langsung di atas huruf,
-        // tidak ada patch melayang.
+        ctx.fillStyle = gp.rect.bg;
+        ctx.fillRect(gp.rect.x, gp.rect.y, gp.rect.w, gp.rect.h);
         ctx.fillStyle = "#ff1e26";
-        for (let gy = -radius; gy <= radius; gy += 14 * s) {
-          for (let gx = -radius; gx <= radius; gx += 11 * s) {
-            if (gx * gx + gy * gy > radius * radius) continue;
-            const seed = gp.seed + Math.round(gx) * 3 + Math.round(gy) * 7 + tick2;
-            ctx.fillText(asciiGlitchChar(seed), cx + gx, cy + gy);
-          }
-        }
-        ctx.restore();
+        ctx.font = `800 ${Math.round(gp.rect.h * 0.85)}px ui-monospace, Menlo, Consolas, monospace`;
+        ctx.textAlign = "center";
+        ctx.fillText(
+          asciiGlitchChar(gp.seed + tick2),
+          gp.rect.x + gp.rect.w / 2,
+          gp.rect.y + gp.rect.h / 2,
+        );
+        ctx.textAlign = "left";
       }
       ctx.globalAlpha = 1;
 
