@@ -720,25 +720,16 @@ export function CrawlerCanvas() {
         }
       }
       };
-      if (coil > 0.35) {
-        // Ekor layer paling bawah, tertutup semua badan dan kaki.
-        drawUltimate();
-        // Menggulung: ekor paling bawah tertutup semua badan dan
-        // kaki, makin ke kepala makin di atas. Gambar per ruas
-        // dari ekor ke kepala, kaki lalu lempengnya.
-        for (let i = SEGMENTS - 1; i >= 2; i--) {
-          drawLegs(false, i);
-          drawPlate(i);
-          drawLegs(true, i);
-        }
-        drawPlate(1);
-      } else {
-        drawLegs(false);
-        [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
-        drawPlate(1);
-        drawLegs(true);
+      // Urutan layer selalu ekor ke kepala: ekor dan kaki belakang
+      // paling bawah, tidak pernah menginjak badan yang lebih dulu,
+      // badan depan dan kaki depan paling atas.
+      drawUltimate();
+      for (let i = SEGMENTS - 1; i >= 2; i--) {
+        drawLegs(false, i);
+        drawPlate(i);
+        drawLegs(true, i);
       }
-      if (coil <= 0.35) drawUltimate();
+      drawPlate(1);
       // Forcipules: cakar bisa di bawah kepala, pangkal gemuk lalu
       // tarsungulum sabit meruncing, membuka menyamping dan menutup
       // menyilang. Warna amber kontras, ujung gelap.
