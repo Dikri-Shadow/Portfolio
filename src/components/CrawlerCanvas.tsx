@@ -685,6 +685,8 @@ export function CrawlerCanvas() {
         ctx.fill();
       }
       if (coil > 0.35) {
+        // Ekor layer paling bawah, tertutup semua badan dan kaki.
+        drawUltimate();
         // Menggulung: ekor paling bawah tertutup semua badan dan
         // kaki, makin ke kepala makin di atas. Gambar per ruas
         // dari ekor ke kepala, kaki lalu lempengnya.
@@ -700,6 +702,7 @@ export function CrawlerCanvas() {
         drawPlate(1);
         drawLegs(true);
       }
+      const drawUltimate = () => {
       // Ultimate legs: tebal beruas berduri, terarah ke belakang
       // terangkat, tidak ikut melangkah. Panjang sekitar seperlima
       // badan, ruas prefemur paling panjang.
@@ -734,6 +737,8 @@ export function CrawlerCanvas() {
           }
         }
       }
+      };
+      if (coil <= 0.35) drawUltimate();
       // Forcipules: cakar bisa di bawah kepala, pangkal gemuk lalu
       // tarsungulum sabit meruncing, membuka menyamping dan menutup
       // menyilang. Warna amber kontras, ujung gelap.
