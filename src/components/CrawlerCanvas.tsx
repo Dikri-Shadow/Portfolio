@@ -327,12 +327,17 @@ export function CrawlerCanvas() {
           while (angleDev > Math.PI) angleDev -= Math.PI * 2;
           while (angleDev < -Math.PI) angleDev += Math.PI * 2;
           if (
-            speed > 12 && !neighborStepping && !feet[k][1 - si].stepping && (
+            speed > 12 && (
+            // Kaki depan bebas antrean kalo sudah salah sisi atau
+            // ketindih badan, biar ga stuck di dekat kepala pas belok.
+            (k <= 3 && (wrongSide || onBody)) ||
+            (!neighborStepping && !feet[k][1 - si].stepping && (
             hipDist > reach ||
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > (k < 6 || (turnSide !== 0 && side === turnSide) ? 0.45 : 0.8) ||
             (dist > (turnSide !== 0 && side !== turnSide ? 1 : k < 6 ? 6 : k > 14 ? 14 : speed > 500 ? 7 : 10) * s && now - foot.landedAt > (speed > 500 ? 20 + k * 2 : 35 + k * 4))
+            ))
             )
           ) {
             foot.stepping = true;
