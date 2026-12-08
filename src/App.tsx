@@ -447,16 +447,22 @@ export default function App() {
           },
         },
       });
-      // Awalnya kosong, garis tergambar bertahap mengikuti scroll.
+      // Tiap slide cuma menggambar lapisan barunya, yang lama tetap utuh.
+      const layerOf = [".mc-ring-c", ".mc-ring-b", ".mc-ring-a", ".mc-dread", null];
       slides.slice(0, 5).forEach((slide, i) => {
-        const strokes = slide.querySelectorAll(".magic-circle circle, .magic-circle polygon, .magic-circle line, .magic-circle path");
+        const strokes = slide.querySelectorAll(".magic-circle circle, .magic-circle polygon, .magic-circle line, .magic-circle path, .magic-circle rect");
         strokes.forEach((el, j) => {
-          hero.fromTo(el,
-            { strokeDasharray: 1800, strokeDashoffset: 1800 },
-            { strokeDashoffset: 0, ease: "none", duration: 0.85 },
-            i + (j / Math.max(strokes.length, 1)) * 0.85);
+          const layer = layerOf[i];
+          const isNew = layer !== null && el.closest(layer) !== null;
+          if (isNew) {
+            hero.fromTo(el,
+              { strokeDasharray: 1800, strokeDashoffset: 1800 },
+              { strokeDashoffset: 0, ease: "none", duration: 0.85 },
+              i + (j / Math.max(strokes.length, 1)) * 0.5);
+          } else {
+            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
+          }
         });
-
       });
       slides.forEach((slide, i) => {
         if (i === 0) return;
