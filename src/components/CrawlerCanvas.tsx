@@ -192,8 +192,8 @@ export function CrawlerCanvas() {
         const seg = chain[k];
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const taper = 1 - k / (SEGMENTS * 1.7);
-        const legLen = 58 * s * taper;
+        const taper = 0.78 + (k / SEGMENTS) * 0.55;
+        const legLen = 52 * s * taper;
         const a = segAngle + side * (Math.PI / 2.45);
         return {
           x: seg.x + Math.cos(a) * legLen * 0.92,
@@ -240,8 +240,8 @@ export function CrawlerCanvas() {
           // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
           // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
           // melangkah walau tetangga lagi melangkah.
-          const taper = 1 - k / (SEGMENTS * 1.7);
-          const reach = 38 * s * taper * 1.72;
+          const taper = 0.78 + (k / SEGMENTS) * 0.55;
+          const reach = 36 * s * taper * 1.72;
           const hipDist = Math.hypot(
             chain[k].x - foot.pos.x,
             chain[k].y - foot.pos.y,
@@ -268,7 +268,8 @@ export function CrawlerCanvas() {
             hipDist > reach ||
             wrongSide ||
             onBody ||
-            (dist > 24 * s && !neighborStepping && now - foot.landedAt > 140)
+            (dist > 24 * s && !neighborStepping && now - foot.landedAt > 140 &&
+              Math.sin(now / Math.max(90, 260 - speed * 0.22) - k * 1.05 + (side > 0 ? Math.PI : 0)) > -0.2)
           ) {
             foot.stepping = true;
             foot.stepStart = now;
@@ -391,8 +392,8 @@ export function CrawlerCanvas() {
         const seg = chain[i];
         const ahead = chain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const taper = 1 - i / (SEGMENTS * 1.7);
-        const bone = 38 * s * taper;
+        const taper = 0.78 + (i / SEGMENTS) * 0.55;
+        const bone = 36 * s * taper;
         [-1, 1].forEach((side, si) => {
           const foot = feet[i][si].pos;
           const dx = foot.x - seg.x;
