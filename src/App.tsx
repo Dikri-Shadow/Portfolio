@@ -590,7 +590,7 @@ export default function App() {
       removeEventListener("wheel", block);
       removeEventListener("touchmove", block);
       removeEventListener("keydown", block);
-    }, 2600);
+    }, 3150);
     return () => clearTimeout(t);
   }, []);
   return (

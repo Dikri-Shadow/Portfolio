@@ -639,7 +639,7 @@ footer .brand { margin-right: 0; }
 .service-card p { margin: 0; line-height: 1.6; color: #d8d8d8; }
 .service-card a { color: var(--red-bright); }
 
-.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .6s ease 2s forwards; }
+.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .5s ease 2.65s forwards; }
 .loader-circle { width: min(62vw, 300px); height: auto; fill: none; stroke: #ff1e26; stroke-width: 3; }
 .loader-circle circle, .loader-circle polygon { stroke-dasharray: 600; stroke-dashoffset: 600; animation: loaderDraw 1.8s ease forwards; }
 .loader-circle polygon { animation-delay: .35s; }
