@@ -327,7 +327,7 @@ export function CrawlerCanvas() {
           while (angleDev > Math.PI) angleDev -= Math.PI * 2;
           while (angleDev < -Math.PI) angleDev += Math.PI * 2;
           if (
-            speed > 12 && (
+            (speed > 12 || dist > 18 * s) && (
             // Kaki depan bebas antrean kalo sudah salah sisi atau
             // ketindih badan, biar ga stuck di dekat kepala pas belok.
             (k <= 3 && (wrongSide || onBody)) ||
