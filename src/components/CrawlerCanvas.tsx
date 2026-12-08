@@ -624,19 +624,27 @@ export function CrawlerCanvas() {
       };
       // Kaki sisi jauh dulu, badan, lalu kaki sisi dekat: yang jauh
       // setengah tertutup badan, yang dekat terlihat semua.
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 10 * s;
+      ctx.shadowOffsetX = 8 * s;
+      ctx.shadowOffsetY = 12 * s;
       drawLegs(false);
       [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
       drawPlate(1);
       drawLegs(true);
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
         const tailAhead = drawChain[SEGMENTS - 3];
         const tailA = Math.atan2(tailSeg.y - tailAhead.y, tailSeg.x - tailAhead.x);
-        ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = 2.4 * s;
         for (const side of [-1, 1] as const) {
           const sway = Math.sin(now / 420 + side) * 0.14;
+          for (const pass of [0, 1]) {
+          ctx.strokeStyle = pass === 0 ? "#111111" : "#f2ead8";
+          ctx.lineWidth = (pass === 0 ? 4.2 : 2.4) * s;
           ctx.beginPath();
           ctx.moveTo(tailSeg.x, tailSeg.y);
           ctx.quadraticCurveTo(
@@ -646,6 +654,7 @@ export function CrawlerCanvas() {
             tailSeg.y + Math.sin(tailA + side * 0.55 + sway) * 78 * s,
           );
           ctx.stroke();
+          }
         }
       }
       // Kepala tengkorak hitam, mata merah, tanduk panjang.
@@ -730,8 +739,9 @@ export function CrawlerCanvas() {
         const sway = Math.sin(now / 240 + side) * 0.16;
         const a1 = angle + side * 0.5 + sway;
         const a2 = angle + side * 0.95 + sway * 1.6;
-        ctx.strokeStyle = "#f4efe6";
-        ctx.lineWidth = 2 * s;
+        for (const pass of [0, 1]) {
+        ctx.strokeStyle = pass === 0 ? "#111111" : "#f4efe6";
+        ctx.lineWidth = (pass === 0 ? 3.8 : 2) * s;
         ctx.beginPath();
         ctx.moveTo(hx + Math.cos(angle) * 10 * s, hy + Math.sin(angle) * 10 * s);
         ctx.quadraticCurveTo(
@@ -741,6 +751,7 @@ export function CrawlerCanvas() {
           hy + Math.sin(a2) * 52 * s,
         );
         ctx.stroke();
+        }
         const eye = {
           x: hx + Math.cos(angle + side * 0.65) * 8 * s,
           y: hy + Math.sin(angle + side * 0.65) * 8 * s,
