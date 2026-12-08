@@ -432,7 +432,8 @@ export default function App() {
     const ctx = gsap.context(() => {
       const slides = gsap.utils.toArray<HTMLElement>(".intro-slide");
       slides.forEach((slide, i) => {
-        if (i > 0) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
+        if (i > 0 && i < 5) gsap.set(slide, { opacity: 0 });
+        else if (i >= 5) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
       });
       const hero = gsap.timeline({
         scrollTrigger: {
@@ -464,7 +465,7 @@ export default function App() {
           .to(slides[i - 1].querySelector(".intro-word"), {
             scale: 1.18, opacity: 0, ease: "none", duration: 1,
           }, i - 1)
-          .to(slide, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
+          .to(slide, i < 5 ? { opacity: 1, ease: "none", duration: 1 } : { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
           .fromTo(slide.querySelector(".intro-word"),
             { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, i - 1);
       });
