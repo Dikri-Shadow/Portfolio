@@ -469,6 +469,15 @@ export default function App() {
         { backgroundColor: "#7a0a10", ease: "none", duration: 0.8 }, 7.4);
       hero.call(() => mantra.classList.add("mantra-active"), undefined, 7.6);
       hero.call(() => mantra.classList.remove("mantra-active"), undefined, 7.59);
+      hero.fromTo(mantra.querySelector(".magic-circle"),
+        { scale: 1 }, { scale: 1.12, ease: "power2.out", duration: 0.25 }, 7.6);
+      hero.to(mantra.querySelector(".magic-circle"),
+        { scale: 1, ease: "power2.inOut", duration: 0.5 }, 7.85);
+      hero.fromTo(mantra.querySelector(".magic-wrap"),
+        { boxShadow: "inset 0 0 0px rgba(255,60,60,0)" },
+        { boxShadow: "inset 0 0 180px rgba(255,60,60,0.95)", ease: "power2.out", duration: 0.25 }, 7.6);
+      hero.to(mantra.querySelector(".magic-wrap"),
+        { boxShadow: "inset 0 0 90px rgba(255,60,60,0.45)", ease: "power2.inOut", duration: 0.6 }, 7.85);
       hero.to(".centipede-canvas", { opacity: 1, ease: "none", duration: 0.8 }, 7.6);
       // Sesudah mantra aktif, slide berikutnya masuk.
       slides.forEach((slide, i) => {
