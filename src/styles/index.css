@@ -592,131 +592,36 @@ footer .brand { margin-right: 0; }
   .intro-1 h1 { font-size: clamp(3.2rem, 16.5vw, 6rem); white-space: nowrap; }
   .intro-4 .actions .button { padding: 10px 12px; font-size: 0.95rem; }
 }
-.manhwa-char { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mc-body { animation: mcFloat 3.2s ease-in-out infinite; transform-origin: 400px 600px; }
-.mc-eye { animation: mcGlow 1.6s ease-in-out infinite; }
-.mc-scarf { animation: mcSway 2.4s ease-in-out infinite; transform-origin: 470px 520px; }
-.mc-speed { animation: mcSpeed 0.9s linear infinite; }
-.mc-moon { animation: mcMoon 6s ease-in-out infinite; }
-@keyframes mcFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
-@keyframes mcGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
-@keyframes mcSway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
-@keyframes mcSpeed { from { transform: translateX(0); opacity: 0.55; } to { transform: translateX(180px); opacity: 0; } }
-@keyframes mcMoon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+/* ---------- lingkaran mantra ---------- */
+.magic-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #141414 0%, #0a0a0a 70%); }
+.stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
+.magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); will-change: transform, opacity; }
+.mc-ring-a, .mc-ring-b, .mc-ring-c { transform-origin: 300px 300px; will-change: transform; }
+.mc-ring-a { animation: mcSpin 120s linear 2.6s infinite; }
+.mc-ring-b { animation: mcSpinRev 90s linear 2.2s infinite; }
+.mc-ring-c { animation: mcSpin 60s linear 1.8s infinite; }
+.stage-5 .mc-ring-a { animation-duration: 30s; animation-delay: .4s; }
+.stage-5 .mc-ring-b { animation-duration: 22s; animation-delay: .4s; }
+.stage-5 .mc-ring-c { animation-duration: 14s; animation-delay: .4s; }
+.stage-5 .magic-circle { filter: drop-shadow(0 0 34px rgba(255,30,38,.85)); animation: mcPulse 1.6s ease-in-out infinite; }
+.stage-5 .mc-core { animation: mcGlow 1.6s ease-in-out infinite; }
+.stage-5 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
+.stage-1 .mc-ring-a, .stage-1 .mc-ring-b, .stage-1 .mc-dread { opacity: 0; }
+.stage-2 .mc-ring-a, .stage-2 .mc-dread { opacity: 0; }
+.stage-3 .mc-ring-a text { opacity: 0; }
+.intro-1 { background: #0a0a0a; }
+.intro-slide { will-change: clip-path, opacity; transform: translateZ(0); }
+.centipede-canvas { z-index: 5; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.manhwa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: mcKenBurns 7s ease-in-out infinite alternate; }
-@keyframes mcKenBurns { from { transform: scale(1.02) translateY(0); } to { transform: scale(1.14) translateY(-2.5%); } }
-.magic-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #2a0507 0%, #0a0a0a 68%); }
-.magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); filter: drop-shadow(0 0 18px rgba(255,30,38,.55)); }
-.mc-ring-a { transform-origin: 300px 300px; animation: mcSpin 46s linear infinite; }
-.mc-ring-b { transform-origin: 300px 300px; animation: mcSpinRev 32s linear infinite; }
-.mc-ring-c { transform-origin: 300px 300px; animation: mcSpin 18s linear infinite; }
-.mc-core { animation: mcGlow 1.8s ease-in-out infinite; }
 @keyframes mcSpin { to { transform: rotate(360deg); } }
 @keyframes mcSpinRev { to { transform: rotate(-360deg); } }
-.magic-circle { animation: mcEnter 1.6s cubic-bezier(.16,1,.3,1) both; }
-@keyframes mcEnter { from { transform: scale(.55) rotate(-50deg); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
-.mc-ring-a circle { stroke-dasharray: 1800; animation: mcDraw 2.2s ease-out both; }
-.mc-ring-b polygon { stroke-dasharray: 1400; animation: mcDraw 2s .35s ease-out both; }
-.mc-ring-c circle { animation: mcDraw 1.6s .7s ease-out both; }
-@keyframes mcDraw { from { stroke-dashoffset: 1800; } to { stroke-dashoffset: 0; } }
-.mc-ring-a text { animation: mcRuneIn .5s ease-out both; }
-@keyframes mcRuneIn { from { opacity: 0; } to { opacity: 1; } }
-.magic-wrap::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255,30,38,.5), transparent 55%); animation: mcFlash 1.4s ease-out both; pointer-events: none; }
-@keyframes mcFlash { from { opacity: 1; } to { opacity: 0; } }
-.stage-1 .mc-ring-a, .stage-1 .mc-ring-b { opacity: 0; }
-.stage-1 .magic-circle { width: min(38vw, 30svh); height: min(38vw, 30svh); }
-.stage-2 .mc-ring-a { opacity: 0; }
-.stage-2 .magic-circle { width: min(58vw, 46svh); height: min(58vw, 46svh); }
-.stage-3 .mc-ring-a text { opacity: 0; }
-.stage-3 .magic-circle { width: min(76vw, 60svh); height: min(76vw, 60svh); }
-.stage-4 .magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); }
-.stage-5 .magic-circle { width: min(118vw, 92svh); height: min(118vw, 92svh); filter: drop-shadow(0 0 42px rgba(255,30,38,.95)); animation: mcEnter 1.2s cubic-bezier(.16,1,.3,1) both, mcPulse 1.6s 1.2s ease-in-out infinite; }
-.stage-5 .mc-ring-a { animation-duration: 14s; }
-.stage-5 .mc-ring-b { animation-duration: 9s; }
-.stage-5 .mc-ring-c { animation-duration: 5s; }
-.stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
-@keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
-.magic-wrap { background: radial-gradient(circle at 50% 45%, #1c0a0b 0%, #0d0d0d 70%); }
-.mc-ring-a circle, .mc-ring-b polygon, .mc-ring-b circle, .mc-ring-c circle { stroke-linecap: round; }
-.stage-1 .mc-ring-c circle { animation-duration: 2.6s; }
-.stage-2 .mc-ring-b polygon { animation-duration: 2.8s; }
-.stage-3 .mc-ring-a circle { animation-duration: 3s; }
-.stage-4 .mc-ring-a text { animation-duration: .8s; }
-/* satu dasar yang sama, tiap tahap menambah lapisan di atasnya */
-.stage-1 .magic-circle, .stage-2 .magic-circle, .stage-3 .magic-circle, .stage-4 .magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); }
-.stage-1 .mc-ring-b, .stage-1 .mc-ring-a { opacity: 0; }
-.stage-2 .mc-ring-a { opacity: 0; }
-.stage-3 .mc-ring-a text { opacity: 0; }
-/* tiap slide: beberapa frame upgrade berurutan */
-.mc-ring-c circle:nth-child(1) { animation: mcDraw 1.1s .1s ease-out both; }
-.mc-ring-c circle:nth-child(2) { animation: mcDraw 1.1s .8s ease-out both; }
-.mc-core { animation: mcGlow 1.8s ease-in-out infinite, mcFramePop .6s 1.5s ease-out both; }
-.mc-ring-b polygon:nth-of-type(1) { animation: mcDraw 1.2s .2s ease-out both; }
-.mc-ring-b polygon:nth-of-type(2) { animation: mcDraw 1.2s 1s ease-out both; }
-.mc-ring-b circle { animation: mcFramePop .45s ease-out both; }
-.mc-ring-b circle:nth-of-type(3) { animation-delay: 1.7s; }
-.mc-ring-b circle:nth-of-type(4) { animation-delay: 1.85s; }
-.mc-ring-b circle:nth-of-type(5) { animation-delay: 2s; }
-.mc-ring-b circle:nth-of-type(6) { animation-delay: 2.15s; }
-.mc-ring-a circle:nth-child(1) { animation: mcDraw 1.6s .2s ease-out both; }
-.mc-ring-a circle:nth-child(2) { animation: mcDraw 1.6s 1.1s ease-out both; }
-@keyframes mcFramePop { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } to { transform: scale(1); opacity: 1; } }
-.magic-circle { animation: mcEnter 1.2s cubic-bezier(.16,1,.3,1) both, mcFrameStep 3.2s steps(1) both; }
-@keyframes mcFrameStep { 0% { filter: drop-shadow(0 0 6px rgba(255,30,38,.3)); } 33% { filter: drop-shadow(0 0 14px rgba(255,30,38,.55)); } 66% { filter: drop-shadow(0 0 24px rgba(255,30,38,.8)); } 100% { filter: drop-shadow(0 0 18px rgba(255,30,38,.55)); } }
-.magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); }
-.stage-1 .mc-dread, .stage-2 .mc-dread { opacity: 0; }
-.stage-3 .mc-dread { opacity: .45; }
-.mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
-.stage-5 .magic-circle { width: min(132vw, 104svh); height: min(132vw, 104svh); }
-.mc-ring-a { animation-duration: 120s; }
-.mc-ring-b { animation-duration: 90s; }
-.mc-ring-c { animation-duration: 60s; }
-.magic-circle { animation: mcEnter 1.8s ease-out both; }
-.mc-eye-ring, .mc-core { animation-duration: 4s; }
-.stage-5 .mc-ring-a { animation-duration: 30s; }
-.stage-5 .mc-ring-b { animation-duration: 22s; }
-.stage-5 .mc-ring-c { animation-duration: 14s; }
-.stage-1 .magic-circle { transform: rotate(-7deg) translate(-14px, 10px); }
-.stage-1 .mc-ring-c { transform: translate(16px, -12px) rotate(9deg); }
-.stage-2 .magic-circle { transform: rotate(4deg) translate(10px, -8px); }
-.stage-2 .mc-ring-b { transform: translate(-12px, 8px) rotate(-6deg); }
-.stage-3 .magic-circle { transform: rotate(-2deg); }
-.stage-1 .mc-ring-c circle, .stage-2 .mc-ring-b polygon { stroke-dasharray: 90 26 240 40; }
-.mc-ring-a { animation-delay: 2.6s; }
-.mc-ring-b { animation-delay: 2.2s; }
-.mc-ring-c { animation-delay: 1.8s; }
-.stage-5 .mc-ring-a, .stage-5 .mc-ring-b, .stage-5 .mc-ring-c { animation-delay: .4s; }
-.stage-1 .mc-ring-c circle, .stage-2 .mc-ring-b polygon { stroke-dasharray: 420 30; }
-.mc-ring-a, .mc-ring-b, .mc-ring-c { will-change: transform; }
-.magic-circle { will-change: transform, opacity; }
+@keyframes mcGlow { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @media (max-width: 720px) {
-  .magic-circle { width: 96vw; height: 96vw; filter: none; }
-  .stage-5 .magic-circle { width: 112vw; height: 112vw; filter: drop-shadow(0 0 16px rgba(255,30,38,.7)); }
+  .magic-circle { width: 96vw; height: 96vw; }
+  .stage-5 .magic-circle { filter: drop-shadow(0 0 16px rgba(255,30,38,.7)); }
   .mc-dread line:nth-child(even) { display: none; }
   .mc-eye-ring { display: none; }
   .stage-5 .mc-eye-ring { display: block; }
-  .magic-wrap::after { display: none; }
+  .scanlines { display: none; }
 }
-.intro-slide { will-change: clip-path; transform: translateZ(0); }
-.hero-stage { transform: translateZ(0); }
-.stage-1 .magic-circle, .stage-2 .magic-circle, .stage-3 .magic-circle, .stage-4 .magic-circle { transform: none; }
-.stage-1 .mc-ring-c, .stage-2 .mc-ring-b { transform: none; }
-.stage-5 .magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); }
-@media (max-width: 720px) { .stage-5 .magic-circle { width: 96vw; height: 96vw; } }
-/* kumulatif: yang sudah muncul tidak menghilang */
-.stage-3 .mc-dread { opacity: .7; }
-.stage-4 .mc-dread, .stage-5 .mc-dread { opacity: 1; }
-.stage-4 .mc-ring-a text, .stage-5 .mc-ring-a text { opacity: 1; }
-.stage-3 .mc-dread, .stage-4 .mc-dread, .stage-5 .mc-dread { opacity: 1; }
-.mc-ring-a text { opacity: 1; animation: none; }
-.centipede-canvas { z-index: 120; }
-.centipede-canvas { z-index: 5; }
-@media (max-width: 720px) { .scanlines { display: none; } }
-.intro-1 { background: #0a0a0a; }
-.magic-wrap { background: radial-gradient(circle at 50% 45%, #141414 0%, #0a0a0a 70%); }
-.stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
-.magic-wrap::after { display: none; }
-.mc-core, .mc-eye-ring { animation: none; }
-.stage-5 .mc-core { animation: mcGlow 1.6s ease-in-out infinite; }
-.stage-5 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
