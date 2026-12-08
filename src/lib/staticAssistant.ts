@@ -19,8 +19,8 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
       source: "fallback",
     };
 
-  if (/^(halo|hai|hei|hello|hi|pagi|siang|malam)\b/.test(q))
-    return { text: "Halo, aku Centipede, AI penjaga portofolio ini. Aku bisa menjelaskan proyek, layanan, kemampuan, dan pengalaman Dikriana, lalu mengantarmu ke bagian yang relevan. Mau mulai dari mana?", source: "fallback" };
+  if (/^(halo|hai|hei|hey|hello|hi|pagi|siang|malam|lagi apa|apa kabar)\b/.test(q))
+    return { text: "hey, aku centipede. lagi jaga portofolio ini aja. mau ngobrol apa, proyek, layanan, harga, atau yang lain?", source: "fallback" };
   if (/centipede|kelabang|mantra|lingkaran/.test(q))
     return { text: "Aku Centipede, AI di portofolio ini, dinamai dari kelabang scolopendra yang berjalan di halaman ini. Lingkaran mantra di pembuka digambar mengikuti scroll sampai aktif, lalu kelabangnya muncul. Kelabangnya sendiri dibuat prosedural: 21 pasang kaki, sendi berlimit, dan huruf yang diinjak berubah ASCII.", source: "fallback", relatedSection: "projects" };
   if (/harga|biaya|tarif|berapa/.test(q))
@@ -91,7 +91,7 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
       relatedSection: "capabilities",
     };
   return {
-    text: "Itu belum ada di data portofolio ini, jadi aku tidak mau mengarang. Coba tanya soal proyek, layanan, harga, pengalaman, kemampuan, pendidikan, atau internship.",
+    text: "yang itu aku ga tau, ga mau ngarang. tanya yang lain aja, proyek, layanan, harga, pengalaman, bebas.",
     source: "fallback",
   };
 }
