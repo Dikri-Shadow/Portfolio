@@ -684,24 +684,6 @@ export function CrawlerCanvas() {
         ctx.ellipse(drawChain[i].x + 8 * s, drawChain[i].y + 12 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (coil > 0.35) {
-        // Ekor layer paling bawah, tertutup semua badan dan kaki.
-        drawUltimate();
-        // Menggulung: ekor paling bawah tertutup semua badan dan
-        // kaki, makin ke kepala makin di atas. Gambar per ruas
-        // dari ekor ke kepala, kaki lalu lempengnya.
-        for (let i = SEGMENTS - 1; i >= 2; i--) {
-          drawLegs(false, i);
-          drawPlate(i);
-          drawLegs(true, i);
-        }
-        drawPlate(1);
-      } else {
-        drawLegs(false);
-        [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
-        drawPlate(1);
-        drawLegs(true);
-      }
       const drawUltimate = () => {
       // Ultimate legs: tebal beruas berduri, terarah ke belakang
       // terangkat, tidak ikut melangkah. Panjang sekitar seperlima
@@ -738,6 +720,24 @@ export function CrawlerCanvas() {
         }
       }
       };
+      if (coil > 0.35) {
+        // Ekor layer paling bawah, tertutup semua badan dan kaki.
+        drawUltimate();
+        // Menggulung: ekor paling bawah tertutup semua badan dan
+        // kaki, makin ke kepala makin di atas. Gambar per ruas
+        // dari ekor ke kepala, kaki lalu lempengnya.
+        for (let i = SEGMENTS - 1; i >= 2; i--) {
+          drawLegs(false, i);
+          drawPlate(i);
+          drawLegs(true, i);
+        }
+        drawPlate(1);
+      } else {
+        drawLegs(false);
+        [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
+        drawPlate(1);
+        drawLegs(true);
+      }
       if (coil <= 0.35) drawUltimate();
       // Forcipules: cakar bisa di bawah kepala, pangkal gemuk lalu
       // tarsungulum sabit meruncing, membuka menyamping dan menutup
