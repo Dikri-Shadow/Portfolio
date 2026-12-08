@@ -529,7 +529,7 @@ export function CrawlerCanvas() {
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
           const hip = { x: seg.x + Math.cos(poleA) * 11 * s, y: seg.y + Math.sin(poleA) * 11 * s };
-          const bend = 14 * s + (footState.stepping ? 3 : 0) * s;
+          const bend = (turnSide !== 0 && side !== turnSide ? 4 : 14) * s + (footState.stepping ? 3 : 0) * s;
           const ctrl = {
             x: (hip.x + foot.x) / 2 + Math.cos(poleA) * bend,
             y: (hip.y + foot.y) / 2 + Math.sin(poleA) * bend,
