@@ -269,7 +269,7 @@ export function CrawlerCanvas() {
           const foot = feet[k][si];
           const ideal = legIdeal(k, side);
           if (foot.stepping) {
-            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 60 : speed > 280 ? 85 : 120));
+            const t = Math.min(1, (now - foot.stepStart) / (speed > 280 ? 45 : 70));
             const ease = t * t * (3 - 2 * t);
             foot.pos = {
               x: foot.from.x + (foot.to.x - foot.from.x) * ease,
@@ -346,7 +346,7 @@ export function CrawlerCanvas() {
             // Pijakan baru: geser kecil searah badan kalau titik ideal
             // ketabrak badan/kaki lain, tetap di sisi yang benar dan
             // dalam jangkauan tulang.
-            const lead = footLeadOffset(headVel, 30 * s);
+            const lead = footLeadOffset(headVel, 46 * s);
             const base = {
               x: ideal.x + lead.x,
               y: ideal.y + lead.y,
