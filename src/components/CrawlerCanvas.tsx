@@ -424,8 +424,15 @@ export function CrawlerCanvas() {
           ) { stepped = true; break; }
         }
         if (!stepped) continue;
-        // Titik glitch hanya dari kaki, bukan badan.
+        // Pemicu dari kaki dan ruas badan yang melewati huruf.
         for (let k = 0; k < SEGMENTS; k++) {
+          const seg = chain[k];
+          if (
+            seg.x > w.x - 16 && seg.x < w.x + w.w + 16 &&
+            seg.y > w.y - 14 && seg.y < w.y + w.h + 14
+          ) {
+            glitchPoints.push({ x: seg.x, y: seg.y, seed: i * 131 + k * 17, rect: w });
+          }
           if (k < 2) continue;
           [-1, 1].forEach((side, si) => {
             const foot = feet[k][si].pos;
