@@ -460,8 +460,7 @@ export default function App() {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
           }
         });
-        const runes = slide.querySelectorAll(".magic-circle text, .mc-dread");
-        hero.fromTo(runes, { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5 }, i + 0.45);
+
       });
       slides.forEach((slide, i) => {
         if (i === 0) return;

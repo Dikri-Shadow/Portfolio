@@ -708,3 +708,5 @@ footer .brand { margin-right: 0; }
 .stage-3 .mc-dread { opacity: .7; }
 .stage-4 .mc-dread, .stage-5 .mc-dread { opacity: 1; }
 .stage-4 .mc-ring-a text, .stage-5 .mc-ring-a text { opacity: 1; }
+.stage-3 .mc-dread, .stage-4 .mc-dread, .stage-5 .mc-dread { opacity: 1; }
+.mc-ring-a text { opacity: 1; animation: none; }
