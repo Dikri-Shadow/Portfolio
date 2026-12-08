@@ -17,7 +17,7 @@ import {
  * di dekat badan ikut bergetar jadi karakter ASCII, tanpa kotak penutup.
  */
 
-type WordRect = { x: number; y: number; w: number; h: number };
+type WordRect = { x: number; y: number; w: number; h: number; bg: string };
 
 const SEGMENTS = 22;
 
@@ -44,7 +44,7 @@ export function CrawlerCanvas() {
     // Mulai di luar layar kiri bawah, lalu lari masuk mendekat.
     let chain: Vec[] = Array.from({ length: SEGMENTS }, (_, i) => ({
       x: -80 - i * spacing(),
-      y: height * 0.78,
+      y: window.scrollY + height * 0.78,
     }));
     angle = -0.35;
 
@@ -63,12 +63,21 @@ export function CrawlerCanvas() {
         )
         .map((el) => {
           const r = el.getBoundingClientRect();
-          return { x: r.left, y: r.top, w: r.width, h: r.height };
+          let bg = "rgba(0, 0, 0, 0)";
+          let node: HTMLElement | null = el;
+          while (node && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+            bg = getComputedStyle(node).backgroundColor;
+            node = node.parentElement;
+          }
+          return {
+            x: r.left, y: r.top + window.scrollY, w: r.width, h: r.height,
+            bg: bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#0a0a0a" : bg,
+          };
         })
         .filter(
           (w) =>
             w.w > 8 && w.h > 8 && w.h < 220 &&
-            w.y > -80 && w.y < height + 80 && w.x > -80 && w.x < width + 80,
+            w.y > window.scrollY - 400 && w.y < window.scrollY + height + 400 && w.x > -80 && w.x < width + 80,
         );
     };
 
@@ -89,7 +98,7 @@ export function CrawlerCanvas() {
     };
 
     const onPointer = (e: PointerEvent) => {
-      pointer.pos = { x: e.clientX, y: e.clientY };
+      pointer.pos = { x: e.clientX, y: e.clientY + window.scrollY };
       pointer.until = performance.now() + 2600;
     };
     let scrollDir = 1;
@@ -117,12 +126,12 @@ export function CrawlerCanvas() {
         // Lagi scroll: lari ke arah scroll, muncul mendekati garis baca.
         target = {
           x: width / 2 + Math.sin(now / 900) * width * 0.18,
-          y: height * (scrollDir > 0 ? 0.62 : 0.3),
+          y: window.scrollY + height * (scrollDir > 0 ? 0.62 : 0.3),
         };
       } else {
         target = {
           x: width / 2 + Math.sin(now / 3200) * width * 0.24,
-          y: height * 0.46 + Math.sin(now / 2100) * 56,
+          y: window.scrollY + height * 0.46 + Math.sin(now / 2100) * 56,
         };
       }
       const dx = target.x - head.x;
@@ -142,12 +151,17 @@ export function CrawlerCanvas() {
       };
       chain = followChain(chain, nextHead, spacing());
 
+      if (Math.floor(now / 120) !== Math.floor((now - dt * 1000) / 120)) cacheWords();
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      // Koordinat dokumen: scroll cepat ninggalin kelabang di halaman
+      // yang dia tinggali, lalu dia lari ngejar ke bawah.
+      ctx.translate(0, -window.scrollY);
 
+      const glitchPoints: { x: number; y: number; seed: number; rect: (typeof words)[number] }[] = [];
       // Teks yang diinjak segmen mana pun pecah jadi ASCII merah saja.
       ctx.font = `700 ${Math.round(14 * s)}px ui-monospace, Menlo, Consolas, monospace`;
       ctx.textBaseline = "middle";
-      const tick = Math.floor(now / 80);
       for (let i = 0; i < words.length; i++) {
         const w = words[i];
         let stepped = false;
@@ -159,13 +173,17 @@ export function CrawlerCanvas() {
           ) { stepped = true; break; }
         }
         if (!stepped) continue;
-        // ASCII hanya di titik kaki yang lagi menginjak teks ini.
-        // Begitu kaki lewat, canvas digambar ulang dan teks balik normal.
-        ctx.globalAlpha = 0.95;
-        ctx.fillStyle = "#e01e26";
+        // Titik glitch dari kaki DAN badan yang menginjak teks ini.
         const gaitNow = Math.min(1, speed / 90);
-        for (let k = 2; k < SEGMENTS; k++) {
+        for (let k = 0; k < SEGMENTS; k++) {
           const seg = chain[k];
+          if (
+            seg.x > w.x - 14 && seg.x < w.x + w.w + 14 &&
+            seg.y > w.y - 12 && seg.y < w.y + w.h + 12
+          ) {
+            glitchPoints.push({ x: seg.x, y: seg.y, seed: i * 131 + k * 17, rect: w });
+          }
+          if (k < 2) continue;
           const ahead = chain[k - 1];
           const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
           const taper = 1 - k / (SEGMENTS * 1.6);
@@ -178,17 +196,44 @@ export function CrawlerCanvas() {
               y: seg.y + Math.sin(a + side * 0.5) * legLen,
             };
             if (
-              foot.x < w.x - 6 || foot.x > w.x + w.w + 6 ||
-              foot.y < w.y - 6 || foot.y > w.y + w.h + 6
-            ) continue;
-            for (let c = 0; c < 7; c++) {
-              const seed = i * 131 + k * 17 + c * 7 + tick + (side > 0 ? 500 : 0);
-              const ox = ((seed * 37) % 45) - 22;
-              const oy = ((seed * 53) % 31) - 15;
-              ctx.fillText(asciiGlitchChar(seed), foot.x + ox * s, foot.y + oy * s);
+              foot.x > w.x - 10 && foot.x < w.x + w.w + 10 &&
+              foot.y > w.y - 10 && foot.y < w.y + w.h + 10
+            ) {
+              glitchPoints.push({ x: foot.x, y: foot.y, seed: i * 131 + k * 17 + (side > 0 ? 500 : 0), rect: w });
             }
           }
         }
+      }
+      ctx.globalAlpha = 1;
+
+      // Huruf yang diinjak beneran berubah: area injakan ditutup warna
+      // latar teksnya, lalu diisi ASCII merah. Lewat, balik normal.
+      ctx.font = `800 ${Math.round(15 * s)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "middle";
+      const tick2 = Math.floor(now / 70);
+      const seen = new Set<string>();
+      for (const gp of glitchPoints) {
+        const key = `${Math.round(gp.x / 20)}:${Math.round(gp.y / 20)}:${gp.rect.x}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const radius = 28 * s;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gp.rect.x - 2, gp.rect.y - 2, gp.rect.w + 4, gp.rect.h + 4);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.arc(gp.x, gp.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = gp.rect.bg;
+        ctx.fill();
+        ctx.fillStyle = "#ff1e26";
+        for (let gy = -radius; gy <= radius; gy += 14 * s) {
+          for (let gx = -radius; gx <= radius; gx += 11 * s) {
+            if (gx * gx + gy * gy > radius * radius) continue;
+            const seed = gp.seed + Math.round(gx) * 3 + Math.round(gy) * 7 + tick2;
+            ctx.fillText(asciiGlitchChar(seed), gp.x + gx, gp.y + gy);
+          }
+        }
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
 
@@ -322,6 +367,7 @@ export function CrawlerCanvas() {
         ctx.arc(eye.x, eye.y, 3 * s, 0, Math.PI * 2);
         ctx.fill();
       }
+
     };
 
     resize();
