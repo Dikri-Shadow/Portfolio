@@ -416,7 +416,7 @@ export function CrawlerCanvas() {
       }
       ctx.globalAlpha = 1;
 
-      const undAmp = Math.min(4.5, speed / 160) * s;
+      const undAmp = Math.min(2.5, speed / 220) * s;
       const undFreq = now / Math.max(120, 340 - speed * 0.28);
       const drawChain = chain.map((pt, i) => {
         if (i === 0) return pt;
@@ -427,7 +427,7 @@ export function CrawlerCanvas() {
         let lift = 0;
         for (const w of words) {
           if (pt.x > w.x && pt.x < w.x + w.w && pt.y > w.y && pt.y < w.y + w.h) {
-            lift = Math.min(6, w.h * 0.15) * s;
+            lift = 0;
             break;
           }
         }
