@@ -455,7 +455,8 @@ export function CrawlerCanvas() {
       }
       ctx.globalAlpha = 1;
 
-      const undAmp = Math.min(2.5, speed / 220) * s;
+      // Undulasi membesar ikut kecepatan, kayak aslinya.
+      const undAmp = (speed < 60 ? 0.6 : Math.min(4.2, 0.8 + speed / 130)) * s;
       const undFreq = now / Math.max(120, 340 - speed * 0.28);
       const drawChain = chain.map((pt, i) => {
         if (i === 0) return pt;
@@ -495,14 +496,18 @@ export function CrawlerCanvas() {
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
         const taper = 1 - (i / SEGMENTS) * 0.58;
-        const r = 14 * s * taper * (i % 2 === 0 ? 1.15 : 0.9);
+        const r = 14 * s * taper;
+        // Heterotergy asli: tergite panjang di ruas tertentu,
+        // anomali ruas 7 dan 8 sama-sama panjang.
+        const longTergite = [1, 3, 5, 7, 8, 10, 12, 14, 16, 18, 20].includes(i);
+        const plateLen = longTergite ? 1.02 : 0.72;
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(segAngle);
         // Lempeng ruas.
         // Lempeng tergit persegi membulat, krem outline hitam.
         ctx.beginPath();
-        ctx.roundRect(-r * 0.85, -r * 0.97, r * 1.7, r * 1.94, r * 0.45);
+        ctx.roundRect(-r * plateLen, -r * 0.97, r * plateLen * 2, r * 1.94, r * 0.45);
         const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
         armorGrad.addColorStop(0, "#8f8468");
         armorGrad.addColorStop(0.22, "#ffffff");
