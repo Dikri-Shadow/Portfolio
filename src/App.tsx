@@ -440,7 +440,7 @@ export default function App() {
           trigger: ".hero-driver",
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.5,
+          scrub: 0.15,
           onUpdate: (self) => {
             const next = self.progress > 0.78;
             setIntroDone((prev) => (prev === next ? prev : next));

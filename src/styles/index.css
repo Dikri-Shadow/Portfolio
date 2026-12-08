@@ -712,3 +712,4 @@ footer .brand { margin-right: 0; }
 .mc-ring-a text { opacity: 1; animation: none; }
 .centipede-canvas { z-index: 120; }
 .centipede-canvas { z-index: 5; }
+@media (max-width: 720px) { .scanlines { display: none; } }
