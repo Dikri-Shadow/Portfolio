@@ -98,6 +98,19 @@ export function CrawlerCanvas() {
           }
         });
       });
+      document.querySelectorAll<HTMLElement>("img").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 40 || r.height < 40) return;
+        const y = r.top + window.scrollY;
+        if (y < window.scrollY - 200 || y > window.scrollY + height + 200) return;
+        // Gambar dipecah ubin 26px, teks di dalamnya ikut kena
+        // glitch pas dilewati badan/kaki.
+        for (let ty = 0; ty < r.height; ty += 26) {
+          for (let tx = 0; tx < r.width; tx += 26) {
+            rects.push({ x: r.left + tx, y: y + ty, w: 26, h: 26, bg: "rgba(10,10,10,0.55)" });
+          }
+        }
+      });
       words = rects;
     };
 
