@@ -371,8 +371,8 @@ export function CrawlerCanvas() {
           [-1, 1].forEach((side, si) => {
             const foot = feet[k][si].pos;
             if (
-              foot.x > w.x && foot.x < w.x + w.w &&
-              foot.y > w.y && foot.y < w.y + w.h
+              foot.x > w.x - 36 && foot.x < w.x + w.w + 36 &&
+              foot.y > w.y - 28 && foot.y < w.y + w.h + 28
             ) {
               glitchPoints.push({ x: foot.x, y: foot.y, seed: i * 131 + k * 17 + (side > 0 ? 500 : 0), rect: w });
             }
