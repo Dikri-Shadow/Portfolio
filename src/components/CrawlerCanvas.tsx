@@ -502,8 +502,8 @@ export function CrawlerCanvas() {
       // jadi bagian depan selalu menutup bagian belakang yang dilewati.
       const drawOrder = Array.from({ length: SEGMENTS - 2 }, (_, n) => n + 2)
         .sort((a, b) => Math.max(feet[a][0].pos.y, feet[a][1].pos.y) - Math.max(feet[b][0].pos.y, feet[b][1].pos.y));
+      for (const i of drawOrder) drawPlate(i);
       for (const i of drawOrder) {
-        drawPlate(i);
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
