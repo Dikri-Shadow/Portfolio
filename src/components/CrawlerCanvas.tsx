@@ -348,15 +348,8 @@ export function CrawlerCanvas() {
           ) { stepped = true; break; }
         }
         if (!stepped) continue;
-        // Titik glitch dari kaki DAN badan yang menginjak teks ini.
+        // Titik glitch hanya dari kaki, bukan badan.
         for (let k = 0; k < SEGMENTS; k++) {
-          const seg = chain[k];
-          if (
-            seg.x > w.x - 14 && seg.x < w.x + w.w + 14 &&
-            seg.y > w.y - 12 && seg.y < w.y + w.h + 12
-          ) {
-            glitchPoints.push({ x: seg.x, y: seg.y, seed: i * 131 + k * 17, rect: w });
-          }
           if (k < 2) continue;
           [-1, 1].forEach((side, si) => {
             const foot = feet[k][si].pos;
@@ -381,7 +374,7 @@ export function CrawlerCanvas() {
         const key = `${Math.round(gp.x / 20)}:${Math.round(gp.y / 20)}:${gp.rect.x}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        const radius = 28 * s;
+        const radius = 19 * s;
         ctx.save();
         ctx.beginPath();
         ctx.rect(gp.rect.x - 2, gp.rect.y - 2, gp.rect.w + 4, gp.rect.h + 4);
