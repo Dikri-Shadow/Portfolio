@@ -700,3 +700,5 @@ footer .brand { margin-right: 0; }
 }
 .intro-slide { will-change: clip-path; transform: translateZ(0); }
 .hero-stage { transform: translateZ(0); }
+.stage-1 .magic-circle, .stage-2 .magic-circle, .stage-3 .magic-circle, .stage-4 .magic-circle { transform: none; }
+.stage-1 .mc-ring-c, .stage-2 .mc-ring-b { transform: none; }
