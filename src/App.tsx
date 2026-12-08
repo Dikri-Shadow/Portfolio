@@ -572,7 +572,18 @@ export default function App() {
 
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 2600);
+    document.body.style.overflow = "hidden";
+    const block = (e: Event) => e.preventDefault();
+    addEventListener("wheel", block, { passive: false });
+    addEventListener("touchmove", block, { passive: false });
+    addEventListener("keydown", block);
+    const t = setTimeout(() => {
+      setLoading(false);
+      document.body.style.overflow = "";
+      removeEventListener("wheel", block);
+      removeEventListener("touchmove", block);
+      removeEventListener("keydown", block);
+    }, 2600);
     return () => clearTimeout(t);
   }, []);
   return (
