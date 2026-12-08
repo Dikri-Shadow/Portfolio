@@ -424,9 +424,17 @@ export function CrawlerCanvas() {
         const ahead = chain[i - 1];
         const a = Math.atan2(pt.y - ahead.y, pt.x - ahead.x);
         const off = Math.sin(undFreq - i * 0.46 + 2.5) * undAmp * (i / SEGMENTS);
+        // Blok teks kayak tangga: badan naik pas melewati teks.
+        let lift = 0;
+        for (const w of words) {
+          if (pt.x > w.x && pt.x < w.x + w.w && pt.y > w.y && pt.y < w.y + w.h) {
+            lift = Math.min(14, w.h * 0.35) * s;
+            break;
+          }
+        }
         return {
           x: pt.x + Math.cos(a + Math.PI / 2) * off,
-          y: pt.y + Math.sin(a + Math.PI / 2) * off,
+          y: pt.y + Math.sin(a + Math.PI / 2) * off - lift,
         };
       });
 
