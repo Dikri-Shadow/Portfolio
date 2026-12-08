@@ -468,6 +468,7 @@ export default function App() {
           .to(slides[i - 1].querySelector(".intro-word"), {
             scale: 1.18, opacity: 0, ease: "none", duration: 1,
           }, i - 1)
+          .to(slides[i - 1], { opacity: i - 1 < 5 ? 0 : 1, ease: "none", duration: 0.6 }, i - 1)
           .to(slide, i < 5 ? { opacity: 1, ease: "none", duration: 1 } : { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
           .fromTo(slide.querySelector(".intro-word"),
             { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, i - 1);
