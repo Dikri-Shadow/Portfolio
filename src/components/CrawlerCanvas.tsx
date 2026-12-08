@@ -186,7 +186,7 @@ export function CrawlerCanvas() {
       const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
       // Pindah bagian jauh: menghilang lalu muncul dari kepala
       // di tepi layar, kayak manjat masuk.
-      if (dist > height * 1.6) {
+      if (dist > height * 0.9) {
         const edgeX = Math.random() < 0.5 ? -60 : width + 60;
         const edgeY = window.scrollY + height * (0.3 + Math.random() * 0.4);
         chain = Array.from({ length: SEGMENTS }, (_, i) => ({
