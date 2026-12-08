@@ -431,45 +431,27 @@ export function CrawlerCanvas() {
         [-1, 1].forEach((side, si) => {
           const footState = feet[i][si];
           const foot = footState.pos;
-          const lengths = [27, 27, 15].map((v) => v * s);
+          // Dua tulang analitik: lutut selalu menekuk keluar, tidak
+          // pernah lurus kayak sisir walau badan lagi cepat.
+          const l1 = 34 * s;
+          const l2 = 34 * s;
+          const dx = foot.x - seg.x;
+          const dy = foot.y - seg.y;
+          const dist = Math.min(Math.hypot(dx, dy), (l1 + l2) * 0.94);
+          const ux = dx / (Math.hypot(dx, dy) || 1);
+          const uy = dy / (Math.hypot(dx, dy) || 1);
+          const aLen = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
+          const hLen = Math.sqrt(Math.max(0, l1 * l1 - aLen * aLen));
           const poleA = segAngle + side * (Math.PI / 2);
-          const lift = footState.stepping ? 1 : 0;
-          // Posisi awal sendi melengkung keluar.
-          const joints: Vec[] = [{ ...seg }];
-          let acc = 0;
-          for (let j = 0; j < lengths.length; j++) {
-            acc += lengths[j];
-            const t = acc / lengths.reduce((a, b) => a + b, 0);
-            const bow = Math.sin(t * Math.PI) * (15 + lift * 9) * s;
-            joints.push({
-              x: seg.x + (foot.x - seg.x) * t + Math.cos(poleA) * bow,
-              y: seg.y + (foot.y - seg.y) * t + Math.sin(poleA) * bow,
-            });
-          }
-          joints[joints.length - 1] = { ...foot };
-          // FABRIK: tarik ke telapak, kunci pangkal, ulangi.
-          for (let iter = 0; iter < 3; iter++) {
-            joints[joints.length - 1] = { ...foot };
-            for (let j = joints.length - 2; j >= 0; j--) {
-              const dx = joints[j].x - joints[j + 1].x;
-              const dy = joints[j].y - joints[j + 1].y;
-              const d = Math.hypot(dx, dy) || 1;
-              joints[j] = {
-                x: joints[j + 1].x + (dx / d) * lengths[j],
-                y: joints[j + 1].y + (dy / d) * lengths[j],
-              };
-            }
-            joints[0] = { ...seg };
-            for (let j = 1; j < joints.length; j++) {
-              const dx = joints[j].x - joints[j - 1].x;
-              const dy = joints[j].y - joints[j - 1].y;
-              const d = Math.hypot(dx, dy) || 1;
-              joints[j] = {
-                x: joints[j - 1].x + (dx / d) * lengths[j - 1],
-                y: joints[j - 1].y + (dy / d) * lengths[j - 1],
-              };
-            }
-          }
+          const knee = {
+            x: seg.x + ux * aLen + Math.cos(poleA) * hLen,
+            y: seg.y + uy * aLen + Math.sin(poleA) * hLen,
+          };
+          const ankle = {
+            x: knee.x + (foot.x - knee.x) * 0.72,
+            y: knee.y + (foot.y - knee.y) * 0.72,
+          };
+          const joints: Vec[] = [{ ...seg }, knee, ankle, { ...foot }];
           // Tabung beruas outline hitam isi krem.
           for (const [wdt, col] of [
             [7.5 * s, "#0a0a0a"],
