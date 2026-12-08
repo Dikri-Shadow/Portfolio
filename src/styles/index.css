@@ -677,3 +677,9 @@ footer .brand { margin-right: 0; }
 .stage-5 .mc-ring-a { animation-duration: 30s; }
 .stage-5 .mc-ring-b { animation-duration: 22s; }
 .stage-5 .mc-ring-c { animation-duration: 14s; }
+.stage-1 .magic-circle { transform: rotate(-7deg) translate(-14px, 10px); }
+.stage-1 .mc-ring-c { transform: translate(16px, -12px) rotate(9deg); }
+.stage-2 .magic-circle { transform: rotate(4deg) translate(10px, -8px); }
+.stage-2 .mc-ring-b { transform: translate(-12px, 8px) rotate(-6deg); }
+.stage-3 .magic-circle { transform: rotate(-2deg); }
+.stage-1 .mc-ring-c circle, .stage-2 .mc-ring-b polygon { stroke-dasharray: 90 26 240 40; }
