@@ -434,8 +434,6 @@ export function CrawlerCanvas() {
           // Kaki lima ruas: coxa, trochanter, prefemur, femur, tibia,
           // tarsus. Sendi tersebar sepanjang lengkung kaki, tekukan
           // dibagi rata tiap sendi, lutut utama paling menekuk keluar.
-          const dx = foot.x - seg.x;
-          const dy = foot.y - seg.y;
           const poleA = segAngle + side * (Math.PI / 2);
           const bend = (20 + (footState.stepping ? 8 : 0)) * s;
           const ctrl = {
