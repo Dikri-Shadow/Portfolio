@@ -246,7 +246,7 @@ export function CrawlerCanvas() {
           const foot = feet[k][si];
           const ideal = legIdeal(k, side);
           if (foot.stepping) {
-            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 80 : speed > 280 ? 120 : 170));
+            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 150 : speed > 280 ? 190 : 240));
             const ease = t * t * (3 - 2 * t);
             foot.pos = {
               x: foot.from.x + (foot.to.x - foot.from.x) * ease,
@@ -526,7 +526,7 @@ export function CrawlerCanvas() {
           // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
-          const bend = (32 + (footState.stepping ? 8 : 0)) * s;
+          const bend = (i > 14 ? 20 : 32) * s + (footState.stepping ? 6 : 0) * s;
           const ctrl = {
             x: (seg.x + foot.x) / 2 + Math.cos(poleA) * bend,
             y: (seg.y + foot.y) / 2 + Math.sin(poleA) * bend,
