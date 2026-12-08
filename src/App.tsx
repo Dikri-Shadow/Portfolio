@@ -453,7 +453,7 @@ export default function App() {
       slides.slice(0, 5).forEach((slide, i) => {
         const groups = order.map((sel) => Array.from(slide.querySelectorAll(sel + " circle, " + sel + " polygon, " + sel + " line, " + sel + " path, " + sel + " rect")));
         const all = groups.flat();
-        all.forEach((el, j) => {
+        all.forEach((el) => {
           const stage = groups.findIndex((g) => g.includes(el));
           if (stage < i) {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
