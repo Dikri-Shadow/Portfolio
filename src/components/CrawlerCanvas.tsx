@@ -509,7 +509,7 @@ export function CrawlerCanvas() {
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         [-1, 1].forEach((side, si) => {
           // Sisi dekat penonton: normal kaki menghadap bawah layar.
-          const near = Math.sin(segAngle + side * (Math.PI / 2)) < 0;
+          const near = Math.sin(segAngle + side * (Math.PI / 2)) > 0;
           if (near !== nearPass) return;
           const footState = feet[i][si];
           // Pijakan tidak pernah digambar lebih jauh dari 80% panjang
