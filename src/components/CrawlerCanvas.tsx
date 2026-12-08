@@ -184,6 +184,18 @@ export function CrawlerCanvas() {
         if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
       const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
+      // Pindah bagian jauh: menghilang lalu muncul dari kepala
+      // di tepi layar, kayak manjat masuk.
+      if (dist > height * 1.6) {
+        const edgeX = Math.random() < 0.5 ? -60 : width + 60;
+        const edgeY = window.scrollY + height * (0.3 + Math.random() * 0.4);
+        chain = Array.from({ length: SEGMENTS }, (_, i) => ({
+          x: edgeX + (edgeX < 0 ? -i : i) * spacing(),
+          y: edgeY,
+        }));
+        angle = edgeX < 0 ? 0 : Math.PI;
+        feetInit = false;
+      }
       const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.6 : 1);
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
