@@ -487,9 +487,9 @@ export function CrawlerCanvas() {
         // Ruas memanjang.
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.35, r * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? "#f2ead8" : "#e2d7bd";
+        ctx.fillStyle = i % 2 === 0 ? "#161616" : "#241012";
         ctx.fill();
-        ctx.strokeStyle = "#0a0a0a";
+        ctx.strokeStyle = "#f2ead8";
         ctx.lineWidth = 1.8;
         ctx.stroke();
         // Lubang oval hitam.
@@ -497,8 +497,28 @@ export function CrawlerCanvas() {
         ctx.ellipse(r * 0.08, 0, r * 0.5, r * 0.4, 0, 0, Math.PI * 2);
         ctx.fillStyle = "#0a0a0a";
         ctx.fill();
+        // Retakan merah menyala di armor.
+        ctx.strokeStyle = "#e01e26";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.1, -r * 0.6);
+        ctx.lineTo(-r * 0.3, -r * 0.1);
+        ctx.lineTo(r * 0.4, -r * 0.55);
+        ctx.lineTo(r * 1.05, -r * 0.15);
+        ctx.stroke();
+        // Duri punggung tinggi.
+        ctx.fillStyle = "#f2ead8";
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.55, -r * 0.55);
+        ctx.lineTo(-r * 1.5, -r * 2.3);
+        ctx.lineTo(r * 0.15, -r * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
         // Arsiran tulang.
-        ctx.strokeStyle = "rgba(10,10,10,0.75)";
+        ctx.strokeStyle = "rgba(242,234,216,0.55)";
         ctx.lineWidth = 1;
         for (let hLine = -2; hLine <= 2; hLine++) {
           ctx.beginPath();
@@ -531,7 +551,7 @@ export function CrawlerCanvas() {
       // Kepala tengkorak hitam, mata merah, tanduk panjang.
       {
         const seg = drawChain[0];
-        const r = 14 * s;
+        const r = 17 * s;
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(angle);
@@ -562,6 +582,23 @@ export function CrawlerCanvas() {
         ctx.closePath();
         ctx.fillStyle = "#f2ead8";
         ctx.fill();
+        // Gigi taring rahang.
+        ctx.fillStyle = "#ffffff";
+        for (let tooth = 0; tooth < 4; tooth++) {
+          const tx = r * (0.55 + tooth * 0.34);
+          ctx.beginPath();
+          ctx.moveTo(tx, -r * 0.42);
+          ctx.lineTo(tx + r * 0.16, -r * 0.42);
+          ctx.lineTo(tx + r * 0.08, -r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(tx, r * 0.42);
+          ctx.lineTo(tx + r * 0.16, r * 0.42);
+          ctx.lineTo(tx + r * 0.08, r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -589,8 +626,11 @@ export function CrawlerCanvas() {
         };
         ctx.fillStyle = "#e01e26";
         ctx.beginPath();
+        ctx.shadowColor = "#ff1e26";
+        ctx.shadowBlur = 12 * s;
         ctx.arc(eye.x, eye.y, 4.6 * s, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
 
     };
