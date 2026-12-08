@@ -210,7 +210,7 @@ export function CrawlerCanvas() {
         angle += dt * 1.15 * coil;
         speed = Math.max(speed, 62 * s * coil);
       }
-      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.45 : dist > 450 ? 1.2 : 1);
+      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.7 : dist > 450 ? 1.2 : 1);
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
       // Gerak dipecah langkah kecil: satu frame drop di kecepatan
