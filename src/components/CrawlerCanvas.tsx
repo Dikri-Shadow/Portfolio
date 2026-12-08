@@ -424,7 +424,7 @@ export function CrawlerCanvas() {
 
       // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
       // besar di tengah, arsiran, duri samping runcing.
-      for (let i = SEGMENTS - 1; i >= 1; i--) {
+      const drawPlate = (i: number) => {
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
@@ -464,13 +464,16 @@ export function CrawlerCanvas() {
         ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
-      }
-      // Kaki empat sendi (coxa, femur, tibia, tarsus) diselesaikan
+      };
+      // Kaki tujuh podomere (coxa, femur, tibia, tarsus) diselesaikan
       // FABRIK: tiap sendi menekuk menyesuaikan pijakan, lebih menekuk
       // saat kaki terangkat melangkah, lurus mendorong saat menapak.
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
+      // Gambar dari ekor ke kepala, lempeng lalu kaki tiap ruas,
+      // jadi bagian depan selalu menutup bagian belakang yang dilewati.
       for (let i = SEGMENTS - 1; i >= 2; i--) {
+        drawPlate(i);
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
@@ -583,6 +586,7 @@ export function CrawlerCanvas() {
         });
       }
 
+      drawPlate(1);
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
