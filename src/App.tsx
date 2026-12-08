@@ -459,11 +459,11 @@ export default function App() {
           if (stage < cur || i === 7) {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
           } else if (stage === cur) {
-            const pos = groups[i].indexOf(el);
+            const pos = groups[cur].indexOf(el);
             hero.fromTo(el,
               { strokeDasharray: 1800, strokeDashoffset: 1800 },
               { strokeDashoffset: 0, ease: "none", duration: 0.55 },
-              i + (pos / Math.max(groups[i].length, 1)) * 0.9);
+              i + (pos / Math.max(groups[cur].length, 1)) * 0.9);
           } else {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 1800 });
           }
