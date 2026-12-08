@@ -615,12 +615,6 @@ export default function App() {
               </div>
               
             </div>
-            {[2, 2, 3, 3, 4, 4, 5].map((n, k) => (
-              <div key={k} className="intro-slide intro-1">
-                <MagicCircle stage={n} />
-                <div className="intro-word" />
-              </div>
-            ))}
             <div className="intro-slide intro-2">
               <p className="intro-index" aria-hidden="true">01</p>
               <h2 className="intro-word">Website.</h2>
