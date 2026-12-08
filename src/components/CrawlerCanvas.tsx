@@ -217,7 +217,7 @@ export function CrawlerCanvas() {
           const foot = feet[k][si];
           const ideal = legIdeal(k, side);
           if (foot.stepping) {
-            const t = Math.min(1, (now - foot.stepStart) / 170);
+            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 110 : 170));
             const ease = t * t * (3 - 2 * t);
             foot.pos = {
               x: foot.from.x + (foot.to.x - foot.from.x) * ease,
@@ -236,7 +236,19 @@ export function CrawlerCanvas() {
           const neighborStepping =
             (k > 2 && feet[k - 1][si].stepping) ||
             (k < SEGMENTS - 1 && feet[k + 1][si].stepping);
-          if (dist > 30 * s && !neighborStepping) {
+          // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
+          // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
+          // melangkah walau tetangga lagi melangkah.
+          const taper = 1 - k / (SEGMENTS * 1.7);
+          const reach = 38 * s * taper * 1.72;
+          const hipDist = Math.hypot(
+            chain[k].x - foot.pos.x,
+            chain[k].y - foot.pos.y,
+          );
+          if (
+            hipDist > reach ||
+            (dist > 20 * s && !neighborStepping)
+          ) {
             foot.stepping = true;
             foot.stepStart = now;
             foot.from = { ...foot.pos };
