@@ -429,26 +429,29 @@ export function CrawlerCanvas() {
             x: mid.x + Math.cos(perpA) * h * 0.9,
             y: mid.y + Math.sin(perpA) * h * 0.9,
           };
-          ctx.strokeStyle = "#f2ead8";
-          ctx.lineWidth = Math.max(1.6, 3.4 * s * taper);
-          ctx.beginPath();
-          ctx.moveTo(seg.x, seg.y);
-          ctx.lineTo(knee.x, knee.y);
-          ctx.stroke();
-          ctx.lineWidth = Math.max(1.1, 2.2 * s * taper);
-          ctx.beginPath();
-          ctx.moveTo(knee.x, knee.y);
-          ctx.lineTo(foot.x, foot.y);
-          ctx.stroke();
-          // Duri-duri kecil sepanjang betis.
-          ctx.lineWidth = 1.3 * s;
-          for (const tSpine of [0.3, 0.55, 0.8]) {
-            const sx = knee.x + (foot.x - knee.x) * tSpine;
-            const sy = knee.y + (foot.y - knee.y) * tSpine;
-            const spineA = Math.atan2(foot.y - knee.y, foot.x - knee.x) + side * 1.15;
+          // Kaki tabung beruas: outline hitam, isi krem.
+          for (const [wdt, col] of [
+            [7.5 * s, "#0a0a0a"],
+            [4.6 * s, "#f4efe2"],
+          ] as const) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = wdt;
             ctx.beginPath();
-            ctx.moveTo(sx, sy);
-            ctx.lineTo(sx + Math.cos(spineA) * 9 * s, sy + Math.sin(spineA) * 9 * s);
+            ctx.moveTo(seg.x, seg.y);
+            ctx.lineTo(knee.x, knee.y);
+            ctx.lineTo(foot.x, foot.y);
+            ctx.stroke();
+          }
+          // Garis ruas di tengah paha dan betis.
+          ctx.strokeStyle = "#0a0a0a";
+          ctx.lineWidth = 1.4 * s;
+          for (const tRing of [0.45, 0.75]) {
+            const rx = knee.x + (foot.x - knee.x) * tRing;
+            const ry = knee.y + (foot.y - knee.y) * tRing;
+            const ringA = Math.atan2(foot.y - knee.y, foot.x - knee.x) + Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(rx + Math.cos(ringA) * 3.4 * s, ry + Math.sin(ringA) * 3.4 * s);
+            ctx.lineTo(rx - Math.cos(ringA) * 3.4 * s, ry - Math.sin(ringA) * 3.4 * s);
             ctx.stroke();
           }
           // Engsel lutut + telapak runcing.
@@ -496,69 +499,29 @@ export function CrawlerCanvas() {
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(segAngle);
-        // Duri samping.
-        ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = Math.max(1.2, 2.4 * s * taper);
-        for (const side of [-1, 1] as const) {
-          ctx.beginPath();
-          ctx.moveTo(0, side * r * 0.55);
-          ctx.quadraticCurveTo(-r * 0.5, side * r * 1.7, -r * 1.6, side * r * 2.15);
-          ctx.stroke();
-        }
-        // Ruas memanjang.
+        // Lempeng ruas.
+        // Lempeng tergit persegi membulat, krem outline hitam.
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * 1.35, r * 0.95, 0, 0, Math.PI * 2);
-        const armorGrad = ctx.createRadialGradient(
-          -r * 0.5, -r * 0.55, r * 0.15, 0, 0, r * 1.5,
-        );
-        armorGrad.addColorStop(0, i % 2 === 0 ? "#4a4a52" : "#5a1a20");
-        armorGrad.addColorStop(0.55, i % 2 === 0 ? "#1b1b20" : "#2b1014");
-        armorGrad.addColorStop(1, "#070708");
+        ctx.roundRect(-r * 1.05, -r * 0.92, r * 2.1, r * 1.84, r * 0.42);
+        const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
+        armorGrad.addColorStop(0, "#ffffff");
+        armorGrad.addColorStop(0.55, i % 2 === 0 ? "#f4efe2" : "#e9e0ca");
+        armorGrad.addColorStop(1, "#cfc3a6");
         ctx.fillStyle = armorGrad;
         ctx.fill();
-        // Kilau tepi lempeng.
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Garis tengah lempeng.
         ctx.beginPath();
-        ctx.ellipse(-r * 0.25, -r * 0.42, r * 0.85, r * 0.34, -0.25, Math.PI * 1.05, Math.PI * 1.85);
-        ctx.strokeStyle = "rgba(255,255,255,0.5)";
-        ctx.lineWidth = 1.6;
+        ctx.moveTo(-r * 0.95, 0);
+        ctx.lineTo(r * 0.95, 0);
+        ctx.strokeStyle = "rgba(10,10,10,0.35)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.strokeStyle = "#f2ead8";
         ctx.lineWidth = 1.8;
         ctx.stroke();
-        // Lubang oval hitam.
-        ctx.beginPath();
-        ctx.ellipse(r * 0.08, 0, r * 0.5, r * 0.4, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#0a0a0a";
-        ctx.fill();
-        // Retakan merah menyala di armor.
-        ctx.strokeStyle = "#e01e26";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-r * 1.1, -r * 0.6);
-        ctx.lineTo(-r * 0.3, -r * 0.1);
-        ctx.lineTo(r * 0.4, -r * 0.55);
-        ctx.lineTo(r * 1.05, -r * 0.15);
-        ctx.stroke();
-        // Duri punggung tinggi.
-        ctx.fillStyle = "#f2ead8";
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.55, -r * 0.55);
-        ctx.lineTo(-r * 1.5, -r * 2.3);
-        ctx.lineTo(r * 0.15, -r * 0.75);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#0a0a0a";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        // Arsiran tulang.
-        ctx.strokeStyle = "rgba(242,234,216,0.55)";
-        ctx.lineWidth = 1;
-        for (let hLine = -2; hLine <= 2; hLine++) {
-          ctx.beginPath();
-          ctx.moveTo(-r * 1.05, hLine * r * 0.3);
-          ctx.lineTo(-r * 0.45, hLine * r * 0.3 + r * 0.18);
-          ctx.stroke();
-        }
         ctx.restore();
       }
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
@@ -602,10 +565,10 @@ export function CrawlerCanvas() {
         }
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#0a0a0a";
+        ctx.fillStyle = "#f4efe2";
         ctx.fill();
-        ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 2.2;
         ctx.stroke();
         // Rahang runcing.
         ctx.beginPath();
