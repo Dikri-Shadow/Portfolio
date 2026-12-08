@@ -91,36 +91,14 @@ export function footLeadOffset(vel: Vec, maxLead: number): Vec {
   return { x: (lead.x / d) * maxLead, y: (lead.y / d) * maxLead };
 }
 
-/** Busur sendi dari a ke b dengan panjang ruas tetap. */
-function arcJoints(a: Vec, b: Vec, lengths: number[], poleAngle: number): Vec[] {
-  return solveArc(a, b, lengths, poleAngle);
-}
+/** Batas tekuk tiap sendi kaki (radian), urut dari pangkal:
+ *  coxa-trochanter, trochanter-prefemur, prefemur-femur,
+ *  femur-tibia (lutut, paling bebas), tibia-tarsus1, tarsus1-tarsus2.
+ *  Tiap sendi beneran bekerja: tekukan total kaki dibagi menurut
+ *  kelenturan ini dan tidak ada sendi yang melewati batasnya. */
+export const LEG_JOINT_MAX_BEND = [0.15, 0.25, 0.35, 1.15, 0.55, 0.4];
 
-/** Rantai tulang kaki sungguhan dengan lutut: kelompok pangkal
- *  (coxa..femur) naik dari pinggul ke lutut, kelompok ujung
- *  (tibia..tarsus) turun dari lutut ke pijakan. Panjang tiap ruas
- *  tetap, tekukan utama terkumpul di lutut seperti kaki asli,
- *  bukan melengkung rata kayak mi. */
 export function solveLegChain(
-  hip: Vec,
-  foot: Vec,
-  lengths: number[],
-  poleAngle: number,
-): Vec[] {
-  const split = 4;
-  const prox = lengths.slice(0, split);
-  const dist = lengths.slice(split);
-  const proxTotal = prox.reduce((a, b) => a + b, 0);
-  const distTotal = dist.reduce((a, b) => a + b, 0);
-  const bend = Math.sin(poleAngle) * Math.cos(Math.atan2(foot.y - hip.y, foot.x - hip.x))
-    - Math.cos(poleAngle) * Math.sin(Math.atan2(foot.y - hip.y, foot.x - hip.x)) >= 0 ? 1 : -1;
-  const knee = kneePoint(hip, foot, proxTotal * 0.94, distTotal * 0.94, bend);
-  const upper = arcJoints(hip, knee, prox, poleAngle);
-  const lower = arcJoints(knee, foot, dist, poleAngle + Math.PI);
-  return [...upper, ...lower.slice(1)];
-}
-
-function solveArc(
   hip: Vec,
   foot: Vec,
   lengths: number[],
@@ -130,60 +108,42 @@ function solveArc(
   const dx = foot.x - hip.x;
   const dy = foot.y - hip.y;
   const chord = Math.hypot(dx, dy);
-  if (chord >= total || chord < 0.001) {
-    // Terentang penuh: ruas segaris, panjang tetap terjaga.
-    const ux = chord < 0.001 ? Math.cos(poleAngle) : dx / chord;
-    const uy = chord < 0.001 ? Math.sin(poleAngle) : dy / chord;
-    const pts: Vec[] = [{ ...hip }];
-    let acc = 0;
-    for (const len of lengths) {
-      acc += len;
-      pts.push({ x: hip.x + ux * acc, y: hip.y + uy * acc });
-    }
-    return pts;
-  }
-  // Cari R: chord(R) = 2R sin(Theta/2), Theta = jumlah sudut ruas.
-  const chordAt = (r: number) => {
-    let theta = 0;
-    for (const len of lengths) theta += 2 * Math.asin(Math.min(1, len / (2 * r)));
-    return { chord: 2 * r * Math.sin(theta / 2), theta };
-  };
-  let lo = Math.max(...lengths) / 2 + 0.001;
-  let hi = total * 4;
-  // chordAt naik monoton terhadap R menuju total.
-  for (let i = 0; i < 60; i++) {
-    const mid = (lo + hi) / 2;
-    if (chordAt(mid).chord < chord) lo = mid;
-    else hi = mid;
-  }
-  const r = (lo + hi) / 2;
-  const { theta } = chordAt(r);
-  const ux = dx / chord;
-  const uy = dy / chord;
-  // Normal sisi lengkungan: pilih yang searah pole.
-  let nx = -uy;
-  let ny = ux;
-  if (nx * Math.cos(poleAngle) + ny * Math.sin(poleAngle) < 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  const h = r * Math.cos(theta / 2);
-  const midX = (hip.x + foot.x) / 2;
-  const midY = (hip.y + foot.y) / 2;
-  const cx = midX - nx * h;
-  const cy = midY - ny * h;
-  const startA = Math.atan2(hip.y - cy, hip.x - cx);
-  // Arah putar dari pinggul ke pijakan melewati sisi lengkungan.
-  const cross = (hip.x - cx) * (foot.y - cy) - (hip.y - cy) * (foot.x - cx);
-  const dir = cross >= 0 ? 1 : -1;
-  const pts: Vec[] = [{ ...hip }];
+  const chordAngle = Math.atan2(dy, dx);
+  // Arah tekuk: lutut mengarah ke sisi pole.
+  const dir = Math.sin(poleAngle - chordAngle) >= 0 ? 1 : -1;
+  const maxBends = LEG_JOINT_MAX_BEND.slice(0, lengths.length - 1);
+  const maxTotal = maxBends.reduce((a, b) => a + b, 0);
+  // Fraksi tekukan kumulatif sebelum tiap ruas.
+  const frac: number[] = [0];
   let acc = 0;
-  for (const len of lengths) {
-    acc += 2 * Math.asin(Math.min(1, len / (2 * r)));
-    const a = startA + dir * acc;
-    pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+  for (const mb of maxBends) { acc += mb / maxTotal; frac.push(acc); }
+  const resultant = (bendTotal: number) => {
+    let x = 0, y = 0;
+    for (let i = 0; i < lengths.length; i++) {
+      const a = dir * bendTotal * frac[i];
+      x += lengths[i] * Math.cos(a);
+      y += lengths[i] * Math.sin(a);
+    }
+    return { mag: Math.hypot(x, y), delta: Math.atan2(y, x) };
+  };
+  let bendTotal = 0;
+  if (chord < total) {
+    // Cari tekukan total yang resultannya persis sejauh pijakan.
+    let lo = 0, hi = maxTotal;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (resultant(mid).mag > chord) lo = mid; else hi = mid;
+    }
+    bendTotal = (lo + hi) / 2;
   }
-  pts[pts.length - 1] = { ...foot };
+  const { delta } = resultant(bendTotal);
+  const phi0 = chordAngle - delta;
+  const pts: Vec[] = [{ ...hip }];
+  for (let i = 0; i < lengths.length; i++) {
+    const a = phi0 + dir * bendTotal * frac[i];
+    const prev = pts[i];
+    pts.push({ x: prev.x + Math.cos(a) * lengths[i], y: prev.y + Math.sin(a) * lengths[i] });
+  }
   return pts;
 }
 

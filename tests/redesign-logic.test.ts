@@ -92,7 +92,7 @@ describe("kelabang follow-the-leader", () => {
   });
 });
 
-import { centipedeSpeed, footLeadOffset, solveLegChain } from "../src/lib/redesignLogic";
+import { centipedeSpeed, footLeadOffset, solveLegChain, LEG_JOINT_MAX_BEND } from "../src/lib/redesignLogic";
 describe("rantai tulang kaki", () => {
   const lengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2];
   it("panjang tiap ruas tetap dan ujung nyampe pijakan", () => {
@@ -126,6 +126,22 @@ describe("rantai tulang kaki", () => {
     expect(bend(near)).toBeGreaterThan(bend(far));
     // Tekukan menyebar ke 6 sendi, per sendi di bawah 0,6 radian.
     expect(bend(far) / 6).toBeLessThan(0.6);
+  });
+  it("tiap sendi menghormati batas tekuknya, lutut menekuk paling besar", () => {
+    for (const foot of [{ x: 24, y: 24 }, { x: 14, y: 14 }, { x: 34, y: 20 }]) {
+      const pts = solveLegChain({ x: 0, y: 0 }, foot, lengths, Math.PI / 2);
+      const bends: number[] = [];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const a1 = Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x);
+        const a2 = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+        let d = Math.abs(a2 - a1);
+        if (d > Math.PI) d = Math.PI * 2 - d;
+        bends.push(d);
+        expect(d).toBeLessThanOrEqual(LEG_JOINT_MAX_BEND[i - 1] + 0.01);
+      }
+      // Sendi ke-4 (femur-tibia, lutut) menekuk paling besar.
+      expect(bends[3]).toBe(Math.max(...bends));
+    }
   });
 });
 describe("offset pijakan kaki", () => {
