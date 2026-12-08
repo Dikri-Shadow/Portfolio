@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
+  asciiGlitchChar,
   centipedeSpeed,
   followChain,
   steerAngle,
@@ -13,7 +14,11 @@ import {
  * dari segmen di depannya, kepala belok dengan kecepatan sudut terbatas,
  * jadi belokan melengkung smooth seperti kelabang asli.
  * Kaki tiap segmen bergelombang metachronal (fase bergeser per segmen).
+ * Jejak yang dilewati pecah jadi glitch ASCII yang memudar, dan kata
+ * di dekat badan ikut bergetar jadi karakter ASCII, tanpa kotak penutup.
  */
+
+type WordRect = { x: number; y: number; w: number; h: number; bg: string };
 
 const SEGMENTS = 22;
 
@@ -28,6 +33,7 @@ export function CrawlerCanvas() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
+    let words: WordRect[] = [];
     let raf = 0;
     let last = performance.now();
     const pointer: { pos: Vec | null; until: number } = { pos: null, until: 0 };
@@ -54,6 +60,39 @@ export function CrawlerCanvas() {
     );
     let feetInit = false;
 
+    const cacheWords = () => {
+      // Semua teks yang terlihat, bukan cuma artikel: judul, paragraf,
+      // tombol, tautan, daftar. Yang diinjak kelabang ikut glitch.
+      words = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption",
+        ),
+      )
+        .filter((el) =>
+          Array.from(el.childNodes).some(
+            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 1,
+          ),
+        )
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          let bg = "rgba(0, 0, 0, 0)";
+          let node: HTMLElement | null = el;
+          while (node && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+            bg = getComputedStyle(node).backgroundColor;
+            node = node.parentElement;
+          }
+          return {
+            x: r.left, y: r.top + window.scrollY, w: r.width, h: r.height,
+            bg: bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#0a0a0a" : bg,
+          };
+        })
+        .filter(
+          (w) =>
+            w.w > 8 && w.h > 8 && w.h < 220 &&
+            w.y > window.scrollY - 400 && w.y < window.scrollY + height + 400 && w.x > -80 && w.x < width + 80,
+        );
+    };
+
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -67,6 +106,7 @@ export function CrawlerCanvas() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cacheWords();
     };
 
     const onPointer = (e: PointerEvent) => {
@@ -292,6 +332,70 @@ export function CrawlerCanvas() {
           }
         });
       }
+
+      const glitchPoints: { x: number; y: number; seed: number; rect: (typeof words)[number] }[] = [];
+      // Teks yang diinjak segmen mana pun pecah jadi ASCII merah saja.
+      ctx.font = `700 ${Math.round(14 * s)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        let stepped = false;
+        for (let k = 0; k < SEGMENTS; k += 2) {
+          const seg = chain[k];
+          if (
+            seg.x > w.x - 56 && seg.x < w.x + w.w + 56 &&
+            seg.y > w.y - 56 && seg.y < w.y + w.h + 56
+          ) { stepped = true; break; }
+        }
+        if (!stepped) continue;
+        // Titik glitch hanya dari kaki, bukan badan.
+        for (let k = 0; k < SEGMENTS; k++) {
+          if (k < 2) continue;
+          [-1, 1].forEach((side, si) => {
+            const foot = feet[k][si].pos;
+            if (
+              foot.x > w.x - 10 && foot.x < w.x + w.w + 10 &&
+              foot.y > w.y - 10 && foot.y < w.y + w.h + 10
+            ) {
+              glitchPoints.push({ x: foot.x, y: foot.y, seed: i * 131 + k * 17 + (side > 0 ? 500 : 0), rect: w });
+            }
+          });
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Huruf yang diinjak beneran berubah: area injakan ditutup warna
+      // latar teksnya, lalu diisi ASCII merah. Lewat, balik normal.
+      ctx.font = `800 ${Math.round(15 * s)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "middle";
+      const tick2 = Math.floor(now / 70);
+      const seen = new Set<string>();
+      for (const gp of glitchPoints) {
+        const key = `${Math.round(gp.x / 20)}:${Math.round(gp.y / 20)}:${gp.rect.x}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const radius = 16 * s;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gp.rect.x - 2, gp.rect.y - 2, gp.rect.w + 4, gp.rect.h + 4);
+        ctx.clip();
+        const cx = Math.min(Math.max(gp.x, gp.rect.x + radius), gp.rect.x + gp.rect.w - radius);
+        const cy = Math.min(Math.max(gp.y, gp.rect.y + radius * 0.6), gp.rect.y + gp.rect.h - radius * 0.6);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = gp.rect.bg;
+        ctx.fill();
+        ctx.fillStyle = "#ff1e26";
+        for (let gy = -radius; gy <= radius; gy += 14 * s) {
+          for (let gx = -radius; gx <= radius; gx += 11 * s) {
+            if (gx * gx + gy * gy > radius * radius) continue;
+            const seed = gp.seed + Math.round(gx) * 3 + Math.round(gy) * 7 + tick2;
+            ctx.fillText(asciiGlitchChar(seed), cx + gx, cy + gy);
+          }
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
 
       const undAmp = Math.min(4.5, speed / 160) * s;
       const undFreq = now / Math.max(120, 340 - speed * 0.28);
