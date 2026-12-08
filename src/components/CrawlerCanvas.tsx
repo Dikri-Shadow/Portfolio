@@ -201,7 +201,7 @@ export function CrawlerCanvas() {
         const legLen = 52 * s;
         const a = segAngle + side * (Math.PI / 2.15);
         const inside = turnSide !== 0 && side === turnSide;
-        const reachF = inside ? 0.6 : 0.76;
+        const reachF = inside ? 0.48 : 0.76;
         return {
           x: seg.x + Math.cos(a) * legLen * reachF,
           y: seg.y + Math.sin(a) * legLen * reachF,
@@ -285,7 +285,7 @@ export function CrawlerCanvas() {
             hipDist > reach ||
             wrongSide ||
             onBody ||
-            Math.abs(angleDev) > 1.05 ||
+            Math.abs(angleDev) > (turnSide !== 0 && side === turnSide ? 0.55 : 1.05) ||
             (dist > (speed > 500 ? 13 : 20) * s && (!neighborStepping || speed > 500 || (turnSide !== 0 && side === turnSide)) && now - foot.landedAt > (speed > 500 ? 25 : 90))
           ) {
             foot.stepping = true;
