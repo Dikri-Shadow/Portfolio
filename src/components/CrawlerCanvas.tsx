@@ -184,13 +184,14 @@ export function CrawlerCanvas() {
         neckDiff = Math.max(-0.96, Math.min(0.96, neckDiff));
         desired = bodyAngle + neckDiff;
         const prevAngle = angle;
-        angle = steerAngle(angle, desired, (speed > 320 ? 0.9 : 0.8) * dt);
+        angle = steerAngle(angle, desired, (speed > 320 ? 1.7 : 2.4) * dt);
         let turnDiff = angle - prevAngle;
         while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
         while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
         turnSide = Math.abs(turnDiff) > 0.004 ? -Math.sign(turnDiff) : 0;
         // Target di belakang: melambat sambil melengkung lebar.
-        if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
+        if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 200);
+        else if (Math.abs(neckDiff) > 0.4) speed = Math.min(speed, 320);
       }
       const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
       // Pindah bagian jauh: menghilang lalu muncul dari kepala
