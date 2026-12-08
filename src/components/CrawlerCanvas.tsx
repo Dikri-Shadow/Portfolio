@@ -319,12 +319,12 @@ export function CrawlerCanvas() {
             // ketabrak badan/kaki lain, tetap di sisi yang benar dan
             // dalam jangkauan tulang.
             const base = {
-              x: ideal.x + headVel.x * (speed > 500 ? 0.45 : 0.35),
-              y: ideal.y + headVel.y * (speed > 500 ? 0.45 : 0.35),
+              x: ideal.x + headVel.x * (speed > 500 ? 0.32 : 0.26),
+              y: ideal.y + headVel.y * (speed > 500 ? 0.32 : 0.26),
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
-                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 26 * s)
+                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 30 * s)
                   return true;
               }
               for (let j = 2; j < SEGMENTS; j++) {
