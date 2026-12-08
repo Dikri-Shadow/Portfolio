@@ -192,7 +192,6 @@ export function CrawlerCanvas() {
         const seg = chain[k];
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const taper = 1;
         const legLen = 52 * s;
         const a = segAngle + side * (Math.PI / 2.45);
         return {
@@ -240,7 +239,6 @@ export function CrawlerCanvas() {
           // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
           // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
           // melangkah walau tetangga lagi melangkah.
-          const taper = 1;
           const reach = 36 * s * 1.72;
           const hipDist = Math.hypot(
             chain[k].x - foot.pos.x,
@@ -268,7 +266,7 @@ export function CrawlerCanvas() {
             hipDist > reach ||
             wrongSide ||
             onBody ||
-            (dist > 24 * s && !neighborStepping && now - foot.landedAt > 140 &&
+            (dist > (k > SEGMENTS * 0.66 ? 15 : 24) * s && !neighborStepping && now - foot.landedAt > (k > SEGMENTS * 0.66 ? 70 : 140) &&
               Math.sin(now / Math.max(90, 260 - speed * 0.22) - k * 1.05 + (side > 0 ? Math.PI : 0)) > -0.2)
           ) {
             foot.stepping = true;
