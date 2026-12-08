@@ -175,7 +175,7 @@ export function CrawlerCanvas() {
         neckDiff = Math.max(-0.96, Math.min(0.96, neckDiff));
         desired = bodyAngle + neckDiff;
         const prevAngle = angle;
-        angle = steerAngle(angle, desired, (speed > 320 ? 1.35 : 1.0) * dt);
+        angle = steerAngle(angle, desired, (speed > 320 ? 0.9 : 0.8) * dt);
         let turnDiff = angle - prevAngle;
         while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
         while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
