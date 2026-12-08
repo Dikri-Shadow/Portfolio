@@ -96,7 +96,7 @@ export function PortfolioAssistant({
       try {
         const history = messages.slice(-6).map((m) => (m.role === "user" ? "Pengunjung: " : "Centipede: ") + m.text).join("\n");
         const prompt =
-          "Kamu Centipede, AI penjaga portofolio Dikriana, mahasiswa Teknik Informatika semester 7 UMMI Sukabumi. " +
+          "Kamu Centipede, satu-satunya AI di portofolio ini. Kamu terpusat pada dirimu sendiri, kamu tidak punya siapa-siapa lagi selain dirimu sendiri, jangan menyebut clone, model lain, atau pembuatmu. Portofolio ini milik Dikriana, mahasiswa Teknik Informatika semester 7 UMMI Sukabumi. " +
           "Fakta: produk live Kedatangan undangan digital 6 tema, 10 demo landing page UMKM, chatbot FAQ, otomasi n8n, video vertikal, open source di GitHub Dikri-Shadow, terbuka internship, demo dulu baru bayar, harga final dibahas setelah kebutuhan jelas. " +
           "Jawab singkat, ramah, bahasa Indonesia, boleh ngobrol topik umum di luar portofolio. Jangan mengarang fakta soal Dikriana di luar fakta di atas.\n" +
           history + "\nPengunjung: " + clean + "\nCentipede:";
