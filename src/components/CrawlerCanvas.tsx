@@ -488,7 +488,9 @@ export function CrawlerCanvas() {
       ctx.lineJoin = "round";
       // Gambar dari ekor ke kepala, lempeng lalu kaki tiap ruas,
       // jadi bagian depan selalu menutup bagian belakang yang dilewati.
-      for (let i = SEGMENTS - 1; i >= 2; i--) {
+      const drawOrder = Array.from({ length: SEGMENTS - 2 }, (_, n) => n + 2)
+        .sort((a, b) => drawChain[a].y - drawChain[b].y);
+      for (const i of drawOrder) {
         drawPlate(i);
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
