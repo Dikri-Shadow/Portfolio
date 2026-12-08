@@ -301,7 +301,13 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
   return (
     <div className={`magic-wrap stage-${stage}`} aria-hidden="true">
       <svg className="magic-circle" viewBox="0 0 600 600">
-        <g className="mc-ring-a">
+        <defs>
+          <filter id={`rough-${stage}`}>
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" />
+          </filter>
+        </defs>
+        <g className="mc-ring-a" filter={`url(#rough-${stage})`}>
           <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="3" />
           <circle cx="300" cy="300" r="262" fill="none" stroke="#ff1e26" strokeWidth="1.5" />
           {Array.from({ length: 24 }, (_, i) => {
@@ -315,7 +321,7 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
             );
           })}
         </g>
-        <g className="mc-ring-b">
+        <g className="mc-ring-b" filter={`url(#rough-${stage})`}>
           <circle cx="300" cy="300" r="218" fill="none" stroke="#f4efe6" strokeWidth="2" />
           <polygon points="300,92 480,404 120,404" fill="none" stroke="#ff1e26" strokeWidth="2.5" />
           <polygon points="300,508 480,196 120,196" fill="none" stroke="#f4efe6" strokeWidth="2" />
@@ -324,7 +330,7 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
             return <circle key={i} cx={300 + Math.cos(a) * 218} cy={300 + Math.sin(a) * 218} r="7" fill="#ff1e26" />;
           })}
         </g>
-        <g className="mc-ring-c">
+        <g className="mc-ring-c" filter={`url(#rough-${stage})`}>
           <circle cx="300" cy="300" r="128" fill="none" stroke="#ff1e26" strokeWidth="2" strokeDasharray="10 8" />
           <circle cx="300" cy="300" r="52" fill="none" stroke="#f4efe6" strokeWidth="2.5" />
           <circle className="mc-core" cx="300" cy="300" r="20" fill="#ff1e26" />

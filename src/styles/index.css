@@ -637,3 +637,9 @@ footer .brand { margin-right: 0; }
 .stage-5 .mc-ring-c { animation-duration: 5s; }
 .stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
 @keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+.magic-wrap { background: radial-gradient(circle at 50% 45%, #1c0a0b 0%, #0d0d0d 70%); }
+.mc-ring-a circle, .mc-ring-b polygon, .mc-ring-b circle, .mc-ring-c circle { stroke-linecap: round; }
+.stage-1 .mc-ring-c circle { animation-duration: 2.6s; }
+.stage-2 .mc-ring-b polygon { animation-duration: 2.8s; }
+.stage-3 .mc-ring-a circle { animation-duration: 3s; }
+.stage-4 .mc-ring-a text { animation-duration: .8s; }
