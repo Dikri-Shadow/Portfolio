@@ -92,7 +92,42 @@ describe("kelabang follow-the-leader", () => {
   });
 });
 
-import { centipedeSpeed, footLeadOffset } from "../src/lib/redesignLogic";
+import { centipedeSpeed, footLeadOffset, solveLegChain } from "../src/lib/redesignLogic";
+describe("rantai tulang kaki", () => {
+  const lengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2];
+  it("panjang tiap ruas tetap dan ujung nyampe pijakan", () => {
+    const hip = { x: 0, y: 0 };
+    const foot = { x: 24, y: 24 };
+    const pts = solveLegChain(hip, foot, lengths, Math.PI / 2);
+    expect(pts).toHaveLength(8);
+    expect(pts[0]).toEqual(hip);
+    expect(pts[7].x).toBeCloseTo(foot.x, 3);
+    expect(pts[7].y).toBeCloseTo(foot.y, 3);
+    for (let i = 0; i < lengths.length; i++) {
+      const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      expect(d).toBeCloseTo(lengths[i], 2);
+    }
+  });
+  it("kaki dekat badan menekuk lebih dalam daripada kaki jauh", () => {
+    const bend = (pts: { x: number; y: number }[]) => {
+      let total = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const a1 = Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x);
+        const a2 = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+        let d = a2 - a1;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        total += Math.abs(d);
+      }
+      return total;
+    };
+    const near = solveLegChain({ x: 0, y: 0 }, { x: 14, y: 14 }, lengths, Math.PI / 2);
+    const far = solveLegChain({ x: 0, y: 0 }, { x: 34, y: 20 }, lengths, Math.PI / 2);
+    expect(bend(near)).toBeGreaterThan(bend(far));
+    // Tekukan menyebar ke 6 sendi, per sendi di bawah 0,6 radian.
+    expect(bend(far) / 6).toBeLessThan(0.6);
+  });
+});
 describe("offset pijakan kaki", () => {
   it("kecepatan tinggi tidak melempar pijakan melewati batas", () => {
     const fast = footLeadOffset({ x: 576, y: 0 }, 30);

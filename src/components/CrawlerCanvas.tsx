@@ -6,6 +6,7 @@ import {
   steerAngle,
   constrainChainAngles,
   footLeadOffset,
+  solveLegChain,
   type Vec,
 } from "../lib/redesignLogic";
 
@@ -553,25 +554,16 @@ export function CrawlerCanvas() {
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
           const hip = { x: seg.x + Math.cos(poleA) * 11 * s, y: seg.y + Math.sin(poleA) * 11 * s };
-          const bend = 14 * s + (footState.stepping ? 3 : 0) * s;
-          const ctrl = {
-            x: (hip.x + foot.x) / 2 + Math.cos(poleA) * bend,
-            y: (hip.y + foot.y) / 2 + Math.sin(poleA) * bend,
-          };
-          const joints: Vec[] = [];
-          for (let j = 0; j <= 7; j++) {
-            const t = j / 7;
-            const mt = 1 - t;
-            // Tiap podomere bergerak sendiri: gelombang tekukan
-            // berjalan dari pangkal ke ujung kaki mengikuti fase
-            // langkah, ruas tengah paling aktif, ujung paling diam.
-            const wave = Math.sin(now / 85 - j * 0.95 - i * 1.05 + (side > 0 ? Math.PI : 0));
-            const amp = speed < 12 ? 0 : (footState.stepping ? 5.5 : 2.2) * s * Math.sin(t * Math.PI) * Math.min(1, speed / 120);
-            joints.push({
-              x: mt * mt * hip.x + 2 * mt * t * ctrl.x + t * t * foot.x + Math.cos(poleA) * wave * amp,
-              y: mt * mt * hip.y + 2 * mt * t * ctrl.y + t * t * foot.y + Math.sin(poleA) * wave * amp,
-            });
-          }
+          // Tujuh podomere beneran bekerja: panjang tiap ruas tetap
+          // (coxa, trochanter, prefemur, femur, tibia, tarsus 1,
+          // tarsus 2), sendi menekuk menyesuaikan jarak pijakan,
+          // ujung kaki selalu nyampe titik tapaknya. Pas melangkah
+          // arah tekuk berayun kecil mengikuti fase langkah.
+          const sway = footState.stepping && speed >= 12
+            ? Math.sin(now / 85 - i * 1.05 + (side > 0 ? Math.PI : 0)) * 0.1
+            : 0;
+          const boneLengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2].map((v) => v * s);
+          const joints = solveLegChain(hip, foot, boneLengths, poleA + sway);
           // Tabung beruas outline hitam isi krem.
           const legGrad = ctx.createLinearGradient(
             joints[0].x, joints[0].y - 8 * s,

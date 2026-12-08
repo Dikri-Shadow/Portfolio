@@ -91,6 +91,78 @@ export function footLeadOffset(vel: Vec, maxLead: number): Vec {
   return { x: (lead.x / d) * maxLead, y: (lead.y / d) * maxLead };
 }
 
+/** Rantai tulang kaki sungguhan: sendi diletakkan di busur lingkaran
+ *  dari pinggul ke pijakan, jari-jari busur dicari numerik supaya
+ *  panjang tali busur tiap ruas persis lengths[i]. Kaki dekat badan
+ *  busurnya makin melengkung (sendi menekuk), kaki jauh makin lurus.
+ *  poleAngle menentukan sisi lengkungan menekuk. */
+export function solveLegChain(
+  hip: Vec,
+  foot: Vec,
+  lengths: number[],
+  poleAngle: number,
+): Vec[] {
+  const total = lengths.reduce((a, b) => a + b, 0);
+  const dx = foot.x - hip.x;
+  const dy = foot.y - hip.y;
+  const chord = Math.hypot(dx, dy);
+  if (chord >= total || chord < 0.001) {
+    // Terentang penuh: ruas segaris, panjang tetap terjaga.
+    const ux = chord < 0.001 ? Math.cos(poleAngle) : dx / chord;
+    const uy = chord < 0.001 ? Math.sin(poleAngle) : dy / chord;
+    const pts: Vec[] = [{ ...hip }];
+    let acc = 0;
+    for (const len of lengths) {
+      acc += len;
+      pts.push({ x: hip.x + ux * acc, y: hip.y + uy * acc });
+    }
+    return pts;
+  }
+  // Cari R: chord(R) = 2R sin(Theta/2), Theta = jumlah sudut ruas.
+  const chordAt = (r: number) => {
+    let theta = 0;
+    for (const len of lengths) theta += 2 * Math.asin(Math.min(1, len / (2 * r)));
+    return { chord: 2 * r * Math.sin(theta / 2), theta };
+  };
+  let lo = Math.max(...lengths) / 2 + 0.001;
+  let hi = total * 4;
+  // chordAt naik monoton terhadap R menuju total.
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (chordAt(mid).chord < chord) lo = mid;
+    else hi = mid;
+  }
+  const r = (lo + hi) / 2;
+  const { theta } = chordAt(r);
+  const ux = dx / chord;
+  const uy = dy / chord;
+  // Normal sisi lengkungan: pilih yang searah pole.
+  let nx = -uy;
+  let ny = ux;
+  if (nx * Math.cos(poleAngle) + ny * Math.sin(poleAngle) < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const h = r * Math.cos(theta / 2);
+  const midX = (hip.x + foot.x) / 2;
+  const midY = (hip.y + foot.y) / 2;
+  const cx = midX - nx * h;
+  const cy = midY - ny * h;
+  const startA = Math.atan2(hip.y - cy, hip.x - cx);
+  // Arah putar dari pinggul ke pijakan melewati sisi lengkungan.
+  const cross = (hip.x - cx) * (foot.y - cy) - (hip.y - cy) * (foot.x - cx);
+  const dir = cross >= 0 ? 1 : -1;
+  const pts: Vec[] = [{ ...hip }];
+  let acc = 0;
+  for (const len of lengths) {
+    acc += 2 * Math.asin(Math.min(1, len / (2 * r)));
+    const a = startA + dir * acc;
+    pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+  }
+  pts[pts.length - 1] = { ...foot };
+  return pts;
+}
+
 /** Batasi tekukan antar ruas: badan tidak bisa melipat atau berputar
  *  360 derajat di satu titik, tekukan menyebar sepanjang badan. */
 export function constrainChainAngles(
