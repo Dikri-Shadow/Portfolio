@@ -589,9 +589,10 @@ export function CrawlerCanvas() {
             joints[0].x, joints[0].y - 8 * s,
             joints[0].x, joints[0].y + 8 * s,
           );
-          legGrad.addColorStop(0, "#ffffff");
-          legGrad.addColorStop(0.5, "#f4efe2");
-          legGrad.addColorStop(1, "#b8ab8c");
+          const farSide = Math.sin(poleA) < 0;
+          legGrad.addColorStop(0, farSide ? "#d8cbb0" : "#ffffff");
+          legGrad.addColorStop(0.5, farSide ? "#c4b494" : "#f4efe2");
+          legGrad.addColorStop(1, farSide ? "#8f8062" : "#b8ab8c");
           for (const [wdt, col] of [
             [9 * s, "#0a0a0a"],
             [6 * s, legGrad],
@@ -626,8 +627,8 @@ export function CrawlerCanvas() {
           // melengkung bertemu di ujung tajam, menekuk ke bawah.
           const lastJoint = joints[joints.length - 2];
           const clawA = Math.atan2(foot.y - lastJoint.y, foot.x - lastJoint.x);
-          const clawLen = 18 * s;
-          const clawW = 3.4 * s;
+          const clawLen = 7 * s;
+          const clawW = 2.2 * s;
           const tip = {
             x: foot.x + Math.cos(clawA + 0.35) * clawLen,
             y: foot.y + Math.sin(clawA + 0.35) * clawLen,
