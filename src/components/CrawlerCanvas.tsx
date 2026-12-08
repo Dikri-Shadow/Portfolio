@@ -397,10 +397,8 @@ export function CrawlerCanvas() {
         ctx.clip();
         const cx = Math.min(Math.max(gp.x, gp.rect.x + radius), gp.rect.x + gp.rect.w - radius);
         const cy = Math.min(Math.max(gp.y, gp.rect.y + radius * 0.6), gp.rect.y + gp.rect.h - radius * 0.6);
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = gp.rect.bg;
-        ctx.fill();
+        // Tanpa lingkaran mask: ASCII langsung di atas huruf,
+        // tidak ada patch melayang.
         ctx.fillStyle = "#ff1e26";
         for (let gy = -radius; gy <= radius; gy += 14 * s) {
           for (let gx = -radius; gx <= radius; gx += 11 * s) {
