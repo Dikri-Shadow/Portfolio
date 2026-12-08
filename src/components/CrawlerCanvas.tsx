@@ -72,7 +72,7 @@ export function CrawlerCanvas() {
       // ASCII di kotak huruf itu sendiri, bukan di badan/kaki.
       const rects: WordRect[] = [];
       const els = document.querySelectorAll<HTMLElement>(
-        "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption",
+        "h1,h2,h3,h4,p,a,button,li,dt,dd,span,figcaption,div,footer,header,label,strong,em,small",
       );
       els.forEach((el) => {
         let bg = "rgba(0, 0, 0, 0)";
