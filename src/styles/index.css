@@ -603,7 +603,7 @@ footer .brand { margin-right: 0; }
 
 .intro-1 { background: #0a0a0a; }
 .intro-slide { will-change: clip-path, opacity; transform: translateZ(0); }
-.centipede-canvas { z-index: 5; }
+.centipede-canvas { z-index: 60; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @keyframes mcSpin { to { transform: rotate(360deg); } }
 @keyframes mcSpinRev { to { transform: rotate(-360deg); } }
