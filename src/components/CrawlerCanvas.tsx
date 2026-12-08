@@ -408,28 +408,58 @@ export function CrawlerCanvas() {
       }
       ctx.restore();
 
-      // Kaki dua tulang dengan engsel lutut (IK): paha dari badan ke
-      // lutut, betis dari lutut ke telapak yang menapak.
+      // Kaki empat sendi (coxa, femur, tibia, tarsus) diselesaikan
+      // FABRIK: tiap sendi menekuk menyesuaikan pijakan, lebih menekuk
+      // saat kaki terangkat melangkah, lurus mendorong saat menapak.
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       for (let i = SEGMENTS - 1; i >= 2; i--) {
         const seg = drawChain[i];
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const taper = 1;
-        const bone = 36 * s;
         [-1, 1].forEach((side, si) => {
-          const foot = feet[i][si].pos;
-          const dx = foot.x - seg.x;
-          const dy = foot.y - seg.y;
-          const dist = Math.min(Math.hypot(dx, dy), bone * 1.92);
-          const mid = { x: (seg.x + foot.x) / 2, y: (seg.y + foot.y) / 2 };
-          const h = Math.sqrt(Math.max(0, bone * bone - (dist / 2) * (dist / 2)));
-          const perpA = segAngle + side * (Math.PI / 2);
-          const knee = {
-            x: mid.x + Math.cos(perpA) * h * 0.9,
-            y: mid.y + Math.sin(perpA) * h * 0.9,
-          };
-          // Kaki tabung beruas: outline hitam, isi krem.
+          const footState = feet[i][si];
+          const foot = footState.pos;
+          const lengths = [15, 23, 21, 13].map((v) => v * s);
+          const poleA = segAngle + side * (Math.PI / 2);
+          const lift = footState.stepping ? 1 : 0;
+          // Posisi awal sendi melengkung keluar.
+          const joints: Vec[] = [{ ...seg }];
+          let acc = 0;
+          for (let j = 0; j < lengths.length; j++) {
+            acc += lengths[j];
+            const t = acc / lengths.reduce((a, b) => a + b, 0);
+            const bow = Math.sin(t * Math.PI) * (16 + lift * 14) * s;
+            joints.push({
+              x: seg.x + (foot.x - seg.x) * t + Math.cos(poleA) * bow,
+              y: seg.y + (foot.y - seg.y) * t + Math.sin(poleA) * bow,
+            });
+          }
+          joints[joints.length - 1] = { ...foot };
+          // FABRIK: tarik ke telapak, kunci pangkal, ulangi.
+          for (let iter = 0; iter < 3; iter++) {
+            joints[joints.length - 1] = { ...foot };
+            for (let j = joints.length - 2; j >= 0; j--) {
+              const dx = joints[j].x - joints[j + 1].x;
+              const dy = joints[j].y - joints[j + 1].y;
+              const d = Math.hypot(dx, dy) || 1;
+              joints[j] = {
+                x: joints[j + 1].x + (dx / d) * lengths[j],
+                y: joints[j + 1].y + (dy / d) * lengths[j],
+              };
+            }
+            joints[0] = { ...seg };
+            for (let j = 1; j < joints.length; j++) {
+              const dx = joints[j].x - joints[j - 1].x;
+              const dy = joints[j].y - joints[j - 1].y;
+              const d = Math.hypot(dx, dy) || 1;
+              joints[j] = {
+                x: joints[j - 1].x + (dx / d) * lengths[j - 1],
+                y: joints[j - 1].y + (dy / d) * lengths[j - 1],
+              };
+            }
+          }
+          // Tabung beruas outline hitam isi krem.
           for (const [wdt, col] of [
             [7.5 * s, "#0a0a0a"],
             [4.6 * s, "#f4efe2"],
@@ -437,35 +467,27 @@ export function CrawlerCanvas() {
             ctx.strokeStyle = col;
             ctx.lineWidth = wdt;
             ctx.beginPath();
-            ctx.moveTo(seg.x, seg.y);
-            ctx.lineTo(knee.x, knee.y);
-            ctx.lineTo(foot.x, foot.y);
+            ctx.moveTo(joints[0].x, joints[0].y);
+            for (let j = 1; j < joints.length; j++) {
+              ctx.lineTo(joints[j].x, joints[j].y);
+            }
             ctx.stroke();
           }
-          // Garis ruas di tengah paha dan betis.
-          ctx.strokeStyle = "#0a0a0a";
-          ctx.lineWidth = 1.4 * s;
-          for (const tRing of [0.45, 0.75]) {
-            const rx = knee.x + (foot.x - knee.x) * tRing;
-            const ry = knee.y + (foot.y - knee.y) * tRing;
-            const ringA = Math.atan2(foot.y - knee.y, foot.x - knee.x) + Math.PI / 2;
+          // Engsel tiap sendi.
+          for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.moveTo(rx + Math.cos(ringA) * 3.4 * s, ry + Math.sin(ringA) * 3.4 * s);
-            ctx.lineTo(rx - Math.cos(ringA) * 3.4 * s, ry - Math.sin(ringA) * 3.4 * s);
+            ctx.arc(joints[j].x, joints[j].y, 3.4 * s, 0, Math.PI * 2);
+            ctx.fillStyle = "#f4efe2";
+            ctx.fill();
+            ctx.strokeStyle = "#0a0a0a";
+            ctx.lineWidth = 1.3;
             ctx.stroke();
           }
-          // Engsel lutut + telapak runcing.
-          ctx.beginPath();
-          ctx.arc(knee.x, knee.y, Math.max(2, 3.6 * s * taper), 0, Math.PI * 2);
-          ctx.fillStyle = "#f2ead8";
-          ctx.fill();
-          ctx.strokeStyle = "#0a0a0a";
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-          // Telapak runcing kayak cakar: segitiga memanjang searah betis.
-          const clawA = Math.atan2(foot.y - knee.y, foot.x - knee.x);
-          const clawLen = 17 * s * taper;
-          const clawW = 3.4 * s * taper;
+          // Cakar runcing searah ruas terakhir.
+          const lastJoint = joints[joints.length - 2];
+          const clawA = Math.atan2(foot.y - lastJoint.y, foot.x - lastJoint.x);
+          const clawLen = 16 * s;
+          const clawW = 3.2 * s;
           ctx.beginPath();
           ctx.moveTo(
             foot.x + Math.cos(clawA + Math.PI / 2) * clawW,
@@ -480,7 +502,7 @@ export function CrawlerCanvas() {
             foot.y + Math.sin(clawA - Math.PI / 2) * clawW,
           );
           ctx.closePath();
-          ctx.fillStyle = "#f2ead8";
+          ctx.fillStyle = "#f4efe2";
           ctx.fill();
           ctx.strokeStyle = "#0a0a0a";
           ctx.lineWidth = 1;
