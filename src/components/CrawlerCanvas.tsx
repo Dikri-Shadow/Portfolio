@@ -245,8 +245,28 @@ export function CrawlerCanvas() {
             chain[k].x - foot.pos.x,
             chain[k].y - foot.pos.y,
           );
+          // Kaki tidak boleh menginjak badan sendiri: kalau telapak
+          // sudah menyeberang garis badan ke sisi sebaliknya, atau
+          // terlalu dekat ke ruas lain, langsung pindah pijakan.
+          const aheadSeg = chain[Math.max(0, k - 1)];
+          const bodyDx = chain[k].x - aheadSeg.x;
+          const bodyDy = chain[k].y - aheadSeg.y;
+          const cross =
+            bodyDx * (foot.pos.y - chain[k].y) -
+            bodyDy * (foot.pos.x - chain[k].x);
+          const wrongSide = side > 0 ? cross < 0 : cross > 0;
+          let onBody = false;
+          for (let j = 0; j < SEGMENTS; j++) {
+            if (Math.abs(j - k) <= 1) continue;
+            if (
+              Math.hypot(chain[j].x - foot.pos.x, chain[j].y - foot.pos.y) <
+              17 * s
+            ) { onBody = true; break; }
+          }
           if (
             hipDist > reach ||
+            wrongSide ||
+            onBody ||
             (dist > 20 * s && !neighborStepping)
           ) {
             foot.stepping = true;
