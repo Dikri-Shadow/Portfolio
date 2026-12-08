@@ -56,3 +56,15 @@ Dipelajari 9 Des 2026 dari literatur Chilopoda, fokus Scolopendra
 5. Antena kita mulus, aslinya beruas banyak dan meruncing.
 6. Spirakel dan pleurite belum digambar.
 7. Ujung ekor belum ada dua ruas kecil tanpa kaki + telson.
+
+## Koreksi riset mendalam (9 Des 2026)
+
+- Gradien panjang kaki landai: kaki ke-20 sekitar 1,3-1,5 kali kaki
+  pertama (estimasi model), bukan 2 kali.
+- Antena 18-20 artikel, panjang 20-25% badan.
+- Spirakel hanya 9 pasang: ruas 3, 5, 8, 10, 12, 14, 16, 18, 20.
+- Heterotergy: tergite panjang ruas 1,3,5,7,8,10,12,14,16,18,20.
+- Kaki tengah 9-13% panjang badan, lebar badan 9-11%.
+- Kaki ekor sekitar 20% panjang badan, tidak untuk jalan.
+- Duty factor sekitar 0,65 pelan, 0,45 cepat (model).
+- Laporan lengkap: workspace/research_notes/anatomi-kelabang-scolopendra-20261208-1733/report.md
