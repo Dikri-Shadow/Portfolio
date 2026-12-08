@@ -297,14 +297,13 @@ function ProjectModal({
 }
 
 function ManhwaCharacter({ variant = 0 }: { variant?: number }) {
-  const src = `/manhwa/char-${(variant % 4) + 1}.webp`;
+  const src = `/manhwa/char-${(variant % 5) + 1}.webp`;
   return (
     <img
       className="manhwa-img"
       src={src}
-      alt=""
+      alt="" loading="eager" fetchPriority="high"
       aria-hidden="true"
-      style={variant === 4 ? { filter: "hue-rotate(38deg) saturate(1.25)" } : undefined}
     />
   );
 }
