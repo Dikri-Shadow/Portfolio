@@ -205,7 +205,7 @@ export function CrawlerCanvas() {
         angle = edgeX < 0 ? 0 : Math.PI;
         feetInit = false;
       }
-      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.6 : 1);
+      const desiredSpeed = idle && dist < 110 ? 0 : centipedeSpeed(dist) * s * (dist > 800 ? 1.25 : 1);
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
       // Gerak dipecah langkah kecil: satu frame drop di kecepatan
@@ -327,12 +327,12 @@ export function CrawlerCanvas() {
           while (angleDev > Math.PI) angleDev -= Math.PI * 2;
           while (angleDev < -Math.PI) angleDev += Math.PI * 2;
           if (
-            speed > 12 && (
+            speed > 12 && !neighborStepping && !feet[k][1 - si].stepping && (
             hipDist > reach ||
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > (k < 6 || (turnSide !== 0 && side === turnSide) ? 0.45 : 0.8) ||
-            (dist > (turnSide !== 0 && side !== turnSide ? 1 : k < 6 ? 6 : k > 14 ? 14 : speed > 500 ? 7 : 10) * s && (!neighborStepping && !feet[k][1 - si].stepping) && now - foot.landedAt > (speed > 500 ? 20 + k * 2 : 35 + k * 4))
+            (dist > (turnSide !== 0 && side !== turnSide ? 1 : k < 6 ? 6 : k > 14 ? 14 : speed > 500 ? 7 : 10) * s && now - foot.landedAt > (speed > 500 ? 20 + k * 2 : 35 + k * 4))
             )
           ) {
             foot.stepping = true;
