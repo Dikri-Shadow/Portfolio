@@ -37,12 +37,19 @@ export function PortfolioAssistant({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
+  const [messages, setMessages] = useState<Message[]>(() => {
+    try {
+      const saved = localStorage.getItem("centipede-memory");
+      if (saved) return JSON.parse(saved) as Message[];
+    } catch { /* abaikan */ }
+    return [{
       role: "assistant",
       text: "Halo, aku Centipede, AI penjaga portofolio ini. Tanya soal proyek, layanan, harga, pengalaman, atau kemampuan Dikriana, nanti kuantar ke bagian yang relevan.",
-    },
-  ]);
+    }];
+  });
+  useEffect(() => {
+    try { localStorage.setItem("centipede-memory", JSON.stringify(messages.slice(-30))); } catch { /* abaikan */ }
+  }, [messages]);
   const inputRef = useRef<HTMLInputElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -255,7 +262,7 @@ export function PortfolioAssistant({
               </div>
             )}
           </div>
-          {messages.length === 1 && (
+          {!busy && (
             <div className="assistant-prompts">
               {prompts.map((p) => (
                 <button key={p} onClick={() => void ask(p)}>
