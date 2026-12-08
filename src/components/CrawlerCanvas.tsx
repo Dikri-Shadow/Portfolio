@@ -223,7 +223,7 @@ export function CrawlerCanvas() {
         const legLen = 52 * s;
         const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
         const inside = turnSide !== 0 && side === turnSide;
-        const reachF = inside ? 0.5 : turnSide !== 0 ? 0.8 : 0.65;
+        const reachF = 0.65;
         return {
           x: seg.x + Math.cos(a) * legLen * reachF,
           y: seg.y + Math.sin(a) * legLen * reachF,
