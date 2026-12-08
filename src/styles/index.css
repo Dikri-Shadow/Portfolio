@@ -606,3 +606,11 @@ footer .brand { margin-right: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .manhwa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: mcKenBurns 7s ease-in-out infinite alternate; }
 @keyframes mcKenBurns { from { transform: scale(1.02) translateY(0); } to { transform: scale(1.14) translateY(-2.5%); } }
+.magic-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #2a0507 0%, #0a0a0a 68%); }
+.magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); filter: drop-shadow(0 0 18px rgba(255,30,38,.55)); }
+.mc-ring-a { transform-origin: 300px 300px; animation: mcSpin 46s linear infinite; }
+.mc-ring-b { transform-origin: 300px 300px; animation: mcSpinRev 32s linear infinite; }
+.mc-ring-c { transform-origin: 300px 300px; animation: mcSpin 18s linear infinite; }
+.mc-core { animation: mcGlow 1.8s ease-in-out infinite; }
+@keyframes mcSpin { to { transform: rotate(360deg); } }
+@keyframes mcSpinRev { to { transform: rotate(-360deg); } }

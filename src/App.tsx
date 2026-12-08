@@ -296,15 +296,41 @@ function ProjectModal({
   );
 }
 
-function ManhwaCharacter({ variant = 0 }: { variant?: number }) {
-  const src = `/manhwa/panel-${(variant % 4) + 1}.webp`;
+function MagicCircle() {
+  const runes = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
   return (
-    <img
-      className="manhwa-img"
-      src={src}
-      alt="" loading="eager" fetchPriority="high"
-      aria-hidden="true"
-    />
+    <div className="magic-wrap" aria-hidden="true">
+      <svg className="magic-circle" viewBox="0 0 600 600">
+        <g className="mc-ring-a">
+          <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="3" />
+          <circle cx="300" cy="300" r="262" fill="none" stroke="#ff1e26" strokeWidth="1.5" />
+          {Array.from({ length: 24 }, (_, i) => {
+            const a = (i / 24) * Math.PI * 2;
+            return (
+              <text key={i} x={300 + Math.cos(a) * 272} y={300 + Math.sin(a) * 272}
+                fill="#ff1e26" fontSize="24" textAnchor="middle" dominantBaseline="middle"
+                transform={`rotate(${(a * 180) / Math.PI + 90} ${300 + Math.cos(a) * 272} ${300 + Math.sin(a) * 272})`}>
+                {runes[i % runes.length]}
+              </text>
+            );
+          })}
+        </g>
+        <g className="mc-ring-b">
+          <circle cx="300" cy="300" r="218" fill="none" stroke="#f4efe6" strokeWidth="2" />
+          <polygon points="300,92 480,404 120,404" fill="none" stroke="#ff1e26" strokeWidth="2.5" />
+          <polygon points="300,508 480,196 120,196" fill="none" stroke="#f4efe6" strokeWidth="2" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2;
+            return <circle key={i} cx={300 + Math.cos(a) * 218} cy={300 + Math.sin(a) * 218} r="7" fill="#ff1e26" />;
+          })}
+        </g>
+        <g className="mc-ring-c">
+          <circle cx="300" cy="300" r="128" fill="none" stroke="#ff1e26" strokeWidth="2" strokeDasharray="10 8" />
+          <circle cx="300" cy="300" r="52" fill="none" stroke="#f4efe6" strokeWidth="2.5" />
+          <circle className="mc-core" cx="300" cy="300" r="20" fill="#ff1e26" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -533,18 +559,12 @@ export default function App() {
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
             <div className="intro-slide intro-1">
-              <ManhwaCharacter />
+              <MagicCircle />
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>
               
             </div>
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="intro-slide intro-1">
-                <ManhwaCharacter variant={n} />
-                <div className="intro-word" />
-              </div>
-            ))}
             <div className="intro-slide intro-2">
               <p className="intro-index" aria-hidden="true">01</p>
               <h2 className="intro-word">Website.</h2>
