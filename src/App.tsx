@@ -300,7 +300,7 @@ function MagicCircle({ stage = 5 }: { stage?: number }) {
   const runes = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
   return (
     <div className={`magic-wrap stage-${stage}`} aria-hidden="true">
-      <svg className="magic-circle" viewBox="0 0 600 600">
+      <svg className="magic-circle" viewBox="-70 -70 740 740">
         <defs>
           <filter id={`rough-${stage}`}>
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="n" />
