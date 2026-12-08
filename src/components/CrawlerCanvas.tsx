@@ -438,7 +438,16 @@ export function CrawlerCanvas() {
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         [-1, 1].forEach((side, si) => {
           const footState = feet[i][si];
-          const foot = footState.pos;
+          // Pijakan tidak pernah digambar lebih jauh dari 80% panjang
+          // kaki, jadi pas menukik kaki tidak lurus memanjang.
+          const rawFoot = footState.pos;
+          const fdx = rawFoot.x - seg.x;
+          const fdy = rawFoot.y - seg.y;
+          const fDist = Math.hypot(fdx, fdy) || 1;
+          const maxReach = 52 * s * 0.8;
+          const foot = fDist > maxReach
+            ? { x: seg.x + (fdx / fDist) * maxReach, y: seg.y + (fdy / fDist) * maxReach }
+            : rawFoot;
           // Kaki tujuh podomere: coxa, trochanter, prefemur, femur,
           // tibia, tarsus 1, tarsus 2, ditambah cakar di ujung.
           // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
