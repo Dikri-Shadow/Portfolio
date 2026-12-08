@@ -621,7 +621,7 @@ export function CrawlerCanvas() {
       };
       // Kaki sisi jauh dulu, badan, lalu kaki sisi dekat: yang jauh
       // setengah tertutup badan, yang dekat terlihat semua.
-      for (const i of drawOrder) drawPlate(i);
+      [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
       drawPlate(1);
       drawLegs(false);
       drawLegs(true);
