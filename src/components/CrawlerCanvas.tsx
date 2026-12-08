@@ -246,7 +246,7 @@ export function CrawlerCanvas() {
           const foot = feet[k][si];
           const ideal = legIdeal(k, side);
           if (foot.stepping) {
-            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 70 : speed > 280 ? 100 : 140));
+            const t = Math.min(1, (now - foot.stepStart) / (speed > 500 ? 100 : speed > 280 ? 140 : 190));
             const ease = t * t * (3 - 2 * t);
             foot.pos = {
               x: foot.from.x + (foot.to.x - foot.from.x) * ease,
@@ -309,7 +309,7 @@ export function CrawlerCanvas() {
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > (k < 6 || (turnSide !== 0 && side === turnSide) ? 0.45 : 0.8) ||
-            (dist > (turnSide !== 0 && side !== turnSide ? 3 : k < 6 ? 12 : k > 14 ? 6 : speed > 500 ? 13 : 20) * s && (!neighborStepping && !feet[k][1 - si].stepping) && now - foot.landedAt > (k < 6 ? 30 : speed > 500 ? 25 : 90))
+            (dist > (turnSide !== 0 && side !== turnSide ? 2 : k < 6 ? 6 : k > 14 ? 3 : speed > 500 ? 7 : 10) * s && (!neighborStepping && !feet[k][1 - si].stepping) && now - foot.landedAt > (k < 6 ? 30 : speed > 500 ? 25 : 90))
             )
           ) {
             foot.stepping = true;
