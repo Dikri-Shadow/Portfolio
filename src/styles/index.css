@@ -702,3 +702,5 @@ footer .brand { margin-right: 0; }
 .hero-stage { transform: translateZ(0); }
 .stage-1 .magic-circle, .stage-2 .magic-circle, .stage-3 .magic-circle, .stage-4 .magic-circle { transform: none; }
 .stage-1 .mc-ring-c, .stage-2 .mc-ring-b { transform: none; }
+.stage-5 .magic-circle { width: min(104vw, 84svh); height: min(104vw, 84svh); }
+@media (max-width: 720px) { .stage-5 .magic-circle { width: 96vw; height: 96vw; } }
