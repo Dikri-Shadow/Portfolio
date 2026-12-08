@@ -296,10 +296,18 @@ function ProjectModal({
   );
 }
 
-function ManhwaCharacter() {
+const MC_VARIANTS = [
+  { bg: "#9e0b0f", accent: "#c8102e", eye: "#ff1e26", label: "01" },
+  { bg: "#101820", accent: "#2e6fc8", eye: "#57b6ff", label: "02" },
+  { bg: "#1a0f2e", accent: "#7b2ec8", eye: "#c857ff", label: "03" },
+  { bg: "#0f2418", accent: "#1faa59", eye: "#57ff9a", label: "04" },
+  { bg: "#241a08", accent: "#e08a1e", eye: "#ffb347", label: "05" },
+];
+function ManhwaCharacter({ variant = 0 }: { variant?: number }) {
+  const v = MC_VARIANTS[variant % MC_VARIANTS.length];
   return (
     <svg className="manhwa-char" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="800" height="1000" fill="#9e0b0f" />
+      <rect width="800" height="1000" fill={v.bg} />
       <circle className="mc-moon" cx="590" cy="230" r="170" fill="#f4efe6" />
       <circle cx="590" cy="230" r="170" fill="none" stroke="#0a0a0a" strokeWidth="10" />
       {Array.from({ length: 26 }, (_, i) => (
@@ -309,10 +317,14 @@ function ManhwaCharacter() {
         <path className="mc-coat" d="M400 300 L250 980 L360 900 L420 990 L520 880 L610 980 L520 320 Q400 250 400 300Z" fill="#0a0a0a" />
         <path d="M400 180 Q300 200 310 340 Q320 450 400 470 Q480 450 490 340 Q500 200 400 180Z" fill="#141414" />
         <path d="M400 215 Q335 235 340 335 Q345 415 400 430 Q455 415 460 335 Q465 235 400 215Z" fill="#050505" />
-        <ellipse className="mc-eye" cx="368" cy="330" rx="17" ry="7" fill="#ff1e26" />
-        <ellipse className="mc-eye" cx="432" cy="330" rx="17" ry="7" fill="#ff1e26" />
-        <path d="M330 470 Q400 520 470 470 L500 560 Q400 620 300 560Z" fill="#c8102e" />
-        <path className="mc-scarf" d="M470 500 Q620 470 700 560 Q600 560 500 600Z" fill="#c8102e" />
+        <ellipse className="mc-eye" cx="368" cy="330" rx="17" ry="7" fill={v.eye} />
+        <ellipse className="mc-eye" cx="432" cy="330" rx="17" ry="7" fill={v.eye} />
+        <path d="M330 470 Q400 520 470 470 L500 560 Q400 620 300 560Z" fill={v.accent} />
+        <path className="mc-scarf" d="M470 500 Q620 470 700 560 Q600 560 500 600Z" fill={v.accent} />
+        {variant === 1 && <path d="M520 560 L720 240 L745 255 L560 600Z" fill="#dfe6ee" />}
+        {variant === 2 && <><line x1="600" y1="300" x2="660" y2="900" stroke="#3a2410" strokeWidth="16" /><circle className="mc-eye" cx="598" cy="285" r="34" fill={v.eye} /></>}
+        {variant === 3 && <path d="M300 240 L250 120 L330 200 M500 240 L550 120 L470 200" stroke="#0a0a0a" strokeWidth="26" fill="none" />}
+        {variant === 4 && <path d="M320 420 Q120 300 60 520 Q200 520 320 560 M480 420 Q680 300 740 520 Q600 520 480 560" fill="#0a0a0a" opacity="0.92" />}
         <path d="M315 620 L180 900 L230 915 L355 680Z" fill="#0a0a0a" />
         <path d="M490 620 L640 880 L595 900 L455 680Z" fill="#0a0a0a" />
       </g>
@@ -553,6 +565,12 @@ export default function App() {
               </div>
               <p className="scroll-hint" aria-hidden="true">Gulir</p>
             </div>
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="intro-slide intro-1">
+                <ManhwaCharacter variant={n} />
+                <div className="intro-word"><p className="intro-index" aria-hidden="true">0{n + 1}</p></div>
+              </div>
+            ))}
             <div className="intro-slide intro-2">
               <p className="intro-index" aria-hidden="true">01</p>
               <h2 className="intro-word">Website.</h2>
