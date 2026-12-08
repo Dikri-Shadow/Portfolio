@@ -296,17 +296,11 @@ function ProjectModal({
   );
 }
 
-function MagicCircle({ stage = 5 }: { stage?: number }) {
+function MagicCircle() {
   const runes = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
   return (
-    <div className={`magic-wrap stage-${stage}`} aria-hidden="true">
+    <div className="magic-wrap" aria-hidden="true">
       <svg className="magic-circle" viewBox="-70 -70 740 740">
-        <defs>
-          <filter id={`rough-${stage}`}>
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" />
-          </filter>
-        </defs>
         <g className="mc-ring-a">
           <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="7" />
           <circle cx="300" cy="300" r="262" fill="none" stroke="#ff1e26" strokeWidth="4" />
@@ -615,7 +609,7 @@ export default function App() {
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
             <div className="intro-slide intro-1">
-              <MagicCircle stage={4} />
+              <MagicCircle />
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>

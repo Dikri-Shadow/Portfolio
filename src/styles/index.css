@@ -600,15 +600,7 @@ footer .brand { margin-right: 0; }
 .mc-ring-a { animation: mcSpin 120s linear 2.6s infinite; }
 .mc-ring-b { animation: mcSpinRev 90s linear 2.2s infinite; }
 .mc-ring-c { animation: mcSpin 60s linear 1.8s infinite; }
-.stage-5 .mc-ring-a { animation-duration: 30s; animation-delay: .4s; }
-.stage-5 .mc-ring-b { animation-duration: 22s; animation-delay: .4s; }
-.stage-5 .mc-ring-c { animation-duration: 14s; animation-delay: .4s; }
 
-.stage-5 .mc-core { animation: mcGlow 1.6s ease-in-out infinite; }
-.stage-5 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
-.stage-1 .mc-ring-a, .stage-1 .mc-ring-b, .stage-1 .mc-dread { opacity: 0; }
-.stage-2 .mc-ring-a, .stage-2 .mc-dread { opacity: 0; }
-.stage-3 .mc-ring-a text { opacity: 0; }
 .intro-1 { background: #0a0a0a; }
 .intro-slide { will-change: clip-path, opacity; transform: translateZ(0); }
 .centipede-canvas { z-index: 5; }
@@ -616,12 +608,10 @@ footer .brand { margin-right: 0; }
 @keyframes mcSpin { to { transform: rotate(360deg); } }
 @keyframes mcSpinRev { to { transform: rotate(-360deg); } }
 @keyframes mcGlow { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
-@keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @media (max-width: 720px) {
   .magic-circle { width: 92vw; height: 92vw; }
   .mc-dread line:nth-child(even) { display: none; }
   .mc-eye-ring { display: none; }
-  .stage-5 .mc-eye-ring { display: block; }
-  .scanlines { display: none; }
+    .scanlines { display: none; }
 }
 .intro-slide { background: #0a0a0a !important; }
