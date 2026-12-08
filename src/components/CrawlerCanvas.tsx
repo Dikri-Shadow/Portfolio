@@ -241,9 +241,9 @@ export function CrawlerCanvas() {
         const seg = chain[k];
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const legLen = 34 * s * legScale(k);
+        const legLen = 38 * s * legScale(k);
         const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
-        const reachF = 0.65;
+        const reachF = 0.82;
         return {
           x: seg.x + Math.cos(a) * legLen * reachF,
           y: seg.y + Math.sin(a) * legLen * reachF,
@@ -289,7 +289,7 @@ export function CrawlerCanvas() {
           // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
           // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
           // melangkah walau tetangga lagi melangkah.
-          const reach = 34 * s * 1.15 * legScale(k);
+          const reach = 38 * s * 1.15 * legScale(k);
           const hipDist = Math.hypot(
             chain[k].x - foot.pos.x,
             chain[k].y - foot.pos.y,
@@ -556,7 +556,7 @@ export function CrawlerCanvas() {
           const fdx = rawFoot.x - seg.x;
           const fdy = rawFoot.y - seg.y;
           const fDist = Math.hypot(fdx, fdy) || 1;
-          const maxReach = 34 * s * 0.85 * legScale(i);
+          const maxReach = 38 * s * 0.9 * legScale(i);
           const foot = fDist > maxReach
             ? { x: seg.x + (fdx / fDist) * maxReach, y: seg.y + (fdy / fDist) * maxReach }
             : rawFoot;
@@ -565,7 +565,7 @@ export function CrawlerCanvas() {
           // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
-          const hip = { x: seg.x + Math.cos(poleA) * 11 * s, y: seg.y + Math.sin(poleA) * 11 * s };
+          const hip = { x: seg.x + Math.cos(poleA) * 8 * s, y: seg.y + Math.sin(poleA) * 8 * s };
           // Tujuh podomere beneran bekerja: panjang tiap ruas tetap
           // (coxa, trochanter, prefemur, femur, tibia, tarsus 1,
           // tarsus 2), sendi menekuk menyesuaikan jarak pijakan,
@@ -574,7 +574,7 @@ export function CrawlerCanvas() {
           const sway = footState.stepping && speed >= 12
             ? Math.sin(now / 85 - i * 1.05 + (side > 0 ? Math.PI : 0)) * 0.1
             : 0;
-          const boneLengths = [2.7, 1.4, 8.2, 7.5, 6.8, 4.1, 2.4].map((v) => v * s * legScale(i));
+          const boneLengths = [3, 1.5, 9.1, 8.4, 7.6, 4.6, 2.7].map((v) => v * s * legScale(i));
           const joints = solveLegChain(hip, foot, boneLengths, poleA + sway);
           // Tabung beruas outline hitam isi krem.
           const legGrad = ctx.createLinearGradient(
