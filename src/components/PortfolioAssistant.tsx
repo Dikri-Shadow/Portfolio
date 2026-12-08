@@ -111,12 +111,16 @@ export function PortfolioAssistant({
         const { id } = (await askRes.json()) as { id?: string };
         if (!id) throw new Error();
         let text = "";
-        for (let i = 0; i < 18 && !text; i++) {
+        for (let i = 0; i < 6 && !text; i++) {
           await new Promise((r) => setTimeout(r, 5000));
           const a = (await (await fetch(relay + "/answer?id=" + id)).json()) as { done: boolean; answer?: string };
           if (a.done && a.answer) text = a.answer;
         }
-        if (!text) throw new Error();
+        if (!text) {
+          const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt));
+          text = (await res.text()).trim();
+          if (!res.ok || !text || /free limit/i.test(text)) throw new Error();
+        }
         setMessages((v) => [...v, { role: "assistant", text, source: "ollama" }]);
       } catch {
         setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean, messages.filter((m) => m.role === "user").map((m) => m.text)) }]);
