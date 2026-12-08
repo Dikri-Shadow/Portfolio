@@ -193,7 +193,7 @@ export function CrawlerCanvas() {
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
         const legLen = 52 * s;
-        const a = segAngle + side * (Math.PI / 2.45);
+        const a = segAngle + side * (Math.PI / 2.15);
         return {
           x: seg.x + Math.cos(a) * legLen * 0.92,
           y: seg.y + Math.sin(a) * legLen * 0.92,
@@ -262,10 +262,22 @@ export function CrawlerCanvas() {
               17 * s
             ) { onBody = true; break; }
           }
+          const footAngle = Math.atan2(
+            foot.pos.y - chain[k].y,
+            foot.pos.x - chain[k].x,
+          );
+          const idealAngle = Math.atan2(
+            ideal.y - chain[k].y,
+            ideal.x - chain[k].x,
+          );
+          let angleDev = footAngle - idealAngle;
+          while (angleDev > Math.PI) angleDev -= Math.PI * 2;
+          while (angleDev < -Math.PI) angleDev += Math.PI * 2;
           if (
             hipDist > reach ||
             wrongSide ||
             onBody ||
+            Math.abs(angleDev) > 1.05 ||
             (dist > (k > SEGMENTS * 0.66 ? 15 : 24) * s && !neighborStepping && now - foot.landedAt > (k > SEGMENTS * 0.66 ? 70 : 140) &&
               Math.sin(now / Math.max(90, 260 - speed * 0.22) - k * 1.05 + (side > 0 ? Math.PI : 0)) > -0.2)
           ) {
@@ -420,7 +432,7 @@ export function CrawlerCanvas() {
         [-1, 1].forEach((side, si) => {
           const footState = feet[i][si];
           const foot = footState.pos;
-          const lengths = [15, 23, 21, 13].map((v) => v * s);
+          const lengths = [27, 27, 15].map((v) => v * s);
           const poleA = segAngle + side * (Math.PI / 2);
           const lift = footState.stepping ? 1 : 0;
           // Posisi awal sendi melengkung keluar.
@@ -429,7 +441,7 @@ export function CrawlerCanvas() {
           for (let j = 0; j < lengths.length; j++) {
             acc += lengths[j];
             const t = acc / lengths.reduce((a, b) => a + b, 0);
-            const bow = Math.sin(t * Math.PI) * (16 + lift * 14) * s;
+            const bow = Math.sin(t * Math.PI) * (7 + lift * 8) * s;
             joints.push({
               x: seg.x + (foot.x - seg.x) * t + Math.cos(poleA) * bow,
               y: seg.y + (foot.y - seg.y) * t + Math.sin(poleA) * bow,
@@ -476,7 +488,7 @@ export function CrawlerCanvas() {
           // Engsel tiap sendi.
           for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.arc(joints[j].x, joints[j].y, 3.4 * s, 0, Math.PI * 2);
+            ctx.arc(joints[j].x, joints[j].y, 2.6 * s, 0, Math.PI * 2);
             ctx.fillStyle = "#f4efe2";
             ctx.fill();
             ctx.strokeStyle = "#0a0a0a";
