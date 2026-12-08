@@ -84,7 +84,22 @@ export function PortfolioAssistant({
     setBusy(true);
     setError(false);
     if (isStaticDeployment) {
-      setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean, messages.filter((m) => m.role === "user").map((m) => m.text)) }]);
+      // Centipede ngobrol beneran lewat AI gratis, ingat konteks,
+      // topik umum juga bisa. Kalau gagal, jawaban terverifikasi.
+      try {
+        const history = messages.slice(-6).map((m) => (m.role === "user" ? "Pengunjung: " : "Centipede: ") + m.text).join("\n");
+        const prompt =
+          "Kamu Centipede, AI penjaga portofolio Dikriana, mahasiswa Teknik Informatika semester 7 UMMI Sukabumi. " +
+          "Fakta: produk live Kedatangan undangan digital 6 tema, 10 demo landing page UMKM, chatbot FAQ, otomasi n8n, video vertikal, open source di GitHub Dikri-Shadow, terbuka internship, demo dulu baru bayar, harga final dibahas setelah kebutuhan jelas. " +
+          "Jawab singkat, ramah, bahasa Indonesia, boleh ngobrol topik umum di luar portofolio. Jangan mengarang fakta soal Dikriana di luar fakta di atas.\n" +
+          history + "\nPengunjung: " + clean + "\nCentipede:";
+        const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt));
+        const text = (await res.text()).trim();
+        if (!res.ok || !text || /free limit/i.test(text)) throw new Error();
+        setMessages((v) => [...v, { role: "assistant", text, source: "ollama" }]);
+      } catch {
+        setMessages((v) => [...v, { role: "assistant", ...staticAssistantAnswer(clean, messages.filter((m) => m.role === "user").map((m) => m.text)) }]);
+      }
       setBusy(false);
       return;
     }
@@ -166,7 +181,7 @@ export function PortfolioAssistant({
                 <p>{m.text}</p>
                 {m.role === "assistant" && m.source && (
                   <small>
-                    {m.source === "ollama" ? "AI lokal" : "Jawaban terverifikasi"}
+                    {m.source === "ollama" ? "Centipede AI" : "Jawaban terverifikasi"}
                   </small>
                 )}
                 {m.relatedSection && (
