@@ -527,10 +527,11 @@ export function CrawlerCanvas() {
           // Sendi tersebar sepanjang lengkung kaki, tekukan dibagi
           // rata tiap sendi.
           const poleA = segAngle + side * (Math.PI / 2);
+          const hip = { x: seg.x + Math.cos(poleA) * 11 * s, y: seg.y + Math.sin(poleA) * 11 * s };
           const bend = 24 * s + (footState.stepping ? 4 : 0) * s;
           const ctrl = {
-            x: (seg.x + foot.x) / 2 + Math.cos(poleA) * bend,
-            y: (seg.y + foot.y) / 2 + Math.sin(poleA) * bend,
+            x: (hip.x + foot.x) / 2 + Math.cos(poleA) * bend,
+            y: (hip.y + foot.y) / 2 + Math.sin(poleA) * bend,
           };
           const joints: Vec[] = [];
           for (let j = 0; j <= 7; j++) {
@@ -542,8 +543,8 @@ export function CrawlerCanvas() {
             const wave = Math.sin(now / 85 - j * 0.95 - i * 1.05 + (side > 0 ? Math.PI : 0));
             const amp = speed < 12 ? 0 : (footState.stepping ? 5.5 : 2.2) * s * Math.sin(t * Math.PI) * Math.min(1, speed / 120);
             joints.push({
-              x: mt * mt * seg.x + 2 * mt * t * ctrl.x + t * t * foot.x + Math.cos(poleA) * wave * amp,
-              y: mt * mt * seg.y + 2 * mt * t * ctrl.y + t * t * foot.y + Math.sin(poleA) * wave * amp,
+              x: mt * mt * hip.x + 2 * mt * t * ctrl.x + t * t * foot.x + Math.cos(poleA) * wave * amp,
+              y: mt * mt * hip.y + 2 * mt * t * ctrl.y + t * t * foot.y + Math.sin(poleA) * wave * amp,
             });
           }
           // Tabung beruas outline hitam isi krem.
