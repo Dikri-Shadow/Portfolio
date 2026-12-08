@@ -619,3 +619,5 @@ footer .brand { margin-right: 0; }
 .intro-2 h2 { color: var(--red-bright); text-shadow: 8px 8px 0 rgba(255,30,38,.25); }
 .intro-3 h2 { color: #f2f2f2; text-shadow: 8px 8px 0 var(--red); }
 .intro-2 .intro-sub, .intro-3 .intro-sub { max-width: 34ch; font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1.5; margin-top: 18px; }
+.centipede-canvas { opacity: 0; animation: centipedeIn 1.2s ease 6s forwards; }
+@keyframes centipedeIn { to { opacity: 1; } }
