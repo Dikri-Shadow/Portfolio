@@ -447,22 +447,27 @@ export default function App() {
           },
         },
       });
-      // Tiap slide cuma menggambar lapisan barunya, yang lama tetap utuh.
-      const layerOf = [".mc-ring-c", ".mc-ring-b", ".mc-ring-a", ".mc-dread", null];
+      // Proses a sampai z: tiap elemen digambar satu-satu berurutan
+      // mengikuti scroll, dari inti sampai darah, baru aktif.
+      const order = [".mc-ring-c", ".mc-ring-b", ".mc-ring-a", ".mc-dread"];
       slides.slice(0, 5).forEach((slide, i) => {
-        const strokes = slide.querySelectorAll(".magic-circle circle, .magic-circle polygon, .magic-circle line, .magic-circle path, .magic-circle rect");
-        strokes.forEach((el, j) => {
-          const layer = layerOf[i];
-          const isNew = layer !== null && el.closest(layer) !== null;
-          if (isNew) {
+        const groups = order.map((sel) => Array.from(slide.querySelectorAll(sel + " circle, " + sel + " polygon, " + sel + " line, " + sel + " path, " + sel + " rect")));
+        const all = groups.flat();
+        all.forEach((el, j) => {
+          const stage = groups.findIndex((g) => g.includes(el));
+          if (stage < i) {
+            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
+          } else if (stage === i) {
+            const pos = groups[i].indexOf(el);
             hero.fromTo(el,
               { strokeDasharray: 1800, strokeDashoffset: 1800 },
-              { strokeDashoffset: 0, ease: "none", duration: 0.85 },
-              i + (j / Math.max(strokes.length, 1)) * 0.5);
+              { strokeDashoffset: 0, ease: "none", duration: 0.55 },
+              i + (pos / Math.max(groups[i].length, 1)) * 0.9);
           } else {
-            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
+            gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 1800 });
           }
         });
+        void all;
       });
       slides.forEach((slide, i) => {
         if (i === 0) return;
