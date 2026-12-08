@@ -214,7 +214,7 @@ export function CrawlerCanvas() {
       // dekat, kecepatan balik normal walau belum muncul di layar.
       const desiredSpeed = idle && dist < 110 ? 0 : Math.min(
         760 * s,
-        centipedeSpeed(dist) * s * (dist > 800 ? 1.7 : dist > 450 ? 1.2 : 1),
+        centipedeSpeed(dist) * s * (dist > 800 ? 2 : dist > 450 ? 1.2 : 1),
       );
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
       // Tanpa batasan kotak: boleh keluar masuk tepi layar.
