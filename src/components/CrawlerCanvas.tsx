@@ -222,7 +222,7 @@ export function CrawlerCanvas() {
         chain = constrainChainAngles(followChain(chain, nextHead, spacing()), spacing(), 0.5);
       }
 
-      if (Math.floor(now / 400) !== Math.floor((now - dt * 1000) / 400)) cacheWords();
+      if (Math.floor(now / 1200) !== Math.floor((now - dt * 1000) / 1200)) cacheWords();
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
       // Koordinat dokumen: scroll cepat ninggalin kelabang di halaman
@@ -241,7 +241,7 @@ export function CrawlerCanvas() {
         const seg = chain[k];
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const legLen = 52 * s * legScale(k);
+        const legLen = 34 * s * legScale(k);
         const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
         const reachF = 0.65;
         return {
@@ -289,7 +289,7 @@ export function CrawlerCanvas() {
           // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
           // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
           // melangkah walau tetangga lagi melangkah.
-          const reach = 36 * s * 1.72 * legScale(k);
+          const reach = 34 * s * 1.15 * legScale(k);
           const hipDist = Math.hypot(
             chain[k].x - foot.pos.x,
             chain[k].y - foot.pos.y,
@@ -329,7 +329,7 @@ export function CrawlerCanvas() {
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > (k < 6 || (turnSide !== 0 && side === turnSide) ? 0.45 : 0.8) ||
-            (dist > (turnSide !== 0 && side !== turnSide ? 1 : k < 6 ? 6 : k > 14 ? 14 : speed > 500 ? 7 : 10) * s && (!neighborStepping && !feet[k][1 - si].stepping) && now - foot.landedAt > (k < 6 ? 30 : speed > 500 ? 25 : 90))
+            (dist > (turnSide !== 0 && side !== turnSide ? 1 : k < 6 ? 6 : k > 14 ? 14 : speed > 500 ? 7 : 10) * s && (!neighborStepping && !feet[k][1 - si].stepping) && now - foot.landedAt > (speed > 500 ? 20 + k * 2 : 35 + k * 4))
             )
           ) {
             foot.stepping = true;
@@ -493,7 +493,7 @@ export function CrawlerCanvas() {
         // Lempeng ruas.
         // Lempeng tergit persegi membulat, krem outline hitam.
         ctx.beginPath();
-        ctx.roundRect(-r * 1.05, -r * 0.8, r * 2.1, r * 1.6, r * 0.45);
+        ctx.roundRect(-r * 0.85, -r * 0.97, r * 1.7, r * 1.94, r * 0.45);
         const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
         armorGrad.addColorStop(0, "#8f8468");
         armorGrad.addColorStop(0.22, "#ffffff");
@@ -556,7 +556,7 @@ export function CrawlerCanvas() {
           const fdx = rawFoot.x - seg.x;
           const fdy = rawFoot.y - seg.y;
           const fDist = Math.hypot(fdx, fdy) || 1;
-          const maxReach = 52 * s * 0.8 * legScale(i);
+          const maxReach = 34 * s * 0.85 * legScale(i);
           const foot = fDist > maxReach
             ? { x: seg.x + (fdx / fDist) * maxReach, y: seg.y + (fdy / fDist) * maxReach }
             : rawFoot;
@@ -574,7 +574,7 @@ export function CrawlerCanvas() {
           const sway = footState.stepping && speed >= 12
             ? Math.sin(now / 85 - i * 1.05 + (side > 0 ? Math.PI : 0)) * 0.1
             : 0;
-          const boneLengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2].map((v) => v * s * legScale(i));
+          const boneLengths = [2.7, 1.4, 8.2, 7.5, 6.8, 4.1, 2.4].map((v) => v * s * legScale(i));
           const joints = solveLegChain(hip, foot, boneLengths, poleA + sway);
           // Tabung beruas outline hitam isi krem.
           const legGrad = ctx.createLinearGradient(
@@ -674,7 +674,7 @@ export function CrawlerCanvas() {
           const sway = Math.sin(now / 420 + side) * 0.12;
           const segLens = [18, 15, 11, 9, 5].map((v) => v * s);
           const pts: Vec[] = [{ ...tailSeg }];
-          let a = tailA + side * (0.42 + sway);
+          let a = tailA + side * (0.27 + sway);
           for (let j = 0; j < segLens.length; j++) {
             const prev = pts[j];
             pts.push({ x: prev.x + Math.cos(a) * segLens[j], y: prev.y + Math.sin(a) * segLens[j] });
@@ -705,8 +705,8 @@ export function CrawlerCanvas() {
         const open = 0.55 + Math.sin(now / 650) * 0.16 + (speed > 320 ? 0.25 : 0);
         for (const side of [-1, 1] as const) {
           const hipF = { x: base.x + Math.cos(angle + side * 1.15) * 12 * s, y: base.y + Math.sin(angle + side * 1.15) * 12 * s };
-          const elbow = { x: hipF.x + Math.cos(angle + side * open) * 20 * s, y: hipF.y + Math.sin(angle + side * open) * 20 * s };
-          const tipF = { x: elbow.x + Math.cos(angle - side * 0.35) * 26 * s, y: elbow.y + Math.sin(angle - side * 0.35) * 26 * s };
+          const elbow = { x: hipF.x + Math.cos(angle + side * open) * 26 * s, y: hipF.y + Math.sin(angle + side * open) * 26 * s };
+          const tipF = { x: elbow.x + Math.cos(angle - side * 0.35) * 34 * s, y: elbow.y + Math.sin(angle - side * 0.35) * 34 * s };
           ctx.lineCap = "round";
           ctx.strokeStyle = "#160b06"; ctx.lineWidth = 11 * s;
           ctx.beginPath(); ctx.moveTo(hipF.x, hipF.y); ctx.lineTo(elbow.x, elbow.y); ctx.stroke();
@@ -720,25 +720,13 @@ export function CrawlerCanvas() {
           ctx.quadraticCurveTo(elbow.x + Math.cos(angle + side * 0.15) * 14 * s, elbow.y + Math.sin(angle + side * 0.15) * 14 * s, tipF.x, tipF.y); ctx.stroke();
         }
       }
-      // Kepala tengkorak hitam, mata merah, tanduk panjang.
+      // Cephalic plate pipih, tanpa tanduk dan gigi karangan.
       {
         const seg = drawChain[0];
         const r = 15 * s;
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(angle);
-        ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = 1.8 * s;
-        for (const side of [-1, 1] as const) {
-          ctx.beginPath();
-          ctx.moveTo(r * 0.7, side * r * 0.45);
-          ctx.quadraticCurveTo(r * 2.1, side * r * 1.15, r * 3.1, side * r * 0.55);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(r * 0.4, side * r * 0.8);
-          ctx.quadraticCurveTo(r * 1.5, side * r * 1.9, r * 2.5, side * r * 2.1);
-          ctx.stroke();
-        }
         // Lapisan bawah kepala, offset ke bawah: ketebalan 3D.
         ctx.beginPath();
         ctx.ellipse(r * 0.12, r * 0.34, r * 1.45, r * 0.95, 0, 0, Math.PI * 2);
@@ -767,31 +755,6 @@ export function CrawlerCanvas() {
         ctx.ellipse(r * 0.25, r * 0.62, r * 0.95, r * 0.3, 0.25, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(90,78,55,0.35)";
         ctx.fill();
-        // Rahang runcing.
-        ctx.beginPath();
-        ctx.moveTo(r * 1.1, -r * 0.5);
-        ctx.lineTo(r * 2.05, 0);
-        ctx.lineTo(r * 1.1, r * 0.5);
-        ctx.closePath();
-        ctx.fillStyle = "#f2ead8";
-        ctx.fill();
-        // Gigi taring rahang.
-        ctx.fillStyle = "#ffffff";
-        for (let tooth = 0; tooth < 4; tooth++) {
-          const tx = r * (0.55 + tooth * 0.34);
-          ctx.beginPath();
-          ctx.moveTo(tx, -r * 0.42);
-          ctx.lineTo(tx + r * 0.16, -r * 0.42);
-          ctx.lineTo(tx + r * 0.08, -r * 0.05);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(tx, r * 0.42);
-          ctx.lineTo(tx + r * 0.16, r * 0.42);
-          ctx.lineTo(tx + r * 0.08, r * 0.05);
-          ctx.closePath();
-          ctx.fill();
-        }
         ctx.restore();
       }
 
@@ -823,10 +786,10 @@ export function CrawlerCanvas() {
           const od = (7 + Math.floor(o / 2) * 4.5) * s;
           const eye = { x: hx + Math.cos(oa) * od, y: hy + Math.sin(oa) * od };
           ctx.beginPath();
-          ctx.shadowColor = "#ff1e26"; ctx.shadowBlur = 7 * s;
+          
           ctx.arc(eye.x, eye.y, 2.3 * s, 0, Math.PI * 2);
           ctx.fillStyle = "#e01e26"; ctx.fill();
-          ctx.shadowBlur = 0;
+          
         }
       }
 
