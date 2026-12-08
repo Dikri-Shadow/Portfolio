@@ -4,6 +4,7 @@ import {
   centipedeSpeed,
   followChain,
   steerAngle,
+  constrainChainAngles,
   type Vec,
 } from "../lib/redesignLogic";
 
@@ -150,7 +151,22 @@ export function CrawlerCanvas() {
       // Kepala membelok terbatas 2.4 rad/detik: belokan lebar dan smooth,
       // badan mengikuti lewat rantai, bukan ikut berputar kaku.
       if (dist > 6) {
-        angle = steerAngle(angle, Math.atan2(dy, dx), (speed > 320 ? 3.4 : 2.2) * dt);
+        // Leher ada batasnya: kepala tidak bisa menoleh lebih dari
+        // sekitar 55 derajat dari arah badan, jadi putar balik selalu
+        // berupa lengkung lebar, bukan kepala berputar 360 derajat.
+        const bodyAngle = Math.atan2(
+          chain[0].y - chain[2].y,
+          chain[0].x - chain[2].x,
+        );
+        let desired = Math.atan2(dy, dx);
+        let neckDiff = desired - bodyAngle;
+        while (neckDiff > Math.PI) neckDiff -= Math.PI * 2;
+        while (neckDiff < -Math.PI) neckDiff += Math.PI * 2;
+        neckDiff = Math.max(-0.96, Math.min(0.96, neckDiff));
+        desired = bodyAngle + neckDiff;
+        angle = steerAngle(angle, desired, (speed > 320 ? 1.7 : 1.25) * dt);
+        // Target di belakang: melambat sambil melengkung lebar.
+        if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
       const desiredSpeed = centipedeSpeed(dist) * s;
       speed += (desiredSpeed - speed) * Math.min(1, dt * 3.4);
@@ -159,7 +175,7 @@ export function CrawlerCanvas() {
         x: head.x + Math.cos(angle) * speed * dt,
         y: head.y + Math.sin(angle) * speed * dt,
       };
-      chain = followChain(chain, nextHead, spacing());
+      chain = constrainChainAngles(followChain(chain, nextHead, spacing()), spacing(), 0.5);
 
       if (Math.floor(now / 120) !== Math.floor((now - dt * 1000) / 120)) cacheWords();
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
@@ -341,10 +357,29 @@ export function CrawlerCanvas() {
           ctx.strokeStyle = "#0a0a0a";
           ctx.lineWidth = 1.2;
           ctx.stroke();
+          // Telapak runcing kayak cakar: segitiga memanjang searah betis.
+          const clawA = Math.atan2(foot.y - knee.y, foot.x - knee.x);
+          const clawLen = 17 * s * taper;
+          const clawW = 3.4 * s * taper;
           ctx.beginPath();
-          ctx.arc(foot.x, foot.y, Math.max(1.4, 2.4 * s * taper), 0, Math.PI * 2);
+          ctx.moveTo(
+            foot.x + Math.cos(clawA + Math.PI / 2) * clawW,
+            foot.y + Math.sin(clawA + Math.PI / 2) * clawW,
+          );
+          ctx.lineTo(
+            foot.x + Math.cos(clawA) * clawLen,
+            foot.y + Math.sin(clawA) * clawLen,
+          );
+          ctx.lineTo(
+            foot.x + Math.cos(clawA - Math.PI / 2) * clawW,
+            foot.y + Math.sin(clawA - Math.PI / 2) * clawW,
+          );
+          ctx.closePath();
           ctx.fillStyle = "#f2ead8";
           ctx.fill();
+          ctx.strokeStyle = "#0a0a0a";
+          ctx.lineWidth = 1;
+          ctx.stroke();
         });
       }
 

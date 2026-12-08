@@ -80,3 +80,27 @@ export function centipedeSpeed(distance: number): number {
   if (distance <= 2) return 0;
   return distance < 160 ? distance * 0.9 : Math.min(950, 144 + (distance - 160) * 1.35);
 }
+
+/** Batasi tekukan antar ruas: badan tidak bisa melipat atau berputar
+ *  360 derajat di satu titik, tekukan menyebar sepanjang badan. */
+export function constrainChainAngles(
+  points: Vec[],
+  spacing: number,
+  maxBend: number,
+): Vec[] {
+  if (points.length < 3) return points.map((pt) => ({ ...pt }));
+  const out: Vec[] = [{ ...points[0] }, { ...points[1] }];
+  let prevAngle = Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x);
+  for (let i = 2; i < points.length; i++) {
+    const prev = out[i - 1];
+    let a = Math.atan2(points[i].y - prev.y, points[i].x - prev.x);
+    let diff = a - prevAngle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    diff = Math.max(-maxBend, Math.min(maxBend, diff));
+    a = prevAngle + diff;
+    out.push({ x: prev.x + Math.cos(a) * spacing, y: prev.y + Math.sin(a) * spacing });
+    prevAngle = a;
+  }
+  return out;
+}

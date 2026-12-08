@@ -4,6 +4,7 @@ import {
   kneePoint,
   splitWords,
   tabFromSection,
+  constrainChainAngles,
 } from "../src/lib/redesignLogic";
 
 describe("kneePoint inverse kinematics dua tulang", () => {
@@ -98,5 +99,17 @@ describe("kecepatan kelabang jarak", () => {
     expect(centipedeSpeed(120)).toBeLessThan(160);
     expect(centipedeSpeed(0)).toBe(0);
     expect(centipedeSpeed(400)).toBeGreaterThan(centipedeSpeed(120));
+  });
+});
+
+describe("constrainChainAngles tekukan badan", () => {
+  it("badan melipat balik dibatasi, tidak putar 360 di satu ruas", () => {
+    const folded = [
+      { x: 0, y: 0 }, { x: 13, y: 0 }, { x: 0, y: 0 }, { x: 13, y: 0 },
+    ];
+    const out = constrainChainAngles(folded, 13, 0.55);
+    const a1 = Math.atan2(out[1].y - out[0].y, out[1].x - out[0].x);
+    const a2 = Math.atan2(out[2].y - out[1].y, out[2].x - out[1].x);
+    expect(Math.abs(a2 - a1)).toBeLessThanOrEqual(0.56);
   });
 });
