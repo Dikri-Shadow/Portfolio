@@ -624,3 +624,16 @@ footer .brand { margin-right: 0; }
 @keyframes mcRuneIn { from { opacity: 0; } to { opacity: 1; } }
 .magic-wrap::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255,30,38,.5), transparent 55%); animation: mcFlash 1.4s ease-out both; pointer-events: none; }
 @keyframes mcFlash { from { opacity: 1; } to { opacity: 0; } }
+.stage-1 .mc-ring-a, .stage-1 .mc-ring-b { opacity: 0; }
+.stage-1 .magic-circle { width: min(38vw, 30svh); height: min(38vw, 30svh); }
+.stage-2 .mc-ring-a { opacity: 0; }
+.stage-2 .magic-circle { width: min(58vw, 46svh); height: min(58vw, 46svh); }
+.stage-3 .mc-ring-a text { opacity: 0; }
+.stage-3 .magic-circle { width: min(76vw, 60svh); height: min(76vw, 60svh); }
+.stage-4 .magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); }
+.stage-5 .magic-circle { width: min(118vw, 92svh); height: min(118vw, 92svh); filter: drop-shadow(0 0 42px rgba(255,30,38,.95)); animation: mcEnter 1.2s cubic-bezier(.16,1,.3,1) both, mcPulse 1.6s 1.2s ease-in-out infinite; }
+.stage-5 .mc-ring-a { animation-duration: 14s; }
+.stage-5 .mc-ring-b { animation-duration: 9s; }
+.stage-5 .mc-ring-c { animation-duration: 5s; }
+.stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
+@keyframes mcPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }

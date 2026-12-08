@@ -296,10 +296,10 @@ function ProjectModal({
   );
 }
 
-function MagicCircle() {
+function MagicCircle({ stage = 5 }: { stage?: number }) {
   const runes = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
   return (
-    <div className="magic-wrap" aria-hidden="true">
+    <div className={`magic-wrap stage-${stage}`} aria-hidden="true">
       <svg className="magic-circle" viewBox="0 0 600 600">
         <g className="mc-ring-a">
           <circle cx="300" cy="300" r="282" fill="none" stroke="#ff1e26" strokeWidth="3" />
@@ -559,12 +559,18 @@ export default function App() {
         <section id="home" className="hero-driver" aria-label="Beranda">
           <div className="hero-stage">
             <div className="intro-slide intro-1">
-              <MagicCircle />
+              <MagicCircle stage={1} />
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>
               
             </div>
+            {[2, 3, 4, 5].map((n) => (
+              <div key={n} className="intro-slide intro-1">
+                <MagicCircle stage={n} />
+                <div className="intro-word" />
+              </div>
+            ))}
             <div className="intro-slide intro-2">
               <p className="intro-index" aria-hidden="true">01</p>
               <h2 className="intro-word">Website.</h2>
