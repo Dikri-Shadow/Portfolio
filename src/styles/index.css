@@ -614,7 +614,7 @@ footer .brand { margin-right: 0; }
   .mc-eye-ring { display: none; }
     .scanlines { display: none; }
 }
-.intro-slide { background: #0a0a0a !important; }
+.intro-1 { background: #0a0a0a; } .intro-2, .intro-3, .intro-4 { background: transparent !important; }
 .intro-2, .intro-3 { color: #f2f2f2; }
 .intro-2 h2 { color: var(--red-bright); text-shadow: 8px 8px 0 rgba(255,30,38,.25); }
 .intro-3 h2 { color: #f2f2f2; text-shadow: 8px 8px 0 var(--red); }
@@ -629,6 +629,6 @@ footer .brand { margin-right: 0; }
 .mantra-active .mc-core { animation: mcGlow 1.2s ease-in-out infinite; }
 .mantra-active .mc-eye-ring { animation: mcGlow 1.8s ease-in-out infinite; }
 
-.intro-2 .magic-wrap, .intro-3 .magic-wrap { opacity: .35; }
+.intro-2 .magic-wrap, .intro-3 .magic-wrap { display: none; }
 .intro-2 .intro-word, .intro-3 .intro-word { position: relative; z-index: 2; }
 .intro-3 .intro-word { position: absolute; right: 6vw; bottom: 8svh; width: auto; text-align: right; }
