@@ -643,3 +643,8 @@ footer .brand { margin-right: 0; }
 .stage-2 .mc-ring-b polygon { animation-duration: 2.8s; }
 .stage-3 .mc-ring-a circle { animation-duration: 3s; }
 .stage-4 .mc-ring-a text { animation-duration: .8s; }
+/* satu dasar yang sama, tiap tahap menambah lapisan di atasnya */
+.stage-1 .magic-circle, .stage-2 .magic-circle, .stage-3 .magic-circle, .stage-4 .magic-circle { width: min(92vw, 72svh); height: min(92vw, 72svh); }
+.stage-1 .mc-ring-b, .stage-1 .mc-ring-a { opacity: 0; }
+.stage-2 .mc-ring-a { opacity: 0; }
+.stage-3 .mc-ring-a text { opacity: 0; }
