@@ -233,11 +233,15 @@ export function CrawlerCanvas() {
       // melewatinya, kaki terangkat melangkah maju saat terlalu jauh
       // tertinggal. Tetangga sesisi tidak melangkah bersamaan, jadi
       // gelombangnya beriringan dari kepala ke ekor.
+      // Anatomi asli: kaki makin ke belakang makin panjang, pasangan
+      // terakhir jauh lebih panjang dari yang pertama supaya tidak
+      // saling bertabrakan saat melangkah.
+      const legScale = (k: number) => 0.85 + ((k - 2) / (SEGMENTS - 3)) * 0.35;
       const legIdeal = (k: number, side: number): Vec => {
         const seg = chain[k];
         const ahead = chain[Math.max(0, k - 1)];
         const segAngle = Math.atan2(seg.y - ahead.y, seg.x - ahead.x);
-        const legLen = 52 * s;
+        const legLen = 52 * s * legScale(k);
         const a = segAngle + side * (Math.PI / 2.15) + (k % 2 === 0 ? 0.12 : -0.12) + (k > 14 ? (k - 14) * 0.03 : 0);
         const reachF = 0.65;
         return {
@@ -285,7 +289,7 @@ export function CrawlerCanvas() {
           // Kaki tidak boleh tertinggal sampai memanjang: jarak pinggul
           // ke telapak dibatasi jangkauan dua tulang, lewat itu langsung
           // melangkah walau tetangga lagi melangkah.
-          const reach = 36 * s * 1.72;
+          const reach = 36 * s * 1.72 * legScale(k);
           const hipDist = Math.hypot(
             chain[k].x - foot.pos.x,
             chain[k].y - foot.pos.y,
@@ -489,7 +493,7 @@ export function CrawlerCanvas() {
         // Lempeng ruas.
         // Lempeng tergit persegi membulat, krem outline hitam.
         ctx.beginPath();
-        ctx.roundRect(-r * 1.1, -r * 0.95, r * 2.2, r * 1.9, r * 0.5);
+        ctx.roundRect(-r * 1.05, -r * 0.8, r * 2.1, r * 1.6, r * 0.45);
         const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
         armorGrad.addColorStop(0, "#8f8468");
         armorGrad.addColorStop(0.22, "#ffffff");
@@ -516,6 +520,14 @@ export function CrawlerCanvas() {
         ctx.strokeStyle = "#f2ead8";
         ctx.lineWidth = 1.8;
         ctx.stroke();
+        // Spirakel: hanya 9 pasang, di ruas tertentu saja.
+        if (![3, 5, 8, 10, 12, 14, 16, 18, 20].includes(i)) { ctx.restore(); return; }
+        for (const side of [-1, 1] as const) {
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.35, side * r * 0.78, r * 0.22, r * 0.13, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#241d12";
+          ctx.fill();
+        }
         ctx.restore();
       };
       // Kaki tujuh podomere (coxa, femur, tibia, tarsus) diselesaikan
@@ -544,7 +556,7 @@ export function CrawlerCanvas() {
           const fdx = rawFoot.x - seg.x;
           const fdy = rawFoot.y - seg.y;
           const fDist = Math.hypot(fdx, fdy) || 1;
-          const maxReach = 52 * s * 0.8;
+          const maxReach = 52 * s * 0.8 * legScale(i);
           const foot = fDist > maxReach
             ? { x: seg.x + (fdx / fDist) * maxReach, y: seg.y + (fdy / fDist) * maxReach }
             : rawFoot;
@@ -562,7 +574,7 @@ export function CrawlerCanvas() {
           const sway = footState.stepping && speed >= 12
             ? Math.sin(now / 85 - i * 1.05 + (side > 0 ? Math.PI : 0)) * 0.1
             : 0;
-          const boneLengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2].map((v) => v * s);
+          const boneLengths = [5.2, 4.2, 7.3, 12.5, 10.4, 7.3, 5.2].map((v) => v * s * legScale(i));
           const joints = solveLegChain(hip, foot, boneLengths, poleA + sway);
           // Tabung beruas outline hitam isi krem.
           const legGrad = ctx.createLinearGradient(
@@ -573,8 +585,8 @@ export function CrawlerCanvas() {
           legGrad.addColorStop(0.5, "#f4efe2");
           legGrad.addColorStop(1, "#b8ab8c");
           for (const [wdt, col] of [
-            [7 * s, "#0a0a0a"],
-            [4.4 * s, legGrad],
+            [9 * s, "#0a0a0a"],
+            [6 * s, legGrad],
           ] as const) {
             ctx.strokeStyle = col;
             ctx.lineWidth = wdt;
@@ -588,7 +600,7 @@ export function CrawlerCanvas() {
           // Engsel tiap sendi.
           for (let j = 1; j < joints.length - 1; j++) {
             ctx.beginPath();
-            ctx.arc(joints[j].x, joints[j].y, 1.8 * s, 0, Math.PI * 2);
+            ctx.arc(joints[j].x, joints[j].y, 1.15 * s, 0, Math.PI * 2);
             const ball = ctx.createRadialGradient(
               joints[j].x - 1.2 * s, joints[j].y - 1.2 * s, 0.5,
               joints[j].x, joints[j].y, 3.4 * s,
@@ -651,26 +663,61 @@ export function CrawlerCanvas() {
       [...drawOrder].sort((a,b)=>drawChain[a].y-drawChain[b].y).forEach((i)=>drawPlate(i));
       drawPlate(1);
       drawLegs(true);
-      // Kaki terminal di ekor: panjang ke belakang, sensorik.
+      // Ultimate legs: tebal beruas berduri, terarah ke belakang
+      // terangkat, tidak ikut melangkah. Panjang sekitar seperlima
+      // badan, ruas prefemur paling panjang.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
         const tailAhead = drawChain[SEGMENTS - 3];
         const tailA = Math.atan2(tailSeg.y - tailAhead.y, tailSeg.x - tailAhead.x);
         for (const side of [-1, 1] as const) {
-          const sway = Math.sin(now / 420 + side) * 0.14;
-          for (const pass of [0, 1]) {
-          ctx.strokeStyle = pass === 0 ? "#111111" : "#f2ead8";
-          ctx.lineWidth = (pass === 0 ? 4.2 : 2.4) * s;
-          ctx.beginPath();
-          ctx.moveTo(tailSeg.x, tailSeg.y);
-          ctx.quadraticCurveTo(
-            tailSeg.x + Math.cos(tailA + side * 0.35 + sway) * 44 * s,
-            tailSeg.y + Math.sin(tailA + side * 0.35 + sway) * 44 * s,
-            tailSeg.x + Math.cos(tailA + side * 0.55 + sway) * 78 * s,
-            tailSeg.y + Math.sin(tailA + side * 0.55 + sway) * 78 * s,
-          );
-          ctx.stroke();
+          const sway = Math.sin(now / 420 + side) * 0.12;
+          const segLens = [18, 15, 11, 9, 5].map((v) => v * s);
+          const pts: Vec[] = [{ ...tailSeg }];
+          let a = tailA + side * (0.42 + sway);
+          for (let j = 0; j < segLens.length; j++) {
+            const prev = pts[j];
+            pts.push({ x: prev.x + Math.cos(a) * segLens[j], y: prev.y + Math.sin(a) * segLens[j] });
+            a += side * 0.1;
           }
+          for (let j = 0; j < segLens.length; j++) {
+            const wdt = (7 - j * 1.1) * s;
+            ctx.strokeStyle = "#0a0a0a"; ctx.lineWidth = wdt + 2.4 * s;
+            ctx.beginPath(); ctx.moveTo(pts[j].x, pts[j].y); ctx.lineTo(pts[j + 1].x, pts[j + 1].y); ctx.stroke();
+            ctx.strokeStyle = j % 2 === 0 ? "#e8dcc0" : "#d8c8a4"; ctx.lineWidth = wdt;
+            ctx.beginPath(); ctx.moveTo(pts[j].x, pts[j].y); ctx.lineTo(pts[j + 1].x, pts[j + 1].y); ctx.stroke();
+            // Duri hitam di ruas pangkal.
+            if (j < 2) {
+              const mx = (pts[j].x + pts[j + 1].x) / 2, my = (pts[j].y + pts[j + 1].y) / 2;
+              const sa = Math.atan2(pts[j + 1].y - pts[j].y, pts[j + 1].x - pts[j].x) + side * 1.9;
+              ctx.strokeStyle = "#0a0a0a"; ctx.lineWidth = 2 * s;
+              ctx.beginPath(); ctx.moveTo(mx, my);
+              ctx.lineTo(mx + Math.cos(sa) * 9 * s, my + Math.sin(sa) * 9 * s); ctx.stroke();
+            }
+          }
+        }
+      }
+      // Forcipules: cakar bisa di bawah kepala, pangkal gemuk lalu
+      // tarsungulum sabit meruncing, membuka menyamping dan menutup
+      // menyilang. Warna amber kontras, ujung gelap.
+      {
+        const base = drawChain[1];
+        const open = 0.55 + Math.sin(now / 650) * 0.16 + (speed > 320 ? 0.25 : 0);
+        for (const side of [-1, 1] as const) {
+          const hipF = { x: base.x + Math.cos(angle + side * 1.15) * 12 * s, y: base.y + Math.sin(angle + side * 1.15) * 12 * s };
+          const elbow = { x: hipF.x + Math.cos(angle + side * open) * 20 * s, y: hipF.y + Math.sin(angle + side * open) * 20 * s };
+          const tipF = { x: elbow.x + Math.cos(angle - side * 0.35) * 26 * s, y: elbow.y + Math.sin(angle - side * 0.35) * 26 * s };
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#160b06"; ctx.lineWidth = 11 * s;
+          ctx.beginPath(); ctx.moveTo(hipF.x, hipF.y); ctx.lineTo(elbow.x, elbow.y); ctx.stroke();
+          ctx.strokeStyle = "#b85c1e"; ctx.lineWidth = 8 * s;
+          ctx.beginPath(); ctx.moveTo(hipF.x, hipF.y); ctx.lineTo(elbow.x, elbow.y); ctx.stroke();
+          ctx.strokeStyle = "#160b06"; ctx.lineWidth = 6.5 * s;
+          ctx.beginPath(); ctx.moveTo(elbow.x, elbow.y);
+          ctx.quadraticCurveTo(elbow.x + Math.cos(angle + side * 0.15) * 14 * s, elbow.y + Math.sin(angle + side * 0.15) * 14 * s, tipF.x, tipF.y); ctx.stroke();
+          ctx.strokeStyle = "#e08a3c"; ctx.lineWidth = 4 * s;
+          ctx.beginPath(); ctx.moveTo(elbow.x, elbow.y);
+          ctx.quadraticCurveTo(elbow.x + Math.cos(angle + side * 0.15) * 14 * s, elbow.y + Math.sin(angle + side * 0.15) * 14 * s, tipF.x, tipF.y); ctx.stroke();
         }
       }
       // Kepala tengkorak hitam, mata merah, tanduk panjang.
@@ -748,47 +795,39 @@ export function CrawlerCanvas() {
         ctx.restore();
       }
 
-      // Kepala: antena melengkung, mata putih, taring kecil.
+      // Kepala: antena beruas meruncing, gugus 4 ocelli tiap sisi.
       const hx = chain[0].x;
       const hy = chain[0].y;
       for (const side of [-1, 1] as const) {
         const sway = Math.sin(now / 240 + side) * 0.16;
         const a1 = angle + side * 0.5 + sway;
         const a2 = angle + side * 0.95 + sway * 1.6;
-        for (const pass of [0, 1]) {
-        ctx.strokeStyle = pass === 0 ? "#111111" : "#f4efe6";
-        ctx.lineWidth = (pass === 0 ? 3.8 : 2) * s;
-        ctx.beginPath();
-        ctx.moveTo(hx + Math.cos(angle) * 10 * s, hy + Math.sin(angle) * 10 * s);
-        ctx.quadraticCurveTo(
-          hx + Math.cos(a1) * 30 * s,
-          hy + Math.sin(a1) * 30 * s,
-          hx + Math.cos(a2) * 52 * s,
-          hy + Math.sin(a2) * 52 * s,
-        );
-        ctx.stroke();
+        const p0 = { x: hx + Math.cos(angle) * 10 * s, y: hy + Math.sin(angle) * 10 * s };
+        const p1 = { x: hx + Math.cos(a1) * 34 * s, y: hy + Math.sin(a1) * 34 * s };
+        const p2 = { x: hx + Math.cos(a2) * 62 * s, y: hy + Math.sin(a2) * 62 * s };
+        // 14 artikel antena, pangkal gemuk ujung meruncing.
+        let prev = p0;
+        for (let j = 1; j <= 14; j++) {
+          const tt = j / 14, mt = 1 - tt;
+          const pt = { x: mt*mt*p0.x + 2*mt*tt*p1.x + tt*tt*p2.x, y: mt*mt*p0.y + 2*mt*tt*p1.y + tt*tt*p2.y };
+          const wdt = (3.6 - tt * 2.2) * s;
+          ctx.strokeStyle = "#111111"; ctx.lineWidth = wdt + 1.6 * s;
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+          ctx.strokeStyle = j % 2 === 0 ? "#f4efe6" : "#d9cdb2"; ctx.lineWidth = wdt;
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+          prev = pt;
         }
-        const eye = {
-          x: hx + Math.cos(angle + side * 0.65) * 8 * s,
-          y: hy + Math.sin(angle + side * 0.65) * 8 * s,
-        };
-        const eyeGrad = ctx.createRadialGradient(
-          eye.x - 1.6 * s, eye.y - 1.6 * s, 0.5, eye.x, eye.y, 5 * s,
-        );
-        eyeGrad.addColorStop(0, "#ff8a8a");
-        eyeGrad.addColorStop(0.45, "#e01e26");
-        eyeGrad.addColorStop(1, "#6d060a");
-        ctx.fillStyle = eyeGrad;
-        ctx.beginPath();
-        ctx.shadowColor = "#ff1e26";
-        ctx.shadowBlur = 12 * s;
-        ctx.arc(eye.x, eye.y, 4.6 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(eye.x - 1.5 * s, eye.y - 1.5 * s, 1.3 * s, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.fill();
+        // Gugus ocelli: 4 titik kecil di sisi kepala.
+        for (let o = 0; o < 4; o++) {
+          const oa = angle + side * (0.5 + (o % 2) * 0.28);
+          const od = (7 + Math.floor(o / 2) * 4.5) * s;
+          const eye = { x: hx + Math.cos(oa) * od, y: hy + Math.sin(oa) * od };
+          ctx.beginPath();
+          ctx.shadowColor = "#ff1e26"; ctx.shadowBlur = 7 * s;
+          ctx.arc(eye.x, eye.y, 2.3 * s, 0, Math.PI * 2);
+          ctx.fillStyle = "#e01e26"; ctx.fill();
+          ctx.shadowBlur = 0;
+        }
       }
 
     };
