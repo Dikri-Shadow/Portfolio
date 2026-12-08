@@ -49,12 +49,12 @@ export function CrawlerCanvas() {
     }));
     angle = -0.35;
     type Foot = {
-      pos: Vec; from: Vec; to: Vec; stepStart: number; stepping: boolean;
+      pos: Vec; from: Vec; to: Vec; stepStart: number; stepping: boolean; landedAt: number;
     };
     const feet: Foot[][] = Array.from({ length: SEGMENTS }, () =>
       [-1, 1].map(() => ({
         pos: { x: -200, y: -200 }, from: { x: -200, y: -200 },
-        to: { x: -200, y: -200 }, stepStart: 0, stepping: false,
+        to: { x: -200, y: -200 }, stepStart: 0, stepping: false, landedAt: 0,
       })),
     );
     let feetInit = false;
@@ -226,6 +226,7 @@ export function CrawlerCanvas() {
             };
             if (t >= 1) {
               foot.stepping = false;
+              foot.landedAt = now;
               foot.pos = { ...foot.to };
             }
             return;
@@ -263,37 +264,25 @@ export function CrawlerCanvas() {
               17 * s
             ) { onBody = true; break; }
           }
-          let onFoot = false;
-          for (let j = 2; j < SEGMENTS && !onFoot; j++) {
-            for (let sj = 0; sj < 2; sj++) {
-              if (j === k && sj === si) continue;
-              const other = feet[j][sj];
-              if (other.stepping) continue;
-              if (
-                Math.hypot(other.pos.x - foot.pos.x, other.pos.y - foot.pos.y) <
-                13 * s
-              ) { onFoot = true; break; }
-            }
-          }
           if (
             hipDist > reach ||
             wrongSide ||
             onBody ||
-            onFoot ||
-            (dist > 20 * s && !neighborStepping)
+            (dist > 24 * s && !neighborStepping && now - foot.landedAt > 140)
           ) {
             foot.stepping = true;
             foot.stepStart = now;
             foot.from = { ...foot.pos };
-            // Pijakan baru dipilih yang bebas: tidak di atas badan,
-            // tidak di atas kaki lain.
+            // Pijakan baru: geser kecil searah badan kalau titik ideal
+            // ketabrak badan/kaki lain, tetap di sisi yang benar dan
+            // dalam jangkauan tulang.
             const base = {
               x: ideal.x + headVel.x * 0.16,
               y: ideal.y + headVel.y * 0.16,
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
-                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 20 * s)
+                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 18 * s)
                   return true;
               }
               for (let j = 2; j < SEGMENTS; j++) {
@@ -301,9 +290,7 @@ export function CrawlerCanvas() {
                   if (j === k && sj === si) continue;
                   const other = feet[j][sj];
                   const otherPos = other.stepping ? other.to : other.pos;
-                  if (
-                    Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 18 * s
-                  )
+                  if (Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 14 * s)
                     return true;
                 }
               }
@@ -311,14 +298,16 @@ export function CrawlerCanvas() {
             };
             let chosen = base;
             if (blocked(chosen)) {
-              outer: for (const ring of [16, 28, 42]) {
-                for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
-                  const cand = {
-                    x: base.x + Math.cos(a) * ring * s,
-                    y: base.y + Math.sin(a) * ring * s,
-                  };
-                  if (!blocked(cand)) { chosen = cand; break outer; }
-                }
+              const dirA = Math.atan2(bodyDy, bodyDx);
+              for (const shift of [18, -18, 32, -32]) {
+                const cand = {
+                  x: base.x + Math.cos(dirA) * shift * s,
+                  y: base.y + Math.sin(dirA) * shift * s,
+                };
+                if (
+                  !blocked(cand) &&
+                  Math.hypot(chain[k].x - cand.x, chain[k].y - cand.y) < reach
+                ) { chosen = cand; break; }
               }
             }
             foot.to = chosen;
