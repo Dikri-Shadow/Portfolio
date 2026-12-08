@@ -179,7 +179,7 @@ export function CrawlerCanvas() {
         let turnDiff = angle - prevAngle;
         while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
         while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
-        turnSide = Math.abs(turnDiff) > 0.004 ? Math.sign(turnDiff) : 0;
+        turnSide = Math.abs(turnDiff) > 0.004 ? -Math.sign(turnDiff) : 0;
         // Target di belakang: melambat sambil melengkung lebar.
         if (Math.abs(neckDiff) > 0.8) speed = Math.min(speed, 300);
       }
