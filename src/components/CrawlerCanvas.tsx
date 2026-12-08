@@ -195,8 +195,8 @@ export function CrawlerCanvas() {
         const legLen = 52 * s;
         const a = segAngle + side * (Math.PI / 2.15);
         return {
-          x: seg.x + Math.cos(a) * legLen * 0.92,
-          y: seg.y + Math.sin(a) * legLen * 0.92,
+          x: seg.x + Math.cos(a) * legLen * 0.76,
+          y: seg.y + Math.sin(a) * legLen * 0.76,
         };
       };
       if (!feetInit) {
@@ -440,7 +440,7 @@ export function CrawlerCanvas() {
           for (let j = 0; j < lengths.length; j++) {
             acc += lengths[j];
             const t = acc / lengths.reduce((a, b) => a + b, 0);
-            const bow = Math.sin(t * Math.PI) * (7 + lift * 8) * s;
+            const bow = Math.sin(t * Math.PI) * (15 + lift * 9) * s;
             joints.push({
               x: seg.x + (foot.x - seg.x) * t + Math.cos(poleA) * bow,
               y: seg.y + (foot.y - seg.y) * t + Math.sin(poleA) * bow,
