@@ -427,6 +427,49 @@ export function CrawlerCanvas() {
       }
       ctx.restore();
 
+      // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
+      // besar di tengah, arsiran, duri samping runcing.
+      for (let i = SEGMENTS - 1; i >= 1; i--) {
+        const seg = drawChain[i];
+        const ahead = drawChain[i - 1];
+        const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
+        const taper = 1 - (i / SEGMENTS) * 0.58;
+        const r = 13 * s * taper * (i % 2 === 0 ? 1.12 : 0.88);
+        ctx.save();
+        ctx.translate(seg.x, seg.y);
+        ctx.rotate(segAngle);
+        // Lempeng ruas.
+        // Lempeng tergit persegi membulat, krem outline hitam.
+        ctx.beginPath();
+        ctx.roundRect(-r * 1.05, -r * 0.92, r * 2.1, r * 1.84, r * 0.42);
+        const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
+        armorGrad.addColorStop(0, "#8f8468");
+        armorGrad.addColorStop(0.22, "#ffffff");
+        armorGrad.addColorStop(0.5, i % 2 === 0 ? "#f7f1de" : "#ece1c8");
+        armorGrad.addColorStop(0.82, "#c9bb9c");
+        armorGrad.addColorStop(1, "#6f6450");
+        ctx.fillStyle = armorGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Kilau specular di punggung lempeng.
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.15, -r * 0.48, r * 0.72, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fill();
+        // Garis tengah lempeng.
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.95, 0);
+        ctx.lineTo(r * 0.95, 0);
+        ctx.strokeStyle = "rgba(10,10,10,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.strokeStyle = "#f2ead8";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
       // Kaki empat sendi (coxa, femur, tibia, tarsus) diselesaikan
       // FABRIK: tiap sendi menekuk menyesuaikan pijakan, lebih menekuk
       // saat kaki terangkat melangkah, lurus mendorong saat menapak.
@@ -545,49 +588,6 @@ export function CrawlerCanvas() {
         });
       }
 
-      // Badan: ruas vertebra memanjang putih tulang, lubang oval hitam
-      // besar di tengah, arsiran, duri samping runcing.
-      for (let i = SEGMENTS - 1; i >= 1; i--) {
-        const seg = drawChain[i];
-        const ahead = drawChain[i - 1];
-        const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
-        const taper = 1 - (i / SEGMENTS) * 0.58;
-        const r = 13 * s * taper * (i % 2 === 0 ? 1.12 : 0.88);
-        ctx.save();
-        ctx.translate(seg.x, seg.y);
-        ctx.rotate(segAngle);
-        // Lempeng ruas.
-        // Lempeng tergit persegi membulat, krem outline hitam.
-        ctx.beginPath();
-        ctx.roundRect(-r * 1.05, -r * 0.92, r * 2.1, r * 1.84, r * 0.42);
-        const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
-        armorGrad.addColorStop(0, "#8f8468");
-        armorGrad.addColorStop(0.22, "#ffffff");
-        armorGrad.addColorStop(0.5, i % 2 === 0 ? "#f7f1de" : "#ece1c8");
-        armorGrad.addColorStop(0.82, "#c9bb9c");
-        armorGrad.addColorStop(1, "#6f6450");
-        ctx.fillStyle = armorGrad;
-        ctx.fill();
-        ctx.strokeStyle = "#0a0a0a";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        // Kilau specular di punggung lempeng.
-        ctx.beginPath();
-        ctx.ellipse(-r * 0.15, -r * 0.48, r * 0.72, r * 0.2, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.fill();
-        // Garis tengah lempeng.
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.95, 0);
-        ctx.lineTo(r * 0.95, 0);
-        ctx.strokeStyle = "rgba(10,10,10,0.35)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.strokeStyle = "#f2ead8";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.restore();
-      }
       // Kaki terminal di ekor: panjang ke belakang, sensorik.
       {
         const tailSeg = drawChain[SEGMENTS - 1];
