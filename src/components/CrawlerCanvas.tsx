@@ -445,14 +445,14 @@ export function CrawlerCanvas() {
         const ahead = drawChain[i - 1];
         const segAngle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x);
         const taper = 1 - (i / SEGMENTS) * 0.58;
-        const r = 13 * s * taper * (i % 2 === 0 ? 1.12 : 0.88);
+        const r = 14 * s * taper * (i % 2 === 0 ? 1.15 : 0.9);
         ctx.save();
         ctx.translate(seg.x, seg.y);
         ctx.rotate(segAngle);
         // Lempeng ruas.
         // Lempeng tergit persegi membulat, krem outline hitam.
         ctx.beginPath();
-        ctx.roundRect(-r * 1.05, -r * 0.92, r * 2.1, r * 1.84, r * 0.42);
+        ctx.roundRect(-r * 1.1, -r * 0.95, r * 2.2, r * 1.9, r * 0.5);
         const armorGrad = ctx.createLinearGradient(0, -r, 0, r);
         armorGrad.addColorStop(0, "#8f8468");
         armorGrad.addColorStop(0.22, "#ffffff");
