@@ -122,7 +122,7 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
 
 /* ---------- hero cinematic ---------- */
 .hero-driver { position: relative; }
-[data-effects="on"] .hero-driver { height: 620svh; }
+[data-effects="on"] .hero-driver { height: 900svh; }
 .hero-stage { position: relative; overflow: hidden; background: #0a0a0a; }
 [data-effects="on"] .hero-stage {
   position: sticky; top: 0; height: 100svh;

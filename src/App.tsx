@@ -432,8 +432,8 @@ export default function App() {
     const ctx = gsap.context(() => {
       const slides = gsap.utils.toArray<HTMLElement>(".intro-slide");
       slides.forEach((slide, i) => {
-        if (i > 0 && i < 5) gsap.set(slide, { opacity: 0 });
-        else if (i >= 5) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
+        if (i > 0 && i < 8) gsap.set(slide, { opacity: 0 });
+        else if (i >= 8) gsap.set(slide, { clipPath: "inset(100% 0% 0% 0%)" });
       });
       const hero = gsap.timeline({
         scrollTrigger: {
@@ -450,14 +450,15 @@ export default function App() {
       // Proses a sampai z: tiap elemen digambar satu-satu berurutan
       // mengikuti scroll, dari inti sampai darah, baru aktif.
       const order = [".mc-ring-c", ".mc-ring-b", ".mc-ring-a", ".mc-dread"];
-      slides.slice(0, 5).forEach((slide, i) => {
+      slides.slice(0, 8).forEach((slide, i) => {
         const groups = order.map((sel) => Array.from(slide.querySelectorAll(sel + " circle, " + sel + " polygon, " + sel + " line, " + sel + " path, " + sel + " rect")));
         const all = groups.flat();
         all.forEach((el) => {
           const stage = groups.findIndex((g) => g.includes(el));
-          if (stage < i) {
+          const cur = Math.min(Math.floor(i / 2), 3);
+          if (stage < cur || i === 7) {
             gsap.set(el, { strokeDasharray: 1800, strokeDashoffset: 0 });
-          } else if (stage === i) {
+          } else if (stage === cur) {
             const pos = groups[i].indexOf(el);
             hero.fromTo(el,
               { strokeDasharray: 1800, strokeDashoffset: 1800 },
@@ -471,13 +472,13 @@ export default function App() {
       });
       // Penyalaan bertahap di slide terakhir, biar ga tiba-tiba jadi:
       // rune menyala satu-satu, mata membuka, inti menyala, baru aktif.
-      const last = slides[4];
+      const last = slides[7];
       if (last) {
         const runes = last.querySelectorAll(".mc-ring-a text");
-        hero.fromTo(runes, { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.02 }, 4.9);
-        hero.fromTo(last.querySelectorAll(".mc-eye-ring"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.06 }, 5.25);
-        hero.fromTo(last.querySelector(".mc-core"), { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" }, { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 5.4);
-        hero.fromTo(last.querySelector(".magic-circle"), { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" }, { filter: "drop-shadow(0 0 34px rgba(255,30,38,0.85))", ease: "none", duration: 0.7 }, 5.5);
+        hero.fromTo(runes, { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.4, stagger: 0.02 }, 7.9);
+        hero.fromTo(last.querySelectorAll(".mc-eye-ring"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.5, stagger: 0.06 }, 8.25);
+        hero.fromTo(last.querySelector(".mc-core"), { opacity: 0.3, scale: 0.6, transformOrigin: "300px 300px" }, { opacity: 1, scale: 1, ease: "none", duration: 0.6 }, 8.4);
+        hero.fromTo(last.querySelector(".magic-circle"), { filter: "drop-shadow(0 0 0px rgba(255,30,38,0))" }, { filter: "drop-shadow(0 0 34px rgba(255,30,38,0.85))", ease: "none", duration: 0.7 }, 8.5);
       }
       slides.forEach((slide, i) => {
         if (i === 0) return;
@@ -485,8 +486,8 @@ export default function App() {
           .to(slides[i - 1].querySelector(".intro-word"), {
             scale: 1.18, opacity: 0, ease: "none", duration: 1,
           }, i - 1)
-          .to(slides[i - 1], { opacity: i - 1 < 5 ? 0 : 1, ease: "none", duration: 0.6 }, i - 1)
-          .to(slide, i < 5 ? { opacity: 1, ease: "none", duration: 1 } : { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
+          .to(slides[i - 1], { opacity: i - 1 < 8 ? 0 : 1, ease: "none", duration: 0.6 }, i - 1)
+          .to(slide, i < 8 ? { opacity: 1, ease: "none", duration: 1 } : { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, i - 1)
           .fromTo(slide.querySelector(".intro-word"),
             { yPercent: 26 }, { yPercent: 0, ease: "none", duration: 1 }, i - 1);
       });
@@ -629,8 +630,8 @@ export default function App() {
               </div>
               
             </div>
-            {[2, 3, 4, 5].map((n) => (
-              <div key={n} className="intro-slide intro-1">
+            {[2, 2, 3, 3, 4, 4, 5].map((n, k) => (
+              <div key={k} className="intro-slide intro-1">
                 <MagicCircle stage={n} />
                 <div className="intro-word" />
               </div>
