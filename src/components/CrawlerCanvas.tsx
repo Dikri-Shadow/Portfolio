@@ -278,8 +278,7 @@ export function CrawlerCanvas() {
             wrongSide ||
             onBody ||
             Math.abs(angleDev) > 1.05 ||
-            (dist > 17 * s && now - foot.landedAt > 55 &&
-              (!neighborStepping || dist > 30 * s))
+            (dist > 20 * s && !neighborStepping && now - foot.landedAt > 90)
           ) {
             foot.stepping = true;
             foot.stepStart = now;
@@ -293,7 +292,7 @@ export function CrawlerCanvas() {
             };
             const blocked = (pt: Vec) => {
               for (let j = 0; j < SEGMENTS; j++) {
-                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 30 * s)
+                if (Math.hypot(chain[j].x - pt.x, chain[j].y - pt.y) < 18 * s)
                   return true;
               }
               for (let j = 2; j < SEGMENTS; j++) {
@@ -301,7 +300,7 @@ export function CrawlerCanvas() {
                   if (j === k && sj === si) continue;
                   const other = feet[j][sj];
                   const otherPos = other.stepping ? other.to : other.pos;
-                  if (Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 22 * s)
+                  if (Math.hypot(otherPos.x - pt.x, otherPos.y - pt.y) < 14 * s)
                     return true;
                 }
               }
@@ -320,17 +319,6 @@ export function CrawlerCanvas() {
                   Math.hypot(chain[k].x - cand.x, chain[k].y - cand.y) < reach
                 ) { chosen = cand; break; }
               }
-            }
-            // Dorong keluar menjauhi badan sampai benar-benar bebas.
-            for (let push = 0; push < 6 && blocked(chosen); push++) {
-              const outA = Math.atan2(
-                chosen.y - chain[k].y,
-                chosen.x - chain[k].x,
-              );
-              chosen = {
-                x: chosen.x + Math.cos(outA) * 12 * s,
-                y: chosen.y + Math.sin(outA) * 12 * s,
-              };
             }
             foot.to = chosen;
           }
