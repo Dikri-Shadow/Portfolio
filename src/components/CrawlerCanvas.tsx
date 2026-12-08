@@ -510,21 +510,29 @@ export function CrawlerCanvas() {
             ctx.lineWidth = 1.3;
             ctx.stroke();
           }
-          // Cakar runcing searah ruas terakhir.
+          // Cakar melengkung runcing, bukan segitiga: dua sisi
+          // melengkung bertemu di ujung tajam, menekuk ke bawah.
           const lastJoint = joints[joints.length - 2];
           const clawA = Math.atan2(foot.y - lastJoint.y, foot.x - lastJoint.x);
-          const clawLen = 16 * s;
-          const clawW = 3.2 * s;
+          const clawLen = 18 * s;
+          const clawW = 3.4 * s;
+          const tip = {
+            x: foot.x + Math.cos(clawA + side * 0.35) * clawLen,
+            y: foot.y + Math.sin(clawA + side * 0.35) * clawLen,
+          };
           ctx.beginPath();
           ctx.moveTo(
             foot.x + Math.cos(clawA + Math.PI / 2) * clawW,
             foot.y + Math.sin(clawA + Math.PI / 2) * clawW,
           );
-          ctx.lineTo(
-            foot.x + Math.cos(clawA) * clawLen,
-            foot.y + Math.sin(clawA) * clawLen,
+          ctx.quadraticCurveTo(
+            foot.x + Math.cos(clawA + side * 0.15) * clawLen * 0.65,
+            foot.y + Math.sin(clawA + side * 0.15) * clawLen * 0.65,
+            tip.x, tip.y,
           );
-          ctx.lineTo(
+          ctx.quadraticCurveTo(
+            foot.x + Math.cos(clawA + side * 0.55) * clawLen * 0.5,
+            foot.y + Math.sin(clawA + side * 0.55) * clawLen * 0.5,
             foot.x + Math.cos(clawA - Math.PI / 2) * clawW,
             foot.y + Math.sin(clawA - Math.PI / 2) * clawW,
           );
