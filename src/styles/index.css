@@ -717,3 +717,6 @@ footer .brand { margin-right: 0; }
 .magic-wrap { background: radial-gradient(circle at 50% 45%, #141414 0%, #0a0a0a 70%); }
 .stage-5.magic-wrap { background: radial-gradient(circle at 50% 45%, #5a0a0e 0%, #160203 55%, #0a0a0a 78%); }
 .magic-wrap::after { display: none; }
+.mc-core, .mc-eye-ring { animation: none; }
+.stage-5 .mc-core { animation: mcGlow 1.6s ease-in-out infinite; }
+.stage-5 .mc-eye-ring { animation: mcGlow 2.2s ease-in-out infinite; }
