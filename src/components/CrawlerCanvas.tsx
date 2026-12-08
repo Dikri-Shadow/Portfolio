@@ -403,8 +403,7 @@ export function CrawlerCanvas() {
         const key = `${Math.round(gp.rect.x)}:${Math.round(gp.rect.y)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        ctx.fillStyle = gp.rect.bg;
-        ctx.fillRect(gp.rect.x, gp.rect.y, gp.rect.w, gp.rect.h);
+        // Tanpa kotak latar: badan tidak terpotong patch ASCII.
         ctx.fillStyle = "#ff1e26";
         ctx.font = `800 ${Math.round(gp.rect.h * 0.85)}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.textAlign = "center";
