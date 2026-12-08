@@ -48,6 +48,8 @@ export function CrawlerCanvas() {
     let restUntil = 0;
     let speed = 0;
     let coil = 0; // 0 lurus, 1 menggulung spiral penuh
+    let idleSince = 0;
+    let lastCoilAt = -60000;
     // Mulai di luar layar kiri bawah, lalu lari masuk mendekat.
     let chain: Vec[] = Array.from({ length: SEGMENTS }, (_, i) => ({
       x: -80 - i * spacing(),
@@ -197,7 +199,12 @@ export function CrawlerCanvas() {
       const idle = !(pointer.pos && now < pointer.until) && now >= scrollUntil;
       // Menggulung defensif: pas istirahat badan melingkar spiral
       // ketat, kepala ke dalam, kaki ekor menghadap keluar.
-      const coilTarget = idle && dist < 130 ? 1 : 0;
+      if (!idle) idleSince = now;
+      // Menggulung jarang saja: diam lama dulu, jeda antar
+      // gulungan minimal 45 detik.
+      const coilTarget =
+        idle && dist < 130 && now - idleSince > 14000 && now - lastCoilAt > 45000 ? 1 : 0;
+      if (coilTarget === 1 && coil < 0.05) lastCoilAt = now;
       coil += (coilTarget - coil) * Math.min(1, dt * (coilTarget > coil ? 0.35 : 2.2));
       if (coil > 0.02) {
         angle += dt * 1.15 * coil;
