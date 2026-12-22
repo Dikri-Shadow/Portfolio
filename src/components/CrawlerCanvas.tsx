@@ -24,7 +24,9 @@ type WordRect = { x: number; y: number; w: number; h: number; bg: string };
 
 const SEGMENTS = 22;
 
-export function CrawlerCanvas() {
+export function CrawlerCanvas({ still = false }: { still?: boolean }) {
+  // still: efek mati / reduced-motion. Kelabang tetap terlihat diam,
+  // tidak mengejar, tidak ada loop animasi.
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -39,7 +41,8 @@ export function CrawlerCanvas() {
     let raf = 0;
     let last = performance.now();
     const pointer: { pos: Vec | null; until: number } = { pos: null, until: 0 };
-    const scale = () => Math.min(1.2, Math.max(0.85, width / 620));
+    const scale = () =>
+      Math.min(1.2, Math.max(0.85, width / 620)) * (still ? 0.52 : 1);
     const spacing = () => 13 * scale();
 
     let angle = Math.PI / 2;
@@ -67,7 +70,18 @@ export function CrawlerCanvas() {
     );
     let feetInit = false;
 
-    const cacheWords = () => {
+    let lastCacheY = -100000;
+    let lastCacheAt = 0;
+    const cacheWords = (force = false) => {
+      // Diam: tanpa glitch ASCII, huruf jangan tertutup permanen.
+      if (still) { words = []; return; }
+      // Pindai huruf itu mahal (range per karakter). Ulangi hanya
+      // kalau sudah gulir cukup jauh atau jeda lama, bukan tiap 600ms
+      // walau halaman diam. Itu sumber patah-patahnya.
+      const nowMs = performance.now();
+      if (!force && Math.abs(window.scrollY - lastCacheY) < 160 && nowMs - lastCacheAt < 4000) return;
+      lastCacheY = window.scrollY;
+      lastCacheAt = nowMs;
       // Kotak tiap huruf: huruf yang diinjak kelabang berubah jadi
       // ASCII di kotak huruf itu sendiri, bukan di badan/kaki.
       const rects: WordRect[] = [];
@@ -127,7 +141,7 @@ export function CrawlerCanvas() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cacheWords();
+      cacheWords(true);
     };
 
     const onPointer = (e: PointerEvent) => {
@@ -145,9 +159,20 @@ export function CrawlerCanvas() {
       scrollUntil = performance.now() + 1400;
     };
 
+    const poseStill = () => {
+      angle = -0.18;
+      speed = 0;
+      // Pojok bawah kiri, kecil: terlihat, tidak menutupi isi.
+      chain = Array.from({ length: SEGMENTS }, (_, i) => ({
+        x: width * 0.46 - i * spacing() * 0.92,
+        y: window.scrollY + height * 0.93 + Math.sin(i * 0.35) * 6 * scale() + i * 0.8,
+      }));
+      feetInit = false;
+    };
+
     const draw = (now: number) => {
       if (document.hidden) return;
-      raf = requestAnimationFrame(draw);
+      if (!still) raf = requestAnimationFrame(draw);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       const s = scale();
@@ -234,7 +259,7 @@ export function CrawlerCanvas() {
       // Gerak dipecah langkah kecil: satu frame drop di kecepatan
       // tinggi tidak boleh melompat lebih dari setengah spacing,
       // lompatan besar bikin rantai badan melipat dan arah ruas kacau.
-      const travel = speed * dt;
+      const travel = still ? 0 : speed * dt;
       const subSteps = Math.max(1, Math.ceil(travel / (spacing() * 0.5)));
       for (let step = 0; step < subSteps; step++) {
         const cur = chain[0];
@@ -849,8 +874,26 @@ export function CrawlerCanvas() {
     };
 
     resize();
-    raf = requestAnimationFrame(draw);
-    const onResize = () => resize();
+    if (still) {
+      poseStill();
+      draw(performance.now());
+    } else {
+      raf = requestAnimationFrame(draw);
+    }
+    const onResize = () => {
+      resize();
+      if (still) {
+        poseStill();
+        draw(performance.now());
+      }
+    };
+    const onScrollStill = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        poseStill();
+        draw(performance.now());
+      });
+    };
     const onVisibility = () => {
       if (!document.hidden) {
         cancelAnimationFrame(raf);
@@ -859,7 +902,7 @@ export function CrawlerCanvas() {
       }
     };
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", still ? onScrollStill : onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("pointerdown", onPointer, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
@@ -868,11 +911,12 @@ export function CrawlerCanvas() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScrollStill);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [still]);
 
   return <canvas ref={canvasRef} className="centipede-canvas" aria-hidden="true" />;
 }

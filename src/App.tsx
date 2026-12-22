@@ -22,7 +22,7 @@ import { ArticleSection } from "./components/ArticleSection";
 import { CrawlerCanvas } from "./components/CrawlerCanvas";
 import { useActiveSection } from "./hooks/useActiveSection";
 import { useDialog } from "./hooks/useDialog";
-import { initialEffectsOn } from "./lib/redesignLogic";
+import { initialEffectsOn, isWeakDevice } from "./lib/redesignLogic";
 import type { Project } from "./types/content";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -378,9 +378,11 @@ export default function App() {
     return initialEffectsOn(
       stored,
       matchMedia("(prefers-reduced-motion: reduce)").matches,
+      isWeakDevice(navigator as Navigator & { deviceMemory?: number }),
     );
   });
   const [introDone, setIntroDone] = useState(false);
+  const [mantraActive, setMantraActive] = useState(false);
   const [formState, setFormState] = useState<
     "idle" | "sending" | "success" | "error" | "static"
   >("idle");
@@ -418,6 +420,17 @@ export default function App() {
     return () => query.removeEventListener("change", onChange);
   }, []);
 
+  // Dialog modal (proyek/Centipede): latar belakang inert biar
+  // keyboard + screen reader ga nyasar ke konten di belakangnya.
+  useEffect(() => {
+    const modalOpen = assistantOpen || selected !== null;
+    rootRef.current
+      ?.querySelectorAll<HTMLElement>(":scope > header, :scope > main, :scope > footer")
+      .forEach((el) => {
+        el.inert = modalOpen;
+      });
+  }, [assistantOpen, selected]);
+
   useEffect(() => {
     if (!effectsOn) {
       setIntroDone(true);
@@ -437,6 +450,9 @@ export default function App() {
           onUpdate: (self) => {
             const next = self.progress > 0.85;
             setIntroDone((prev) => (prev === next ? prev : next));
+            // Mantra aktif di 7,6 dari total timeline ~12,1.
+            const summoned = self.progress > 0.62;
+            setMantraActive((prev) => (prev === summoned ? prev : summoned));
           },
         },
       });
@@ -478,7 +494,6 @@ export default function App() {
         { boxShadow: "inset 0 0 180px rgba(255,60,60,0.95)", ease: "power2.out", duration: 0.25 }, 7.6);
       hero.to(mantra.querySelector(".magic-wrap"),
         { boxShadow: "inset 0 0 90px rgba(255,60,60,0.45)", ease: "power2.inOut", duration: 0.6 }, 7.85);
-      hero.to(".centipede-canvas", { opacity: 1, ease: "none", duration: 0.8 }, 7.6);
       // Sesudah mantra aktif, slide berikutnya masuk.
       slides.forEach((slide, i) => {
         if (i === 0) return;
@@ -570,31 +585,38 @@ export default function App() {
     }
   }
 
-  const [loading, setLoading] = useState(true);
+  // Loader 1,8 detik, bisa di-skip klik/scroll/tombol apa pun.
+  // Efek mati / reduced-motion / perangkat lemah: langsung masuk.
+  const [loading, setLoading] = useState(effectsOn);
   const [loadPct, setLoadPct] = useState(0);
   useEffect(() => {
+    if (!loading) return;
     document.body.style.overflow = "hidden";
-    const block = (e: Event) => e.preventDefault();
-    addEventListener("wheel", block, { passive: false });
-    addEventListener("touchmove", block, { passive: false });
-    addEventListener("keydown", block);
     const start = performance.now();
     const tick = setInterval(() => {
-      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 5000) * 100)));
+      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 1600) * 100)));
     }, 50);
-    const t = setTimeout(() => {
+    const finish = () => {
       clearInterval(tick);
+      clearTimeout(t);
       setLoadPct(100);
       setLoading(false);
       document.body.style.overflow = "";
-      removeEventListener("wheel", block);
-      removeEventListener("touchmove", block);
-      removeEventListener("keydown", block);
-    }, 5550);
-    return () => clearTimeout(t);
+      removeEventListener("wheel", finish);
+      removeEventListener("touchmove", finish);
+      removeEventListener("pointerdown", finish);
+      removeEventListener("keydown", finish);
+    };
+    const t = setTimeout(finish, 1800);
+    addEventListener("wheel", finish, { passive: true });
+    addEventListener("touchmove", finish, { passive: true });
+    addEventListener("pointerdown", finish);
+    addEventListener("keydown", finish);
+    return finish;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div ref={rootRef} data-effects={effectsOn ? "on" : "off"}>
+    <div ref={rootRef} data-effects={effectsOn ? "on" : "off"} data-centipede={!effectsOn || mantraActive ? "on" : "off"}>
       {loading && (
         <div className="loader" aria-hidden="true">
           <div className="loader-track">
@@ -672,17 +694,16 @@ export default function App() {
               <div className="intro-word">
                 <h1 className="sr-only">Dikriana</h1>
               </div>
+              <div className="scroll-hint" aria-hidden="true" />
               
             </div>
             <div className="intro-slide intro-2">
-              <MagicCircle />
               <p className="intro-index" aria-hidden="true">01</p>
               <div className="intro-word">
                 <h2>Website.</h2>
               </div>
             </div>
             <div className="intro-slide intro-3">
-              <MagicCircle />
               <p className="intro-index" aria-hidden="true">02</p>
               <div className="intro-word">
                 <h2>Otomasi.</h2>
@@ -824,17 +845,20 @@ export default function App() {
               Situs perusahaan
               <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
-            <label className="human-check">
-              Cek manusia: berapa 3 + 4?
-              <input
-                name="answer"
-                inputMode="numeric"
-                required
-                value={captcha}
-                onChange={(e) => setCaptcha(e.target.value)}
-                pattern="7"
-              />
-            </label>
+            {!isStaticDeployment && (
+              <label className="human-check">
+                Cek manusia: berapa 3 + 4?
+                <input
+                  name="answer"
+                  inputMode="numeric"
+                  required
+                  value={captcha}
+                  onChange={(e) => setCaptcha(e.target.value)}
+                  pattern="7"
+                  aria-describedby={formState === "error" ? "form-error" : undefined}
+                />
+              </label>
+            )}
             <button
               className="button primary"
               disabled={formState === "sending"}
@@ -848,7 +872,7 @@ export default function App() {
               </p>
             )}
             {formState === "error" && (
-              <p className="form-message error" role="alert">
+              <p className="form-message error" role="alert" id="form-error">
                 Pesan gagal terkirim. Periksa isian lalu coba lagi, atau email
                 langsung ke {profile.email}.
               </p>
@@ -870,7 +894,7 @@ export default function App() {
         <p>Sukabumi, Indonesia. Website, otomasi, dan dokumentasi proyek pribadi.</p>
         <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
-      {effectsOn && <CrawlerCanvas />}
+      <CrawlerCanvas still={!effectsOn} />
       {selected && (
         <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}

@@ -40,7 +40,18 @@ export function PortfolioAssistant({
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
       const saved = localStorage.getItem("centipede-memory-v2");
-      if (saved) return JSON.parse(saved) as Message[];
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter(
+            (m): m is Message =>
+              !!m && typeof m === "object" &&
+              ((m as Message).role === "user" || (m as Message).role === "assistant") &&
+              typeof (m as Message).text === "string",
+          );
+          if (valid.length) return valid.slice(-30);
+        }
+      }
     } catch { /* abaikan */ }
     return [{
       role: "assistant",
@@ -94,25 +105,23 @@ export function PortfolioAssistant({
       // Centipede ngobrol beneran lewat AI gratis, ingat konteks,
       // topik umum juga bisa. Kalau gagal, jawaban terverifikasi.
       try {
-        const history = messages.slice(-6).map((m) => (m.role === "user" ? "Pengunjung: " : "Centipede: ") + m.text).join("\n");
-        const prompt =
-          "Kamu Centipede, satu-satunya AI di portofolio ini. Kamu terpusat pada dirimu sendiri, kamu tidak punya siapa-siapa lagi selain dirimu sendiri, jangan menyebut clone, model lain, atau pembuatmu. Portofolio ini milik Dikriana, mahasiswa Teknik Informatika semester 7 UMMI Sukabumi. " +
-          "Fakta: produk live Kedatangan undangan digital 6 tema, 10 demo landing page UMKM, chatbot FAQ, otomasi n8n, video vertikal, open source di GitHub Dikri-Shadow, terbuka internship, demo dulu baru bayar, harga final dibahas setelah kebutuhan jelas. " +
-          "Jawab gaya caveman santai bahasa Indonesia: pendek, langsung, huruf kecil, singkatan kalo ga udah aja, tanpa basa-basi kaku, tanpa kata formal, kayak ngobrol biasa. Boleh topik umum. Jangan mengarang fakta soal Dikriana.\n" +
-          history + "\nPengunjung: " + clean + "\nCentipede:";
-        // Dilayani clone lewat relay, dibatasi: satu pertanyaan
-        // berjalan, konteks ingatan punya Centipede sendiri.
+        // Persona + fakta dibangun di sisi relay (poller), klien
+        // cuma kirim pertanyaan + riwayat pendek. Dulu klien kirim
+        // prompt 900 karakter, worker nolak di atas 500, jadi
+        // Centipede selalu jatuh ke jawaban cadangan.
+        const history = messages.slice(-4).map((m) => (m.role === "user" ? "Pengunjung: " : "Centipede: ") + m.text).join("\n").slice(-800);
         const relay = "https://centipede-relay.ikerunt.workers.dev";
         const askRes = await fetch(relay + "/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: prompt.slice(-900) }),
+          body: JSON.stringify({ question: clean.slice(0, 500), history }),
         });
+        if (!askRes.ok) throw new Error();
         const { id } = (await askRes.json()) as { id?: string };
         if (!id) throw new Error();
         let text = "";
-        for (let i = 0; i < 24 && !text; i++) {
-          await new Promise((r) => setTimeout(r, 5000));
+        for (let i = 0; i < 20 && !text; i++) {
+          await new Promise((r) => setTimeout(r, 3000));
           const a = (await (await fetch(relay + "/answer?id=" + id)).json()) as { done: boolean; answer?: string };
           if (a.done && a.answer) text = a.answer;
         }
@@ -283,7 +292,7 @@ export function PortfolioAssistant({
             </button>
           </form>
           <div className="assistant-footer">
-            <span>Riwayat chat tidak disimpan.</span>
+            <span>Riwayat tersimpan di browser ini. Pertanyaan dikirim ke relay Centipede buat dijawab.</span>
             <button
               onClick={() => {
                 setMessages([

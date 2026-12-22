@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   initialEffectsOn,
+  isWeakDevice,
   kneePoint,
   splitWords,
   tabFromSection,
@@ -55,6 +56,15 @@ describe("initialEffectsOn", () => {
     expect(initialEffectsOn("on", true)).toBe(false);
     expect(initialEffectsOn("off", false)).toBe(false);
     expect(initialEffectsOn("on", false)).toBe(true);
+  });
+
+  it("perangkat lemah default mati, pilihan tersimpan menang", () => {
+    expect(initialEffectsOn(null, false, true)).toBe(false);
+    expect(initialEffectsOn("on", false, true)).toBe(true);
+    expect(isWeakDevice({ hardwareConcurrency: 4, deviceMemory: 2 })).toBe(true);
+    expect(isWeakDevice({ hardwareConcurrency: 8, deviceMemory: 8 })).toBe(false);
+    expect(isWeakDevice({ connection: { saveData: true } })).toBe(true);
+    expect(isWeakDevice({})).toBe(false);
   });
 });
 

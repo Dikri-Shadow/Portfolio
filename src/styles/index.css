@@ -540,7 +540,7 @@ footer .brand { margin-right: 0; }
   .article-tabs-note { display: none; }
   .article-infobox dl > div { grid-template-columns: 96px 1fr; }
   .ask-launcher span { display: none; }
-  .ask-launcher { padding: 10px 13px; }
+  .ask-launcher { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); min-height: 44px; padding: 9px 11px; box-shadow: 4px 4px 0 rgba(0,0,0,0.55); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -619,9 +619,22 @@ footer .brand { margin-right: 0; }
 .intro-2 h2 { color: var(--red-bright); text-shadow: 8px 8px 0 rgba(255,30,38,.25); }
 .intro-3 h2 { color: #f2f2f2; text-shadow: 8px 8px 0 var(--red); }
 .intro-2 .intro-sub, .intro-3 .intro-sub { max-width: 34ch; font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1.5; margin-top: 18px; }
-.centipede-canvas { opacity: 0; }
-@keyframes centipedeIn { to { opacity: 1; } }
-[data-effects="off"] .centipede-canvas { opacity: 1; }
+.centipede-canvas { opacity: 0; transition: opacity 0.8s ease; }
+[data-centipede="on"] .centipede-canvas { opacity: 1; }
+[data-effects="off"] .centipede-canvas { opacity: 0.55; }
+/* Petunjuk gulir tanpa teks di pembuka mantra yang awalnya hitam. */
+.scroll-hint { display: none; }
+[data-effects="on"] .scroll-hint {
+  display: block; position: absolute; left: 50%; bottom: 34px; z-index: 3;
+  width: 22px; height: 22px; margin-left: -11px;
+  border-right: 4px solid #f2f2f2; border-bottom: 4px solid #f2f2f2;
+  transform: rotate(45deg); opacity: 0.85;
+  animation: scrollHint 1.6s ease-in-out infinite;
+}
+@keyframes scrollHint {
+  0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: 0.35; }
+  50% { transform: rotate(45deg) translate(7px, 7px); opacity: 0.95; }
+}
 
 .mantra-active .mc-ring-a { animation-duration: 24s; }
 .mantra-active .mc-ring-b { animation-duration: 16s; }
@@ -639,7 +652,7 @@ footer .brand { margin-right: 0; }
 .service-card p { margin: 0; line-height: 1.6; color: #d8d8d8; }
 .service-card a { color: var(--red-bright); }
 
-.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .5s ease 5.05s forwards; }
+.loader { position: fixed; inset: 0; z-index: 200; background: #0a0a0a; display: grid; place-items: center; align-content: center; gap: 18px; animation: loaderOut .3s ease 1.5s forwards; }
 .loader-circle { width: min(62vw, 300px); height: auto; fill: none; stroke: #ff1e26; stroke-width: 3; }
 .loader-circle circle, .loader-circle polygon { stroke-dasharray: 600; stroke-dashoffset: 600; animation: loaderDraw 1.8s ease forwards; }
 .loader-circle polygon { animation-delay: .35s; }
@@ -650,7 +663,7 @@ footer .brand { margin-right: 0; }
 @keyframes loaderOut { to { opacity: 0; visibility: hidden; } }
 
 .loader-track { width: 100vw; overflow: hidden; }
-.loader-centipede { width: 240px; fill: #f2f2f2; stroke: #0a0a0a; stroke-width: 2; animation: loaderWalk 5s linear forwards; }
+.loader-centipede { width: 240px; fill: #f2f2f2; stroke: #0a0a0a; stroke-width: 2; animation: loaderWalk 1.8s linear forwards; }
 .loader-centipede path { fill: none; stroke: #f2f2f2; stroke-width: 3; }
 .loader-eye { fill: #ff1e26; stroke: none; }
 .loader-pct { font-size: 2rem; letter-spacing: .1em; }
