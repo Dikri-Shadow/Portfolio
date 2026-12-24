@@ -9,7 +9,7 @@ import { splitWords, tabFromSection, type ArticleTab } from "../lib/redesignLogi
 type TabId = ArticleTab;
 
 const tabs: { id: TabId; label: string }[] = [
-  { id: "artikel", label: "Artikel" },
+  { id: "artikel", label: "Tentang" },
   { id: "pengalaman", label: "Pengalaman" },
   { id: "pendidikan", label: "Pendidikan" },
 ];
@@ -62,7 +62,7 @@ export function ArticleSection() {
 
       <div className="article-head">
         <h2 id="article-title">Dikriana</h2>
-        <p className="article-count">{projects.length} proyek tercatat</p>
+        <p className="article-count">{projects.length} karya tercatat</p>
       </div>
 
       <div className="article-tabs" role="tablist" aria-label="Isi artikel">
@@ -94,7 +94,7 @@ export function ArticleSection() {
           </button>
         ))}
         <span className="article-tabs-note" aria-hidden="true">
-          Baca · Riwayat
+          Kenalan dulu
         </span>
       </div>
 
@@ -108,16 +108,16 @@ export function ArticleSection() {
           hidden={tab !== "artikel"}
         >
           <p className="article-lead">
-            <SplitWords text="Dikriana adalah mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, dengan fondasi Teknik Komputer dan Jaringan serta pengalaman magang IT Support di Diskominfo Kota Sukabumi." />
+            <SplitWords text="Halo, saya Dikriana, mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi. Akar saya di Teknik Komputer dan Jaringan, sempat magang IT Support di Diskominfo Kota Sukabumi, dan dari situ saya belajar satu hal: masalah apa pun bisa diurai kalau sabar menelusuri penyebabnya." />
           </p>
           <p>
-            <SplitWords text="Cara kerja dari masa IT Support itu kebawa sampai sekarang: pahami masalahnya, isolasi penyebabnya, lalu komunikasikan solusinya dengan jelas. Halaman ini mendokumentasikan proyek yang ia bangun, dari undangan digital Kedatangan yang sudah live, demo landing page dan chatbot untuk usaha lokal, sampai SundaLang, bahasa pemrograman berbahasa Sunda loma." />
+            <SplitWords text="Kebiasaan itu kebawa ke semua yang saya bangun. Kedatangan, undangan digital enam tema yang sudah live dan dipakai acara sungguhan. Sepuluh demo website usaha lokal Sukabumi yang saya buat duluan supaya pemilik usaha bisa melihat hasilnya, bukan cuma membayangkan. Chatbot toko yang mencatat order sendiri. Dan SundaLang, bahasa pemrograman berbahasa Sunda loma dengan interpreter yang saya tulis dari nol." />
           </p>
           <p>
-            <SplitWords text="Prinsip yang dipakai di semua proyeknya sederhana. Bukti, bukan klaim. Demo diberi label contoh yang jujur, bukan diklaim sebagai klien. Angka yang ditampilkan nyata: satu produk live, sepuluh demo usaha lokal, enam tema undangan. Prosesnya dicatat supaya bisa diperiksa ulang." />
+            <SplitWords text="Prinsip saya sederhana: bukti, bukan klaim. Demo diberi label contoh yang jujur, bukan diklaim sebagai klien. Angka di halaman ini nyata dan bisa diperiksa. Kalau sesuatu belum selesai, saya tulis belum selesai. Karya yang dipamerkan di sini memang belum besar, tapi semuanya sungguhan dan bisa kamu buka sendiri." />
           </p>
           <p>
-            <SplitWords text="Saat ini ia terbuka untuk kesempatan internship, kolaborasi belajar, atau diskusi soal proyek di halaman ini. Kelabang yang merayap di halaman ini adalah penanda bacanya. Ia lari mendekat saat halaman digulir, melambat saat sudah dekat, dan mengejar sentuhan atau kursor yang lewat." />
+            <SplitWords text="Oh iya, kelabang yang merayap di halaman ini bukan hiasan tempelan. Ia digambar prosedural, 21 pasang kaki dengan sendi berlimit, muncul sesudah mantra di pembuka aktif, dan huruf yang ia injak berubah jadi ASCII. Itu eksperimen favorit saya di halaman ini, jadi jangan kaget kalau ia mengejar kursor atau sentuhanmu." />
           </p>
           <aside className="article-infobox" aria-label="Ringkas">
             <h3>Ringkas</h3>
@@ -135,7 +135,7 @@ export function ArticleSection() {
                 <dd>{profile.focus.join(", ")}</dd>
               </div>
               <div>
-                <dt>Status</dt>
+                <dt>Isi halaman</dt>
                 <dd>{profile.availability}</dd>
               </div>
             </dl>

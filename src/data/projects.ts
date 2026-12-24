@@ -1,5 +1,5 @@
 import type { Project } from "../types/content";
-// Proyek nyata dengan tautan live yang terverifikasi pada 7 Desember 2026.
+// Karya nyata, tautan live terverifikasi ulang 24 Desember 2026.
 export const projects: Project[] = [
   {
     id: "kedatangan",
@@ -9,7 +9,7 @@ export const projects: Project[] = [
     status: "Live",
     year: 2026,
     summary:
-      "Undangan digital pernikahan berbasis website yang sudah live, dengan 6 tema, RSVP, ucapan, dan Google Maps.",
+      "Undangan digital yang sudah live dan dipakai acara sungguhan: 6 tema, RSVP, ucapan, nama tamu personal, dan Google Maps dalam satu tautan.",
     description:
       "Produk undangan digital untuk pernikahan, khitanan, dan aqiqah. Tamu membuka undangan dari satu tautan, melihat countdown, galeri, dan lokasi acara, lalu mengonfirmasi kehadiran lewat RSVP. Nama tamu bisa dipersonalisasi per tautan, dan ada amplop digital untuk titip hadiah.",
     role: "Pembuat dan pengelola produk",
@@ -48,7 +48,7 @@ export const projects: Project[] = [
     status: "Live",
     year: 2026,
     summary:
-      "10 demo landing page usaha lokal Sukabumi, dari kedai kopi sampai klinik gigi, semuanya berlabel contoh demo.",
+      "Sepuluh website usaha lokal Sukabumi yang kubuat duluan sebagai contoh, dari kedai kopi sampai klinik gigi, supaya pemiliknya bisa melihat hasil sebelum memutuskan.",
     description:
       "Kumpulan demo yang menunjukkan seperti apa tampilan website usaha lokal. Setiap demo diberi label contoh dan belum merupakan situs resmi usaha tersebut. Isinya katalog singkat, jam buka, lokasi, dan tombol kontak WhatsApp.",
     role: "Pembuat",
@@ -103,7 +103,12 @@ export const projects: Project[] = [
       "Handoff ke admin",
       "Workflow n8n yang bisa diimpor",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "projects/demo-chatbot.jpg",
+        alt: "Demo chatbot toko Kedai Kopi Senja dengan tombol katalog, harga, dan jam buka",
+      },
+    ],
     liveUrl: "https://demo-umkm-sukabumi.ikerunt.workers.dev/chatbot-toko/",
     repositoryUrl: null,
     repositoryVisibility: "none",
@@ -136,7 +141,12 @@ export const projects: Project[] = [
       "8 contoh program .snd",
       "Lisensi MIT, repo publik",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "projects/sundalang.jpg",
+        alt: "Repo publik SundaLang, bahasa pemrograman berbahasa Sunda loma Sukabumi",
+      },
+    ],
     liveUrl: null,
     repositoryUrl: "https://github.com/Dikri-Shadow/SundaLang",
     repositoryVisibility: "public",

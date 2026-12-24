@@ -20,25 +20,23 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
     };
 
   if (/^(halo|hai|hei|hey|hello|hi|pagi|siang|malam|lagi apa|apa kabar)\b/.test(q))
-    return { text: "hey, aku centipede. lagi jaga portofolio ini aja. mau ngobrol apa, proyek, layanan, harga, atau yang lain?", source: "fallback" };
+    return { text: "hey, aku centipede. lagi jaga portofolio ini aja. mau ngobrol apa, karya, eksperimen, pengalaman, atau yang lain?", source: "fallback" };
   if (/centipede|kelabang|mantra|lingkaran/.test(q))
     return { text: "Aku Centipede, AI di portofolio ini, dinamai dari kelabang scolopendra yang berjalan di halaman ini. Lingkaran mantra di pembuka digambar mengikuti scroll sampai aktif, lalu kelabangnya muncul. Kelabangnya sendiri dibuat prosedural: 21 pasang kaki, sendi berlimit, dan huruf yang diinjak berubah ASCII.", source: "fallback", relatedSection: "projects" };
-  if (/harga|biaya|tarif|berapa/.test(q))
-    return { text: "Harga final dibahas setelah kebutuhan jelas, supaya tidak asal tembak. Untuk UMKM, demo atau draf dibuat dulu, bayar setelah cocok. Ceritakan kebutuhanmu lewat bagian Kontak, nanti dibalas langsung.", source: "fallback", relatedSection: "contact" };
-  if (/layanan|jasa|bisa buat|bisa bikin|order|pesan/.test(q))
-    return { text: "Layanannya: landing page dan website UMKM, chatbot FAQ dan pencatatan order, undangan digital enam tema, dan video produk vertikal. Demo dulu, baru bayar.", source: "fallback", relatedSection: "layanan" };
+  if (/harga|biaya|tarif|berapa|layanan|jasa|order|pesan/.test(q))
+    return { text: "Halaman ini tempat Dikriana memamerkan karya dan eksperimen, bukan etalase jasa. Kalau ada karya yang menarik dan mau didiskusikan, sampaikan lewat bagian Kontak, nanti dibalas langsung.", source: "fallback", relatedSection: "contact" };
   if (/open source|gratis|github|repo/.test(q))
-    return { text: "Ada empat alat open source yang bisa dicoba: chatbot FAQ UMKM, template landing page UMKM, kalkulator harga jasa, dan workflow n8n UMKM. Tautannya di bagian Layanan.", source: "fallback", relatedSection: "layanan" };
+    return { text: "Ada empat alat open source yang bisa dicoba: chatbot FAQ UMKM, template landing page UMKM, kalkulator harga jasa, dan workflow n8n UMKM. Tautannya di bagian Eksperimen.", source: "fallback", relatedSection: "eksperimen" };
   if (/kontak|hubungi|email|whatsapp/.test(q))
     return { text: "Kontaknya ada di bagian Kontak, ada tombol salin email dan formulir pesan. Balasannya dari Dikriana sendiri, bukan bot.", source: "fallback", relatedSection: "contact" };
   if (/^(lanjut|terus|detail|jelaskan|contoh)/.test(q) && prev)
-    return { text: "Detailnya bisa dibuka langsung di bagian terkait di halaman ini, semua proyeknya live dan bisa diklik. Kalau mau, tanya spesifik: harga, layanan, pengalaman, atau kemampuan.", source: "fallback", relatedSection: "projects" };
+    return { text: "Detailnya bisa dibuka langsung di bagian terkait di halaman ini, semua proyeknya live dan bisa diklik. Kalau mau, tanya spesifik: karya, eksperimen, pengalaman, atau kemampuan.", source: "fallback", relatedSection: "projects" };
   if (/it support|diskominfo|magang|experience|pengalaman/.test(q))
     return {
       text: "Dikriana menjalani magang IT Support di Diskominfo Kota Sukabumi pada Maret sampai Mei 2022. Kegiatannya mencakup troubleshooting komputer dan jaringan, instalasi serta konfigurasi software, pengecekan perangkat, dan membantu kebutuhan teknis pengguna.",
       source: "fallback",
       relatedSection: "experience",
-      relatedCapability: "troubleshooting-komputer",
+      relatedCapability: "it-support",
     };
   if (/backend|express|sqlite|zod|node/.test(q))
     return {
@@ -55,7 +53,7 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
     };
   if (/available|availability|tersedia|internship/.test(q))
     return {
-      text: "Ya, Dikriana terbuka untuk kesempatan internship.",
+      text: "Fokus Dikriana saat ini kuliah semester 7 sambil terus membangun dan memamerkan karya di halaman ini. Kalau mau ngobrol soal karyanya, lewat bagian Kontak saja.",
       source: "fallback",
       relatedSection: "contact",
     };
@@ -91,7 +89,7 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
       relatedSection: "capabilities",
     };
   return {
-    text: "yang itu aku ga tau, ga mau ngarang. tanya yang lain aja, proyek, layanan, harga, pengalaman, bebas.",
+    text: "yang itu aku ga tau, ga mau ngarang. tanya yang lain aja, karya, eksperimen, pengalaman, bebas.",
     source: "fallback",
   };
 }

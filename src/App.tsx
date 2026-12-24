@@ -27,8 +27,9 @@ gsap.registerPlugin(ScrollTrigger);
 const nav = [
   ["home", "Beranda"],
   ["projects", "Proyek"],
-  ["artikel", "Artikel"],
+  ["artikel", "Tentang"],
   ["capabilities", "Kemampuan"],
+  ["eksperimen", "Eksperimen"],
   ["contact", "Kontak"],
 ] as const;
 const publicProjects = projects.filter((project) => !project.placeholder);
@@ -537,56 +538,8 @@ export default function App() {
     }
   }
 
-  // Loader 1,8 detik, bisa di-skip klik/scroll/tombol apa pun.
-  const [loading, setLoading] = useState(true);
-  const [loadPct, setLoadPct] = useState(0);
-  useEffect(() => {
-    if (!loading) return;
-    document.body.style.overflow = "hidden";
-    const start = performance.now();
-    const tick = setInterval(() => {
-      setLoadPct(Math.min(100, Math.round(((performance.now() - start) / 1600) * 100)));
-    }, 50);
-    const finish = () => {
-      clearInterval(tick);
-      clearTimeout(t);
-      setLoadPct(100);
-      setLoading(false);
-      document.body.style.overflow = "";
-      removeEventListener("wheel", finish);
-      removeEventListener("touchmove", finish);
-      removeEventListener("pointerdown", finish);
-      removeEventListener("keydown", finish);
-    };
-    const t = setTimeout(finish, 1800);
-    addEventListener("wheel", finish, { passive: true });
-    addEventListener("touchmove", finish, { passive: true });
-    addEventListener("pointerdown", finish);
-    addEventListener("keydown", finish);
-    return finish;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
     <div ref={rootRef} data-centipede={mantraActive ? "on" : "off"}>
-      {loading && (
-        <div className="loader" aria-hidden="true">
-          <div className="loader-track">
-            <svg viewBox="0 0 220 60" className="loader-centipede">
-              {Array.from({ length: 12 }, (_, i) => (
-                <g key={i}>
-                  <ellipse cx={24 + i * 15} cy={30 + Math.sin(i * 0.9) * 4} rx="10" ry="8" />
-                  <path d={`M ${24 + i * 15} 38 l -6 14 M ${24 + i * 15} 38 l 6 14`} />
-                </g>
-              ))}
-              <circle cx="206" cy="28" r="11" />
-              <circle cx="210" cy="25" r="2.6" className="loader-eye" />
-              <path d="M 214 20 q 14 -12 22 -10 M 212 18 q 8 -14 16 -16" />
-            </svg>
-          </div>
-          <p className="loader-pct">{loadPct}%</p>
-          <p>LOADING...</p>
-        </div>
-      )}
       <a className="skip" href="#main">
         Lewati ke isi
       </a>
@@ -649,11 +602,11 @@ export default function App() {
               <div className="intro-word">
                 <p className="availability">{profile.availability}</p>
                 <h2>Dikriana.</h2>
-                <p className="intro-sub">Mahasiswa Teknik Informatika, semester 7. Dicatat prosesnya.</p>
+                <p className="intro-sub">Mahasiswa Teknik Informatika semester 7 di Sukabumi. Saya membangun website, otomasi, dan eksperimen aneh yang serius dikerjakan, lalu memamerkannya di sini apa adanya.</p>
                 <p className="focus-row">{profile.focus.join(" \u00b7 ")}</p>
                 <div className="actions" inert={!introDone}>
                   <button className="button primary" onClick={() => scrollToId("projects")}>
-                    Lihat proyek <ArrowRight size={17} aria-hidden="true" />
+                    Lihat karya <ArrowRight size={17} aria-hidden="true" />
                   </button>
                   <button className="button secondary" onClick={() => scrollToId("contact")}>
                     Hubungi saya
@@ -661,9 +614,9 @@ export default function App() {
                   <LinkButton href={profile.cvUrl} label="Unduh CV" icon={<Download size={16} aria-hidden="true" />} />
                 </div>
                 <dl className="proof-strip">
-                  <div><dt>1</dt><dd>produk live, Kedatangan</dd></div>
-                  <div><dt>10</dt><dd>demo landing UMKM</dd></div>
-                  <div><dt>6</dt><dd>tema undangan digital</dd></div>
+                  <div><dt>4</dt><dd>karya utama tercatat</dd></div>
+                  <div><dt>3</dt><dd>bisa dibuka dan dicoba live</dd></div>
+                  <div><dt>4</dt><dd>alat open source gratis</dd></div>
                 </dl>
               </div>
             </div>
@@ -673,11 +626,12 @@ export default function App() {
 
         <section id="projects" className="projects-section">
           <div className="section-heading">
-            <p className="eyebrow">01 / Proyek</p>
-            <h2>Karya yang sudah live, silakan dibuka.</h2>
+            <p className="eyebrow">01 / Karya</p>
+            <h2>Bukan daftar klaim. Silakan dibuka dan dicoba.</h2>
             <p>
-              Tiap proyek satu panel. Gulir untuk pindah panel, demo UMKM
-              berlabel contoh dengan jelas, bukan diklaim sebagai klien.
+              Tiap karya satu panel, lengkap dengan cerita di baliknya.
+              Yang demo berlabel contoh dengan jelas, bukan diklaim sebagai
+              klien. Yang live bisa langsung kamu buka.
             </p>
           </div>
           <div className="project-panels">
@@ -690,37 +644,26 @@ export default function App() {
         <ArticleSection />
         <CapabilityExplorer />
 
-        <section id="layanan" className="section">
+        <section id="eksperimen" className="section">
           <div className="section-heading">
-            <p className="eyebrow">04 / Layanan</p>
-            <h2>Yang bisa saya kerjakan.</h2>
+            <p className="eyebrow">04 / Eksperimen</p>
+            <h2>Alat kecil yang kubuat dan kubagikan gratis.</h2>
+            <p>
+              Bukan produk besar, cuma alat yang lahir dari rasa penasaran
+              dan kebutuhan nyata usaha kecil. Semuanya bisa dibuka dan
+              dicoba sekarang, tanpa daftar, tanpa bayar.
+            </p>
           </div>
           <div className="service-grid">
             {[
-              ["Landing page dan website UMKM", "Satu halaman yang menjelaskan usaha, katalog, dan tombol WhatsApp. Demo dibuat dulu, bayar setelah cocok."],
-              ["Chatbot FAQ dan pencatatan order", "Jawaban otomatis soal harga, jam buka, dan lokasi, order tercatat rapi tanpa dibalas manual terus."],
-              ["Undangan digital", "Enam tema, RSVP, ucapan, Google Maps, nama tamu personal, dan amplop digital. Sudah live dan dijual."],
-              ["Video produk vertikal", "Video pendek untuk katalog dan promosi, siap unggah ke Shorts, Reels, dan TikTok."],
-            ].map(([title, desc]) => (
+              ["Chatbot FAQ UMKM", "Chatbot tanya-jawab katalog, harga, dan jam buka untuk toko kecil. Katalognya bisa diganti sendiri dalam lima menit.", "https://dikri-shadow.github.io/chatbot-faq-umkm/"],
+              ["Template landing page UMKM", "Kerangka satu halaman untuk usaha lokal: katalog singkat, jam buka, lokasi, dan tombol WhatsApp.", "https://dikri-shadow.github.io/landing-umkm-template/"],
+              ["Kalkulator harga jasa", "Hitung harga jasa dari waktu, biaya, dan margin, biar tidak asal tembak angka ke pelanggan.", "https://dikri-shadow.github.io/kalkulator-harga-jasa/"],
+              ["Workflow n8n UMKM", "Alur otomasi n8n untuk pencatatan order toko, siap diimpor dan disesuaikan tanpa kredensial bawaan.", "https://github.com/Dikri-Shadow/n8n-workflow-umkm"],
+            ].map(([title, desc, href]) => (
               <article key={title} className="service-card">
                 <h3>{title}</h3>
                 <p>{desc}</p>
-              </article>
-            ))}
-          </div>
-          <div className="section-heading">
-            <p className="eyebrow">Open source</p>
-            <h2>Alat gratis yang saya publikasikan.</h2>
-          </div>
-          <div className="service-grid">
-            {[
-              ["Chatbot FAQ UMKM", "https://dikri-shadow.github.io/chatbot-faq-umkm/"],
-              ["Template landing page UMKM", "https://dikri-shadow.github.io/landing-umkm-template/"],
-              ["Kalkulator harga jasa", "https://dikri-shadow.github.io/kalkulator-harga-jasa/"],
-              ["Workflow n8n UMKM", "https://github.com/Dikri-Shadow/n8n-workflow-umkm"],
-            ].map(([title, href]) => (
-              <article key={title} className="service-card">
-                <h3>{title}</h3>
                 <p><a href={href} target="_blank" rel="noreferrer">Buka dan coba sendiri</a></p>
               </article>
             ))}
@@ -730,11 +673,11 @@ export default function App() {
         <section id="contact" className="section contact">
           <div>
             <p className="eyebrow">05 / Kontak</p>
-            <h2>Mau diskusi soal teknologi atau proyek?</h2>
+            <h2>Mau ngobrol soal karya di halaman ini?</h2>
             <p className="lead">
-              Untuk kesempatan internship, kolaborasi belajar, atau sekadar
-              tanya soal proyek di halaman ini. Balasan datang dari saya
-              sendiri, bukan bot.
+              Tanya cara kerja Kedatangan, SundaLang, atau eksperimen lain
+              di halaman ini, atau ceritakan idemu sendiri. Balasan datang
+              dari saya sendiri, bukan bot.
             </p>
             <button className="copy-email" onClick={copyEmail}>
               {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
@@ -826,7 +769,7 @@ export default function App() {
           <b>DIKRIOPEDIA</b>
           <span>Portofolio</span>
         </a>
-        <p>Sukabumi, Indonesia. Website, otomasi, dan dokumentasi proyek pribadi.</p>
+        <p>Sukabumi, Indonesia. Website, otomasi, dan eksperimen yang dipamerkan apa adanya.</p>
         <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
       <CrawlerCanvas />

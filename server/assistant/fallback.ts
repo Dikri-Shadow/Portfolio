@@ -28,7 +28,7 @@ export function deterministicAnswer(question: string): AssistantAnswer | null {
       answer: "Dikriana menjalani magang IT Support di Diskominfo Kota Sukabumi pada Maret sampai Mei 2022. Kegiatannya mencakup troubleshooting komputer dan jaringan, instalasi serta konfigurasi software, pengecekan perangkat, dan membantu kebutuhan teknis pengguna.",
       source: "fallback",
       relatedSection: "experience",
-      relatedCapability: "troubleshooting-komputer",
+      relatedCapability: "it-support",
     };
   if (/backend|express|sqlite|zod|node/.test(q))
     return {
@@ -51,7 +51,7 @@ export function deterministicAnswer(question: string): AssistantAnswer | null {
     };
   if (/available|availability|tersedia|internship/.test(q))
     return {
-      answer: "Ya. Dikriana terbuka untuk kesempatan internship.",
+      answer: "Fokus Dikriana saat ini kuliah semester 7 sambil membangun dan memamerkan karya di halaman ini. Diskusi soal karyanya bisa lewat bagian Kontak.",
       source: "fallback",
       relatedSection: "contact",
     };
@@ -85,7 +85,7 @@ export function fallbackAnswer(question: string): AssistantAnswer {
   const deterministic = deterministicAnswer(question);
   if (deterministic) return deterministic;
   return {
-    answer: "Informasi itu belum ada di portofolio ini. Coba tanya soal pengalaman, kemampuan, pendidikan, proyek, atau ketersediaan internship.",
+    answer: "Informasi itu belum ada di portofolio ini. Coba tanya soal pengalaman, kemampuan, pendidikan, karya, atau eksperimennya.",
     source: "fallback",
   };
 }

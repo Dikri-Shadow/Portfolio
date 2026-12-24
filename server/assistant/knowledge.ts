@@ -5,7 +5,7 @@ export const portfolioKnowledge = {
     summary:
       "Mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi, latar belakang Teknik Komputer dan Jaringan, pengalaman magang IT Support, dan membangun produk web yang sudah live seperti undangan digital Kedatangan.",
     institution: "Universitas Muhammadiyah Sukabumi",
-    availability: "Terbuka untuk kesempatan internship",
+    availability: "Fokus kuliah sambil membangun dan memamerkan karya dan eksperimen",
     email: "dikriana3@gmail.com",
     github: "https://github.com/Dikri-Shadow",
   },
