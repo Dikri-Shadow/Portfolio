@@ -1,28 +1,39 @@
 # Dikriana, Portofolio Pribadi
 
-Production-oriented personal portfolio for Dikriana, an Informatics Engineering student with a Computer and Network Engineering background and verified IT Support internship experience. Capabilities are presented through evidence rather than arbitrary percentages.
+Portofolio pribadi Dikriana, mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi. Halaman ini tempat memamerkan karya dan eksperimen apa adanya: yang live bisa dibuka, yang demo berlabel contoh dengan jujur, yang privat diceritakan tanpa detail sensitif.
 
-## Purpose and current status
+Live di [dikri.pages.dev](https://dikri.pages.dev/), cermin di GitHub Pages.
 
-The site presents a credible professional profile, evidence-based capabilities, education, certification, and verified experience. Project case studies list real work with live links verified on 7 December 2026: Kedatangan, demo landing pages and a chatbot demo for local small businesses (clearly labelled as demos), and SundaLang.
+## Isi
 
-GitHub, email, and the CV download are active. No LinkedIn or profile photo is shown until real data is supplied, rather than fabricating either. The site is published at `https://dikri.pages.dev/` (canonical) with a mirror on GitHub Pages.
+15 karya tercatat, antara lain:
 
-## Highlights
+- **Kedatangan**, undangan digital 6 tema yang live dan dipakai acara sungguhan
+- **SETORG**, platform QRIS DANA untuk usaha kecil, live di setorg.app
+- **Orkestra Multi-Agen AI**, sistem koordinasi puluhan agen AI
+- **Berdua**, aplikasi chat dan video call pribadi web dan Android
+- Platform data tender Indonesia, browser desktop Rust Bara, SundaLang, demo website dan chatbot UMKM, DDBMS e-commerce, PoolScout, klasifikasi buah Computer Vision, dashboard inflasi Sukabumi, dan inventaris bon UMKM
 
-- Evidence-based capability list with category filters and detail panels
-- Reusable project case-study schema with optional sections and public/private/no-repository handling
-- Ask Dikriana with deterministic-first answers, focused local Ollama context, and a grounded fallback
-- Accessible keyboard navigation, focus-trapped dialogs, responsive layouts, reduced-motion support, focus states, and skip navigation
-- Secure Express API, SQLite contact storage, validation, rate limiting, security headers, and production-safe logging
+Ditambah 8 alat open source gratis di bagian Eksperimen.
 
-## Technology stack
+## Pembuka
 
-- Frontend: React 19, TypeScript strict, Vite
-- Backend: Node.js, Express, Zod
-- Storage: SQLite with prepared statements, WAL, UUIDs, and timestamps
-- Security: Helmet, CSP, request-size limits, rate limiting, validation, normalization, honeypot, and human challenge
-- Quality: Vitest, ESLint, TypeScript, production build checks, and dependency audit
+Halaman dibuka lingkaran mantra yang digambar mengikuti scroll. Sesudah mantra aktif, kelabang prosedural 21 pasang kaki muncul dan merayap mengikuti halaman; huruf yang diinjaknya berubah jadi ASCII. Tidak ada loading screen dan tidak ada mode ringan: mantra dan kelabang selalu hidup.
+
+## Sorotan teknis
+
+- Kemampuan ditampilkan dengan bukti kerja, bukan persentase
+- Skema studi kasus proyek yang bisa dipakai ulang, status live, eksperimen, repo publik atau privat
+- Centipede, asisten portofolio dengan jawaban deterministik dari data halaman ini dan fallback yang jujur
+- Navigasi keyboard, dialog terfokus, layout responsif, skip link
+- API Express lokal, SQLite, validasi, rate limit, dan header keamanan
+
+## Teknologi
+
+- Frontend: React 19, TypeScript strict, Vite, GSAP
+- Backend lokal: Node.js, Express, Zod
+- Penyimpanan: SQLite
+- Kualitas: Vitest, ESLint, TypeScript, build produksi
 
 ## Local development
 
@@ -84,7 +95,7 @@ More detail is available in `docs/SECURITY.md`.
 
 ## Accessibility
 
-The interface includes semantic landmarks, keyboard navigation, visible focus states, modal focus management, Escape-to-close behavior, responsive mobile layouts, accessible empty/disabled states, a skip link, and reduced-motion support.
+The interface includes semantic landmarks, keyboard navigation, visible focus states, modal focus management, Escape-to-close behavior, responsive mobile layouts, accessible empty/disabled states, and a skip link.
 
 ## Testing
 
