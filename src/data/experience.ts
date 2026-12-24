@@ -1,13 +1,16 @@
 export const experience = [
   {
     role: "Membangun produk dan demo web",
-    organization: "Proyek pribadi, Kedatangan dan demo UMKM Sukabumi",
+    organization: "Karya dan eksperimen pribadi",
     period: "2026",
     items: [
-      "Kedatangan, undangan digital dengan 6 tema, RSVP, dan Google Maps, live di kedatangan.my.id",
-      "10 demo landing page usaha lokal Sukabumi, semuanya berlabel contoh demo",
-      "Demo chatbot toko dengan alur order sampai ringkasan untuk admin",
-      "SundaLang, bahasa pemrograman berbahasa Sunda dengan interpreter sendiri",
+      "Kedatangan, undangan digital 6 tema yang live dan dipakai acara sungguhan",
+      "SETORG, platform QRIS DANA untuk usaha kecil, live di setorg.app",
+      "Orkestra multi-agen AI, puluhan agen terkoordinasi sebagai satu komputer kerja",
+      "Berdua, aplikasi chat dan video call pribadi web dan Android",
+      "Platform data tender Indonesia dari belasan LPSE",
+      "Bara, browser desktop ringan Rust, dan SundaLang, bahasa pemrograman berbahasa Sunda",
+      "10 demo landing page usaha lokal dan demo chatbot toko, berlabel contoh dengan jujur",
     ],
   },
   {

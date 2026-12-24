@@ -33,6 +33,10 @@ const nav = [
   ["contact", "Kontak"],
 ] as const;
 const publicProjects = projects.filter((project) => !project.placeholder);
+const featuredOrder = ["kedatangan", "setorg", "orkestra-multi-agen", "berdua", "demo-landing-umkm", "demo-chatbot-toko", "sundalang"];
+const featuredProjects = publicProjects
+  .filter((p) => p.featured)
+  .sort((a, b) => featuredOrder.indexOf(a.id) - featuredOrder.indexOf(b.id));
 const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
 const panelAccents = ["panel-red", "panel-cyan", "panel-green", "panel-yellow"];
 
@@ -90,11 +94,7 @@ function ProjectVisual({ project }: { project: Project }) {
   return (
     <div className="project-visual code-visual" aria-hidden="true">
       <span className="visual-tag">{project.category}</span>
-      <pre>{`aya nilai = 85
-
-mun nilai >= 75 mimiti
-  tempo "Alus, euy!"
-beres`}</pre>
+      <pre>{(project.highlights ?? []).map((h) => `> ${h}`).join("\n")}</pre>
     </div>
   );
 }
@@ -614,9 +614,9 @@ export default function App() {
                   <LinkButton href={profile.cvUrl} label="Unduh CV" icon={<Download size={16} aria-hidden="true" />} />
                 </div>
                 <dl className="proof-strip">
-                  <div><dt>4</dt><dd>karya utama tercatat</dd></div>
-                  <div><dt>3</dt><dd>bisa dibuka dan dicoba live</dd></div>
-                  <div><dt>4</dt><dd>alat open source gratis</dd></div>
+                  <div><dt>{publicProjects.length}</dt><dd>karya tercatat di halaman ini</dd></div>
+                  <div><dt>4</dt><dd>situs live bisa dibuka</dd></div>
+                  <div><dt>8</dt><dd>alat open source gratis</dd></div>
                 </dl>
               </div>
             </div>
@@ -635,9 +635,47 @@ export default function App() {
             </p>
           </div>
           <div className="project-panels">
-            {publicProjects.map((p, i) => (
+            {featuredProjects.map((p, i) => (
               <ProjectPanel key={p.id} project={p} index={i} onOpen={setSelected} />
             ))}
+          </div>
+          <div className="section-heading karya-lain">
+            <p className="eyebrow">Karya lain</p>
+            <h2>Masih banyak lagi.</h2>
+            <p>
+              Eksperimen, proyek kuliah yang dikerjakan serius, dan alat
+              yang lahir dari rasa penasaran. Klik buat cerita lengkapnya.
+            </p>
+          </div>
+          <div className="service-grid">
+            {publicProjects
+              .filter((p) => !p.featured)
+              .map((p) => (
+                <article key={p.id} className="service-card">
+                  <p className="project-status">
+                    {p.category} · {p.status}
+                  </p>
+                  <h3>{p.name}</h3>
+                  <p>{p.summary}</p>
+                  <p>
+                    <button className="card-link" onClick={() => setSelected(p)}>
+                      Lihat detail
+                    </button>
+                    {p.liveUrl && (
+                      <>
+                        {" · "}
+                        <a href={p.liveUrl} target="_blank" rel="noreferrer">Situs live</a>
+                      </>
+                    )}
+                    {!p.liveUrl && p.repositoryUrl && (
+                      <>
+                        {" · "}
+                        <a href={p.repositoryUrl} target="_blank" rel="noreferrer">Repo GitHub</a>
+                      </>
+                    )}
+                  </p>
+                </article>
+              ))}
           </div>
         </section>
 
@@ -660,6 +698,10 @@ export default function App() {
               ["Template landing page UMKM", "Kerangka satu halaman untuk usaha lokal: katalog singkat, jam buka, lokasi, dan tombol WhatsApp.", "https://dikri-shadow.github.io/landing-umkm-template/"],
               ["Kalkulator harga jasa", "Hitung harga jasa dari waktu, biaya, dan margin, biar tidak asal tembak angka ke pelanggan.", "https://dikri-shadow.github.io/kalkulator-harga-jasa/"],
               ["Workflow n8n UMKM", "Alur otomasi n8n untuk pencatatan order toko, siap diimpor dan disesuaikan tanpa kredensial bawaan.", "https://github.com/Dikri-Shadow/n8n-workflow-umkm"],
+              ["Agent Receipt", "Tanda terima kerja agen AI yang bisa diverifikasi: hash tugas, bukti hasil, dan rantai hash. Python tanpa dependensi.", "https://github.com/Dikri-Shadow/agent-receipt"],
+              ["Agent Skill Sync", "Sinkronisasi file skill agen AI dari repo GitHub dengan verifikasi hash dan mode cek pembaruan.", "https://github.com/Dikri-Shadow/agent-skill-sync"],
+              ["DM Promo Scorer", "Skor risiko spam pesan promosi 0 sampai 100 beserta saran perbaikannya, Python tanpa dependensi.", "https://github.com/Dikri-Shadow/dm-promo-scorer"],
+              ["Katalog Chatbot CSV ke JSON", "Ubah CSV produk toko jadi JSON katalog chatbot, lengkap dengan laporan baris yang ditolak.", "https://github.com/Dikri-Shadow/katalog-chatbot-csv-json"],
             ].map(([title, desc, href]) => (
               <article key={title} className="service-card">
                 <h3>{title}</h3>

@@ -111,7 +111,7 @@ export function ArticleSection() {
             <SplitWords text="Halo, saya Dikriana, mahasiswa Teknik Informatika semester 7 di Universitas Muhammadiyah Sukabumi. Akar saya di Teknik Komputer dan Jaringan, sempat magang IT Support di Diskominfo Kota Sukabumi, dan dari situ saya belajar satu hal: masalah apa pun bisa diurai kalau sabar menelusuri penyebabnya." />
           </p>
           <p>
-            <SplitWords text="Kebiasaan itu kebawa ke semua yang saya bangun. Kedatangan, undangan digital enam tema yang sudah live dan dipakai acara sungguhan. Sepuluh demo website usaha lokal Sukabumi yang saya buat duluan supaya pemilik usaha bisa melihat hasilnya, bukan cuma membayangkan. Chatbot toko yang mencatat order sendiri. Dan SundaLang, bahasa pemrograman berbahasa Sunda loma dengan interpreter yang saya tulis dari nol." />
+            <SplitWords text="Kebiasaan itu kebawa ke semua yang saya bangun, dan jumlahnya ternyata sudah lumayan banyak. Kedatangan dan SETORG yang sudah live. Sistem orkestra yang mengoordinasikan puluhan agen AI. Berdua, aplikasi chat dan video call yang saya buat sendiri. Platform data tender, browser desktop Rust, bahasa pemrograman berbahasa Sunda, sampai demo website usaha lokal yang saya buat duluan supaya pemiliknya bisa melihat hasil, bukan cuma membayangkan." />
           </p>
           <p>
             <SplitWords text="Prinsip saya sederhana: bukti, bukan klaim. Demo diberi label contoh yang jujur, bukan diklaim sebagai klien. Angka di halaman ini nyata dan bisa diperiksa. Kalau sesuatu belum selesai, saya tulis belum selesai. Karya yang dipamerkan di sini memang belum besar, tapi semuanya sungguhan dan bisa kamu buka sendiri." />

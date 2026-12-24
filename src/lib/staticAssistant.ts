@@ -76,9 +76,9 @@ export function staticAssistantAnswer(question: string, history: string[] = []):
       source: "fallback",
       relatedSection: "education",
     };
-  if (/proyek|project|kedatangan|chatbot|demo|sundalang/.test(q))
+  if (/proyek|project|karya|kedatangan|setorg|berdua|bara|tender|chatbot|demo|sundalang|orkestra/.test(q))
     return {
-      text: "Proyeknya: Kedatangan yang live di kedatangan.my.id, 10 demo landing page UMKM Sukabumi, demo chatbot toko, dan SundaLang. Semuanya bisa dibuka dari bagian Proyek.",
+      text: "Karyanya banyak: Kedatangan dan SETORG yang live, orkestra multi-agen AI, Berdua, platform data tender, browser Bara, SundaLang, demo website dan chatbot UMKM, sampai proyek database terdistribusi dan klasifikasi buah. Semuanya tercatat di bagian Karya.",
       source: "fallback",
       relatedSection: "projects",
     };
