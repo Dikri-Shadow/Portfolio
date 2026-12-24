@@ -27,32 +27,6 @@ export function splitWords(text: string): string[] {
   return text.split(/\s+/).filter(Boolean);
 }
 
-/** prefers-reduced-motion selalu mematikan efek, pilihan tersimpan
- *  berikutnya, perangkat lemah default mati (toggle tetap bisa nyalain). */
-export function initialEffectsOn(
-  stored: string | null,
-  prefersReducedMotion: boolean,
-  weakDevice = false,
-): boolean {
-  if (prefersReducedMotion) return false;
-  if (stored === "off") return false;
-  if (stored === "on") return true;
-  if (weakDevice) return false;
-  return true;
-}
-
-/** Perangkat lemah: hemat data, atau inti sedikit + memori kecil. */
-export function isWeakDevice(nav: {
-  hardwareConcurrency?: number;
-  deviceMemory?: number;
-  connection?: { saveData?: boolean };
-}): boolean {
-  if (nav.connection?.saveData) return true;
-  const cores = nav.hardwareConcurrency ?? 8;
-  const memory = nav.deviceMemory ?? 8;
-  return cores <= 4 && memory <= 2;
-}
-
 export function tabFromSection(section: string): ArticleTab | null {
   if (section === "experience") return "pengalaman";
   if (section === "education") return "pendidikan";

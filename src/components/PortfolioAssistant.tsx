@@ -225,13 +225,7 @@ export function PortfolioAssistant({
                             ? "artikel"
                             : m.relatedSection!,
                         )
-                        ?.scrollIntoView({
-                          behavior: matchMedia(
-                            "(prefers-reduced-motion: reduce)",
-                          ).matches
-                            ? "auto"
-                            : "smooth",
-                        });
+                        ?.scrollIntoView({ behavior: "smooth" });
                       if (m.relatedCapability)
                         onCapability?.(m.relatedCapability);
                       setOpen(false);

@@ -79,13 +79,13 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
 }
 .nav-shell nav a:hover { border-color: var(--paper); }
 .nav-shell nav a.active { background: var(--paper); color: var(--ink); }
-.effects-toggle, .menu-button {
+.menu-button {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px; padding: 8px 12px;
   background: transparent; color: var(--paper);
   border: 2px solid var(--paper); font: inherit; font-weight: 700; font-size: 0.85rem;
 }
-.effects-toggle:hover, .menu-button:hover { background: var(--paper); color: var(--ink); }
+.menu-button:hover { background: var(--paper); color: var(--ink); }
 .menu-button { display: none; }
 
 /* ---------- tombol umum ---------- */
@@ -121,14 +121,12 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
 .lead { font-size: 1.12rem; color: var(--paper-dim); }
 
 /* ---------- hero cinematic ---------- */
-.hero-driver { position: relative; }
-[data-effects="on"] .hero-driver { height: 900svh; }
-.hero-stage { position: relative; overflow: hidden; background: #0a0a0a; }
-[data-effects="on"] .hero-stage {
+.hero-driver { position: relative; height: 900svh; }
+.hero-stage {
   position: sticky; top: 0; height: 100svh;
+  overflow: hidden; background: #0a0a0a;
 }
-.hero-panel { position: relative; min-height: calc(100svh - var(--header-h)); }
-[data-effects="on"] .hero-panel { position: absolute; inset: 0; min-height: 0; }
+.hero-panel { position: absolute; inset: 0; min-height: 0; }
 .hero-panel-a { background: var(--red); color: #fff; overflow: hidden; }
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-label { position: absolute; top: calc(var(--header-h) + 16px); right: 16px; z-index: 3; }
@@ -178,7 +176,6 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
   margin: 0; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.16em;
   text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 6px 10px;
 }
-[data-effects="off"] .scroll-hint { display: none; }
 .hero-panel-b {
   z-index: 3; overflow-y: auto;
   margin: 0; background: var(--ink); color: var(--paper);
@@ -207,8 +204,6 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
   position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.16) 0 1px, transparent 1px 4px);
 }
-[data-effects="off"] .scanlines { display: none; }
-
 /* ---------- panel proyek ---------- */
 .projects-section { background: var(--ink); }
 .projects-section .section-heading { padding: clamp(56px, 9vw, 100px) clamp(18px, 6vw, 72px) 0; margin-bottom: 30px; }
@@ -219,7 +214,6 @@ section[id], .article-section { scroll-margin-top: var(--header-h); }
   border-top: 4px solid var(--ink);
   display: flex;
 }
-[data-effects="off"] .project-panel { position: relative; min-height: 0; }
 .panel-red { background: var(--red); color: #fff; }
 .panel-cyan { background: var(--paper); color: var(--ink); }
 .panel-green { background: var(--ink); color: var(--paper); }
@@ -512,8 +506,6 @@ footer .brand { margin-right: 0; }
 }
 @media (max-width: 900px) {
   .menu-button { display: inline-flex; }
-  .effects-toggle span { display: none; }
-  .effects-toggle { padding: 8px 10px; min-width: 44px; justify-content: center; }
   .nav-shell nav {
     position: absolute; top: var(--header-h); left: 0; right: 0;
     flex-direction: column; background: var(--ink);
@@ -542,19 +534,12 @@ footer .brand { margin-right: 0; }
   .ask-launcher span { display: none; }
   .ask-launcher { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); min-height: 44px; padding: 9px 11px; box-shadow: 4px 4px 0 rgba(0,0,0,0.55); }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-
 /* ---------- intro slide manhwa ---------- */
 .intro-slide {
-  position: relative; overflow: hidden;
-  min-height: calc(100svh - var(--header-h));
+  position: absolute; inset: 0; overflow: hidden;
   display: flex; align-items: center;
   padding: calc(var(--header-h) + 24px) clamp(18px, 6vw, 72px) 64px;
 }
-[data-effects="on"] .intro-slide { position: absolute; inset: 0; min-height: 0; }
 .intro-1 { background: var(--red); color: #fff; }
 .intro-2 { background: var(--ink); color: var(--red-bright); }
 .intro-3 { background: var(--paper); color: var(--ink); }
@@ -621,10 +606,8 @@ footer .brand { margin-right: 0; }
 .intro-2 .intro-sub, .intro-3 .intro-sub { max-width: 34ch; font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1.5; margin-top: 18px; }
 .centipede-canvas { opacity: 0; transition: opacity 0.8s ease; }
 [data-centipede="on"] .centipede-canvas { opacity: 1; }
-[data-effects="off"] .centipede-canvas { opacity: 0.55; }
 /* Petunjuk gulir tanpa teks di pembuka mantra yang awalnya hitam. */
-.scroll-hint { display: none; }
-[data-effects="on"] .scroll-hint {
+.scroll-hint {
   display: block; position: absolute; left: 50%; bottom: 34px; z-index: 3;
   width: 22px; height: 22px; margin-left: -11px;
   border-right: 4px solid #f2f2f2; border-bottom: 4px solid #f2f2f2;

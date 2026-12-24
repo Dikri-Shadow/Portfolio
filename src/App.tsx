@@ -11,8 +11,6 @@ import {
   Menu,
   Send,
   X,
-  Zap,
-  ZapOff,
 } from "lucide-react";
 import { profile, socials } from "./data/portfolio";
 import { projects } from "./data/projects";
@@ -22,7 +20,6 @@ import { ArticleSection } from "./components/ArticleSection";
 import { CrawlerCanvas } from "./components/CrawlerCanvas";
 import { useActiveSection } from "./hooks/useActiveSection";
 import { useDialog } from "./hooks/useDialog";
-import { initialEffectsOn, isWeakDevice } from "./lib/redesignLogic";
 import type { Project } from "./types/content";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -39,11 +36,7 @@ const isStaticDeployment = import.meta.env.VITE_STATIC_DEPLOYMENT === "true";
 const panelAccents = ["panel-red", "panel-cyan", "panel-green", "panel-yellow"];
 
 function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth",
-  });
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   history.replaceState(null, "", `#${id}`);
 }
 
@@ -365,22 +358,6 @@ export default function App() {
   const [selected, setSelected] = useState<Project | null>(null);
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [effectsOn, setEffectsOn] = useState<boolean>(() => {
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem("portfolio-effects");
-    } catch {
-      stored = null;
-    }
-    return initialEffectsOn(
-      stored,
-      matchMedia("(prefers-reduced-motion: reduce)").matches,
-      isWeakDevice(navigator as Navigator & { deviceMemory?: number }),
-    );
-  });
   const [introDone, setIntroDone] = useState(false);
   const [mantraActive, setMantraActive] = useState(false);
   const [formState, setFormState] = useState<
@@ -410,16 +387,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => {
-      setReducedMotion(query.matches);
-      if (query.matches) setEffectsOn(false);
-    };
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
   // Dialog modal (proyek/Centipede): latar belakang inert biar
   // keyboard + screen reader ga nyasar ke konten di belakangnya.
   useEffect(() => {
@@ -432,10 +399,6 @@ export default function App() {
   }, [assistantOpen, selected]);
 
   useEffect(() => {
-    if (!effectsOn) {
-      setIntroDone(true);
-      return;
-    }
     const ctx = gsap.context(() => {
       const slides = gsap.utils.toArray<HTMLElement>(".intro-slide");
       slides.forEach((slide, i) => {
@@ -530,7 +493,7 @@ export default function App() {
       
       ctx.revert();
     };
-  }, [effectsOn]);
+  }, []);
 
   const copyEmail = async () => {
     try {
@@ -540,17 +503,6 @@ export default function App() {
     } catch {
       location.assign(`mailto:${profile.email}`);
     }
-  };
-
-  const toggleEffects = () => {
-    setEffectsOn((v) => {
-      try {
-        localStorage.setItem("portfolio-effects", v ? "off" : "on");
-      } catch {
-        /* storage diblokir, pilihan berlaku sesi ini saja */
-      }
-      return !v;
-    });
   };
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -586,8 +538,7 @@ export default function App() {
   }
 
   // Loader 1,8 detik, bisa di-skip klik/scroll/tombol apa pun.
-  // Efek mati / reduced-motion / perangkat lemah: langsung masuk.
-  const [loading, setLoading] = useState(effectsOn);
+  const [loading, setLoading] = useState(true);
   const [loadPct, setLoadPct] = useState(0);
   useEffect(() => {
     if (!loading) return;
@@ -616,7 +567,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div ref={rootRef} data-effects={effectsOn ? "on" : "off"} data-centipede={!effectsOn || mantraActive ? "on" : "off"}>
+    <div ref={rootRef} data-centipede={mantraActive ? "on" : "off"}>
       {loading && (
         <div className="loader" aria-hidden="true">
           <div className="loader-track">
@@ -659,22 +610,6 @@ export default function App() {
           ))}
         </nav>
         <button
-          className="effects-toggle"
-          onClick={toggleEffects}
-          disabled={reducedMotion}
-          aria-pressed={effectsOn}
-          aria-label={
-            reducedMotion
-              ? "Efek gerak mati mengikuti preferensi gerak berkurang"
-              : effectsOn
-                ? "Matikan efek gerak"
-                : "Nyalakan efek gerak"
-          }
-        >
-          {effectsOn ? <Zap size={16} aria-hidden="true" /> : <ZapOff size={16} aria-hidden="true" />}
-          <span>Efek {effectsOn ? "nyala" : "mati"}</span>
-        </button>
-        <button
           className="menu-button"
           onClick={() => setMenu((v) => !v)}
           onKeyDown={(e) => e.key === "Escape" && setMenu(false)}
@@ -716,7 +651,7 @@ export default function App() {
                 <h2>Dikriana.</h2>
                 <p className="intro-sub">Mahasiswa Teknik Informatika, semester 7. Dicatat prosesnya.</p>
                 <p className="focus-row">{profile.focus.join(" \u00b7 ")}</p>
-                <div className="actions" inert={effectsOn && !introDone}>
+                <div className="actions" inert={!introDone}>
                   <button className="button primary" onClick={() => scrollToId("projects")}>
                     Lihat proyek <ArrowRight size={17} aria-hidden="true" />
                   </button>
@@ -894,7 +829,7 @@ export default function App() {
         <p>Sukabumi, Indonesia. Website, otomasi, dan dokumentasi proyek pribadi.</p>
         <span>© {new Date().getFullYear()} Dikriana</span>
       </footer>
-      <CrawlerCanvas still={!effectsOn} />
+      <CrawlerCanvas />
       {selected && (
         <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}
